@@ -784,7 +784,7 @@ function moveSelectedWall() {
 }
 function removeSelectedWall() {
   const wall=selectedWall.value;
-  if(runWallEdit(room=>removeWall(room,wall),()=>wallLabel(wall)+' removed · neighbouring walls now meet')) {selected.value=null;selectedOpeningId.value=null;}
+  if(runWallEdit(room=>removeWall(room,wall),()=>wallLabel(wall)+' removed · neighbouring walls now meet',{type:'wall-remove',wall})) {selected.value=null;selectedOpeningId.value=null;}
 }
 function replaceSelectedWall() {
   const wall=selectedWall.value,index=wallIds(project.value.room).indexOf(wall);

@@ -6,8 +6,8 @@ Overall: **approximately 82% across the full roadmap** (equal-weight mean of mil
 | --- | ---: | --- | --- |
 | Project foundation | 97% | Shared startup configuration, native-core and storage diagnostics | Broader platform validation |
 | Design workspace | 97% | Room/constraint editing and verified source preview with selection, isolation and camera controls | Complete workflow and platform validation |
-| Parametric geometry | 92% | Locked points, fixed lengths and parallel/perpendicular wall relationships with bounded solving and schema-9 persistence | Topology-changing repair previews and more complex solver cases |
-| Building design | 79% | Shared floor plan, linked openings and whole-building quantities with overlap handling | Shared geometry and material take-offs |
+| Parametric geometry | 93% | Locked points, fixed lengths and parallel/perpendicular wall relationships with bounded solving and schema-9 persistence | Topology-changing repair previews and more complex solver cases |
+| Building design | 80% | Shared floor plan, linked openings and whole-building quantities with overlap handling | Shared geometry and material take-offs |
 | Interiors and furniture | 88% | Cabinet/furniture editing, placement and workshop benches | Verify complete editing workflows |
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
 | Manufacturing | 90% | Persisted machine limits block incompatible panel and combined NC exports | Machine setup and fixture validation |
@@ -105,3 +105,9 @@ Validation: 597 Node tests pass, including six replacement repair cases for capt
 Captured 2–8-line replacements now support explicit constraint repair previews. Changes are matched by stable corner identity, with separate new/retired corners rather than index-based movement. Retired wall/corner rules must be selected for relaxation; unrelated constraints, openings, furniture and full-project validation remain enforced. Apply recomputes the captured request and records one undoable edit. Removal remains diagnostic-only.
 
 Validation: 601 Node tests pass, including split identity mapping, retained locks, retired references, malformed/stale/tampered previews, opening rehosting and undo. Build and bundle checks pass: entry 197.1 kB (198 kB allowance), initial 884.1 kB (885 kB), total 1177.3 kB (1180 kB). Production browser coverage includes blocked preview, captured request ownership after draft/selection changes, new/retired corner display, discard, apply and undo.
+
+### Wall removal constraint repair previews
+
+Failed removals capture the original wall identity and retry only after explicitly selected saved rules are relaxed. Preview lists retired/new corners and the IDs/types of openings removed with the wall. Retained rules, valid neighbour intersections, minimum wall count and full-project validation remain enforced. Apply recomputes the candidate; one undo restores geometry, constraints and openings.
+
+Validation: 604 Node tests pass, including removal metadata, retained-neighbour constraints, stale/tampered requests, parallel neighbours, minimum wall count and undo. Build, bundle and all packaged installation/recovery checks pass; measured entry 197.2 kB, initial 884.1 kB, total 1178.0 kB within existing budgets. Browser coverage exercises captured removal ownership after selection changes, blocked/valid previews, new/retired corners, discard, apply and undo.
