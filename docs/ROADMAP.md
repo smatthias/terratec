@@ -7,7 +7,7 @@ Overall: **approximately 82% across the full roadmap** (equal-weight mean of mil
 | Project foundation | 97% | Shared startup configuration, native-core and storage diagnostics | Broader platform validation |
 | Design workspace | 97% | Room/constraint editing and verified source preview with selection, isolation and camera controls | Complete workflow and platform validation |
 | Parametric geometry | 93% | Locked points, fixed lengths and parallel/perpendicular wall relationships with bounded solving and schema-9 persistence | Topology-changing repair previews and more complex solver cases |
-| Building design | 80% | Shared floor plan, linked openings and whole-building quantities with overlap handling | Shared geometry and material take-offs |
+| Building design | 81% | Shared floor plan, linked openings and whole-building quantities with overlap handling | Shared geometry and material take-offs |
 | Interiors and furniture | 88% | Cabinet/furniture editing, placement and workshop benches | Verify complete editing workflows |
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
 | Manufacturing | 90% | Persisted machine limits block incompatible panel and combined NC exports | Machine setup and fixture validation |
@@ -111,3 +111,9 @@ Validation: 601 Node tests pass, including split identity mapping, retained lock
 Failed removals capture the original wall identity and retry only after explicitly selected saved rules are relaxed. Preview lists retired/new corners and the IDs/types of openings removed with the wall. Retained rules, valid neighbour intersections, minimum wall count and full-project validation remain enforced. Apply recomputes the candidate; one undo restores geometry, constraints and openings.
 
 Validation: 604 Node tests pass, including removal metadata, retained-neighbour constraints, stale/tampered requests, parallel neighbours, minimum wall count and undo. Build, bundle and all packaged installation/recovery checks pass; measured entry 197.2 kB, initial 884.1 kB, total 1178.0 kB within existing budgets. Browser coverage exercises captured removal ownership after selection changes, blocked/valid previews, new/retired corners, discard, apply and undo.
+
+### Opening position impacts in constraint repair previews
+
+Repair previews now compare retained openings by ID and show saved/proposed host walls, offsets from wall end A and both world endpoints. Detection includes translation, offset-only changes when neighbouring walls extend, rotation about a fixed centre and split-wall rehosting. Unchanged openings are omitted; removed openings retain their separate impact list. Preview remains non-destructive and Apply recomputes the full candidate.
+
+Validation: 609 Node tests pass, including five opening-impact cases. Production build and bundle checks pass within existing allowances (entry 197.2 kB, initial 884.1 kB, total 1179.3 kB). Browser coverage now carries a door through wall-move and split repair previews and verifies its removal impact before wall removal.
