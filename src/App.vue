@@ -792,7 +792,7 @@ function replaceSelectedWall() {
   try {segments=replacementDraft.value.map(({a,b})=>({a:snapPoint(a,gridSpacing.value,snapEnabled.value),b:snapPoint(b,gridSpacing.value,snapEnabled.value)}));}
   catch(error) {message.value=error.message;return;}
   let first=null;
-  if(runWallEdit(room=>{const next=replaceWall(room,wall,segments);first=wallIds(next)[index];return next;},()=>wallLabel(wall)+' replaced by '+segments.length+' wall'+(segments.length===1?'':'s')))
+  if(runWallEdit(room=>{const next=replaceWall(room,wall,segments);first=wallIds(next)[index];return next;},()=>wallLabel(wall)+' replaced by '+segments.length+' wall'+(segments.length===1?'':'s'),segments.length===1?{type:'wall-replace',wall,segment:{a:{...segments[0].a},b:{...segments[0].b}}}:null))
     {selected.value=first;selectedOpeningId.value=null;}
 }
 function setDimension(key,event) {
