@@ -1964,3 +1964,7 @@ pinned during retry, and only explicitly selected saved rules are relaxed.
 Wall-move repair captures the original wall and signed distance. Later selection
 or distance-draft changes do not alter that request. A candidate must still
 satisfy every retained rule and the normal room/opening/furniture validation.
+
+Room-shell version history includes saved geometry constraints, so restoring a
+shell restores its rules together with the outline, and constraint-only edits
+are recorded before later geometry changes.
