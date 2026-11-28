@@ -6,8 +6,8 @@ Overall: **approximately 82% across the full roadmap** (equal-weight mean of mil
 | --- | ---: | --- | --- |
 | Project foundation | 97% | Shared startup configuration, native-core and storage diagnostics | Broader platform validation |
 | Design workspace | 97% | Room/constraint editing and verified source preview with selection, isolation and camera controls | Complete workflow and platform validation |
-| Parametric geometry | 91% | Locked points, fixed lengths and parallel/perpendicular wall relationships with bounded solving and schema-9 persistence | Topology-changing repair previews and more complex solver cases |
-| Building design | 78% | Shared floor plan, linked openings and whole-building quantities with overlap handling | Shared geometry and material take-offs |
+| Parametric geometry | 92% | Locked points, fixed lengths and parallel/perpendicular wall relationships with bounded solving and schema-9 persistence | Topology-changing repair previews and more complex solver cases |
+| Building design | 79% | Shared floor plan, linked openings and whole-building quantities with overlap handling | Shared geometry and material take-offs |
 | Interiors and furniture | 88% | Cabinet/furniture editing, placement and workshop benches | Verify complete editing workflows |
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
 | Manufacturing | 90% | Persisted machine limits block incompatible panel and combined NC exports | Machine setup and fixture validation |
@@ -99,3 +99,9 @@ Wall-repair CI follow-up: the new editing sequence exposed an existing timeline 
 Failed single-wall replacements can capture their snapped line and preview an explicit selection of saved rules to relax. Apply recomputes and validates the full project, preserves wall identity and records one undoable edit. Multi-wall replacements remain diagnostic-only because their topology changes require separate corner mapping.
 
 Validation: 597 Node tests pass, including six replacement repair cases for captured coordinates, stale/tampered previews, retained constraints, opening validation, slanted lines and infinite-line semantics. Production build and bundle checks pass (196.6 kB entry; 883.6 kB initial; 1175.9 kB total against an 1180 kB allowance). Browser coverage exercises captured grid coordinates, blocked/valid previews, discard, apply and undo.
+
+### Topology-aware multi-wall replacement repair
+
+Captured 2–8-line replacements now support explicit constraint repair previews. Changes are matched by stable corner identity, with separate new/retired corners rather than index-based movement. Retired wall/corner rules must be selected for relaxation; unrelated constraints, openings, furniture and full-project validation remain enforced. Apply recomputes the captured request and records one undoable edit. Removal remains diagnostic-only.
+
+Validation: 601 Node tests pass, including split identity mapping, retained locks, retired references, malformed/stale/tampered previews, opening rehosting and undo. Build and bundle checks pass: entry 197.1 kB (198 kB allowance), initial 884.1 kB (885 kB), total 1177.3 kB (1180 kB). Production browser coverage includes blocked preview, captured request ownership after draft/selection changes, new/retired corner display, discard, apply and undo.

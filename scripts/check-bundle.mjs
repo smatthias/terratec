@@ -39,11 +39,11 @@ for(const [key,chunk] of Object.entries(manifest)) for(const imported of chunk.i
 for(let grew=true;grew;) {grew=false;for(const [key,list] of importers) if(!benchKeys.has(key)&&key!==designerKey&&key!==historyKey&&list.every(k=>benchKeys.has(k))) {benchKeys.add(key);grew=true;}}
 const benchFiles=new Set([...benchKeys].map(k=>manifest[k].file)),benchBytes=chunks.filter(c=>benchFiles.has(c.file)).reduce((n,c)=>n+c.bytes,0);
 assert.ok(benchBytes<=165000,'Workshop benches exceed 165 kB budget');
-// Initial JavaScript stays 885 kB; entry 197 kB includes captured endpoint requests (196 kB before).
-// Total 1180 kB includes captured single-wall replacement repair (1175 kB before).
+// Initial JavaScript stays 885 kB; entry 198 kB includes topology-aware repair requests (197 kB before).
+// Total stays 1180 kB, including topology-aware replacement repair.
 // Per-chunk and lazy workspace limits remain unchanged.
 const entryBytes=chunks.find(c=>c.file===entry.file).bytes,initialBytes=chunks.filter(c=>c.initial).reduce((n,c)=>n+c.bytes,0),totalBytes=chunks.reduce((n,c)=>n+c.bytes,0)-designerBytes-historyBytes-benchBytes;
-assert.ok(entryBytes<=197000,'Entry exceeds 197 kB budget');assert.ok(initialBytes<=885000,'Initial JavaScript exceeds 885 kB budget');assert.ok(totalBytes<=1180000,'Total JavaScript exceeds 1180 kB budget');
+assert.ok(entryBytes<=198000,'Entry exceeds 198 kB budget');assert.ok(initialBytes<=885000,'Initial JavaScript exceeds 885 kB budget');assert.ok(totalBytes<=1180000,'Total JavaScript exceeds 1180 kB budget');
 assert.ok(manifest['src/NativeMeasurementComparison.vue']?.isDynamicEntry&&!initial.has('src/NativeMeasurementComparison.vue'),'Native measurement comparison must stay lazy');
 assert.ok(manifest['src/NativeGeometryPreview.vue']?.isDynamicEntry&&!initial.has('src/NativeGeometryPreview.vue'),'Native source preview must stay lazy');
 for(const key of ['src/ManufacturingPanel.vue','src/WorkshopJobs.vue'])assert.ok(manifest[key]?.isDynamicEntry&&!initial.has(key),key+' must stay lazy');

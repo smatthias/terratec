@@ -1954,7 +1954,7 @@ For failed fixed-length, wall-relationship, endpoint, wall-move or single-wall r
 and **Preview constraint repair**. The full room is validated and a schematic
 shows the proposed shape; saved geometry remains unchanged until **Apply
 constraint repair**. Apply is one undoable edit. Stale or altered previews are
-rejected. Single-wall replacements retain their wall identity and captured, snapped line coordinates; multi-wall replacement and removal failures remain diagnostic-only.
+rejected. Single-wall replacements retain their wall identity and captured, snapped line coordinates; Multi-wall replacement previews list new and retired corner identities separately. Rules referencing the retired wall or corners must be explicitly relaxed; other rules remain enforced. Removal failures remain diagnostic-only.
 
 Endpoint repair retries preserve the coordinates captured after the original
 grid/snap settings. Later draft or grid changes do not alter the pending request;
