@@ -1969,3 +1969,12 @@ satisfy every retained rule and the normal room/opening/furniture validation.
 Room-shell version history includes saved geometry constraints, so restoring a
 shell restores its rules together with the outline, and constraint-only edits
 are recorded before later geometry changes.
+
+### Uniform wall material take-off
+
+In Floor plan → Whole-building quantities, open **Wall material take-off** and
+enter a material label and thickness. The read-only report counts shared
+construction spans once, deducts explicitly linked opening voids once and exports
+JSON/CSV. Unresolved shared openings withhold net quantities; overlaps also
+withhold unique gross area. These are uniform planning inputs, not saved wall
+assignments or a solid-volume union. See [wall take-off scope](docs/WALL_TAKEOFF.md).

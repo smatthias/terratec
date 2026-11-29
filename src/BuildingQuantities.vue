@@ -1,6 +1,8 @@
 <script setup>
-import {computed,ref} from 'vue';
+import {computed,ref,defineAsyncComponent} from 'vue';
 import {buildingQuantities,buildingQuantitiesJson,buildingQuantitiesCsv} from '../shared/building-quantities.mjs';
+const WallMaterialTakeoff=defineAsyncComponent(()=>import('./WallMaterialTakeoff.vue'));
+const takeoffOpen=ref(false);
 const props=defineProps({project:{type:Object,required:true}});
 const q=computed(()=>buildingQuantities(props.project)),error=ref('');
 const number=value=>value===null?'Withheld: overlapping rooms':Number(value.toFixed(3)).toLocaleString();
@@ -16,6 +18,7 @@ function download(csv) {
   <p v-if="q.overlaps.length" role="status">{{ q.overlaps.length }} overlapping room pairs: combined areas, volumes and boundary lengths are withheld. Room sums below may count overlapping space more than once.</p>
   <dl><div><dt>Combined floor area</dt><dd>{{ number(q.totals.combinedFloorArea) }}{{ q.totals.combinedFloorArea===null?'':' m²' }}</dd></div><div><dt>Combined interior volume</dt><dd>{{ number(q.totals.combinedInteriorVolume) }}{{ q.totals.combinedInteriorVolume===null?'':' m³' }}</dd></div><div><dt>Room area sum</dt><dd>{{ number(q.totals.roomAreaSum) }} m²</dd></div><div><dt>Boundary lines, shared spans once</dt><dd>{{ number(q.totals.uniqueBoundaryLength) }}{{ q.totals.uniqueBoundaryLength===null?'':' m' }}</dd></div><div><dt>Exposed boundary estimate</dt><dd>{{ number(q.totals.exposedBoundaryLength) }}{{ q.totals.exposedBoundaryLength===null?'':' m' }}</dd></div><div><dt>Net room-facing wall area</dt><dd>{{ number(q.totals.netWallFaceArea) }} m²</dd></div><div><dt>Logical doors / windows</dt><dd>{{ q.totals.logicalDoors }} / {{ q.totals.logicalWindows }}</dd></div><div><dt>Linked door / window pairs</dt><dd>{{ q.totals.linkedDoorPairs }} / {{ q.totals.linkedWindowPairs }}</dd></div><div><dt>Cabinet / design instances</dt><dd>{{ q.totals.cabinetInstances }} / {{ q.totals.designInstances }}</dd></div></dl>
   <div class="building-quantity-table"><table><thead><tr><th>Room</th><th>Floor m²</th><th>Volume m³</th><th>Perimeter m</th><th>Net wall faces m²</th></tr></thead><tbody><tr v-for="room in q.rooms" :key="room.id"><th>{{ room.name }}</th><td>{{ number(room.floorArea) }}</td><td>{{ number(room.interiorVolume) }}</td><td>{{ number(room.perimeter) }}</td><td>{{ number(room.netWallFaceArea) }}</td></tr></tbody></table></div>
+  <button :aria-expanded="takeoffOpen" @click="takeoffOpen=!takeoffOpen">Wall material take-off</button><WallMaterialTakeoff v-if="takeoffOpen" :project="project" />
   <details><summary>How these quantities are counted</summary><ul><li v-for="note in q.scope" :key="note">{{ note }}</li></ul></details>
   <button @click="download(false)">Export building quantities JSON</button><button @click="download(true)">Export building quantities CSV</button><p v-if="error" role="alert">{{ error }}</p>
  </section>

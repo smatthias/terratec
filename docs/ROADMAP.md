@@ -7,13 +7,13 @@ Overall: **approximately 89% across the full roadmap** (equal-weight mean of mil
 | Project foundation | 97% | Shared startup configuration, native-core and storage diagnostics | Broader platform validation |
 | Design workspace | 97% | Room/constraint editing and verified source preview with selection, isolation and camera controls | Complete workflow and platform validation |
 | Parametric geometry | 93% | Locked points, fixed lengths and parallel/perpendicular wall relationships with bounded solving and schema-9 persistence | Topology-changing repair previews and more complex solver cases |
-| Building design | 81% | Shared floor plan, linked openings and whole-building quantities with overlap handling | Shared geometry and material take-offs |
+| Building design | 85% ↑ (from 81%) | Read-only uniform wall material take-offs deduplicate shared spans and linked voids, with unresolved totals withheld | Per-wall profiles and shared-material reconciliation |
 | Interiors and furniture | 88% | Cabinet/furniture editing, placement and workshop benches | Verify complete editing workflows |
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
 | Manufacturing | 90% | Persisted machine limits block incompatible panel and combined NC exports | Machine setup and fixture validation |
 | Distributed production | 80% | Persistent sheet capacity, due-date reservations and assignment previews | Working calendars and duration estimates |
 | Customer and business tools | 78% | Accepted-quote billing JSON/CSV with exact amounts and provenance | Receiving-system adapters and import receipts |
-| Assisted design | 95% ↑ (from 90%) | Complete local producer/review/application/receipt regression with CLI/UI verification and recorded evidence | Confirm browser CI; live external-provider integration remains future work |
+| Assisted design | 95% | Complete local producer/review/application/receipt regression with CLI/UI verification and recorded evidence | Confirm browser CI; live external-provider integration remains future work |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
 | Release readiness | 86% | Native/Node/browser CI, packaged recovery and measured headless rendering | Broader platform validation |
 
@@ -464,3 +464,26 @@ No production behavior, bundle budgets or wire formats changed. Assisted design
 rises from 90% to 95% as a planning estimate; browser success is not claimed until
 CI confirms it. Overall remains approximately 89%.
 Next: after browser confirmation, shared-wall material take-offs for buildings.
+
+### Uniform shared-wall material take-off
+
+A separate lazy panel in whole-building quantities accepts an explicit uniform
+planning material label and thickness, counts common construction spans once at
+the lower room height and reconciles explicit linked voids once. Existing finish
+areas keep both room faces. Unlinked openings intersecting shared height withhold
+net/volume estimates; overlapping rooms also withhold unique gross area. Openings
+above the lower room remain exposed voids. JSON/CSV include the profile, shared
+source references, unresolved records and assumptions. Inputs are not persisted
+wall assignments, and nominal area × thickness excludes junction corrections,
+assemblies, elevations, waste, densities, costs and structural suitability.
+
+Validation: 703 Node tests pass, including adjacency, linked/unlinked openings,
+partial spans, unequal heights, elevated voids, rotated rooms, overlap handling,
+source immutability, strict profile validation and exports. Production build,
+bundle checks and packaged recovery pass. Entry/initial/total JS are
+197.3/884.2/1218.4 kB; total allowance rises from 1215 to 1220 kB while startup
+limits are unchanged. Browser coverage adds a separate-context fixture for blocked
+then linked volume, export, thickness changes and project isolation; remote CI is
+pending for this revision. The preceding full assisted-design workflow passed
+both CI runs. Building design rises from 81% to 85%; overall remains about 89%.
+Next: per-wall planning profiles and shared-material reconciliation.
