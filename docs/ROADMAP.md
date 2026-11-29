@@ -1,6 +1,6 @@
 # TerraTec progress
 
-Overall: **approximately 85% across the full roadmap** (equal-weight mean of milestone estimates, rounded). These percentages are planning estimates, not test coverage or production readiness. The wider roadmap includes future assisted design and TerraFlux work.
+Overall: **approximately 86% across the full roadmap** (equal-weight mean of milestone estimates, rounded). These percentages are planning estimates, not test coverage or production readiness. The wider roadmap includes future assisted design and TerraFlux work.
 
 | Milestone | Done | Current capability / improvement | Next step |
 | --- | ---: | --- | --- |
@@ -13,7 +13,7 @@ Overall: **approximately 85% across the full roadmap** (equal-weight mean of mil
 | Manufacturing | 90% | Persisted machine limits block incompatible panel and combined NC exports | Machine setup and fixture validation |
 | Distributed production | 80% | Persistent sheet capacity, due-date reservations and assignment previews | Working calendars and duration estimates |
 | Customer and business tools | 78% | Accepted-quote billing JSON/CSV with exact amounts and provenance | Receiving-system adapters and import receipts |
-| Assisted design | 50% | Guided commands, indexed errors and source-bound proposal exchange with explicit review/preview/apply | Proposal adapter contracts and review workflows |
+| Assisted design | 55% | Source-bound adapter envelopes with ordered rationale review, discard and explicit draft loading | Review receipts and applied-result traceability |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
 | Release readiness | 86% | Native/Node/browser CI, packaged recovery and measured headless rendering | Broader platform validation |
 
@@ -270,3 +270,29 @@ Command example aria-label fixes exact-label selection without changing option
 behavior. Both preceding relationship-command CI runs passed.
 Assisted design is estimated at 50%; equal-weight overall remains about 85%.
 Next: proposal adapter contracts and richer review workflow.
+
+### Proposal adapter contract and read-only review
+
+A strict v1 adapter envelope wraps existing proposal files with bounded title,
+producer label and one reason per command. Outer checksum and inner proposal
+source/result verification both run before review. Plain proposal v1 remains
+supported without inferred rationale. Metadata is escaped text and explicitly
+unverified; no external provider or service is connected.
+
+Imports now open a read-only ordered command review before replacing the draft.
+Command details show operation, target, complete fields and any supplied reason.
+Users can discard or explicitly load reviewed commands; source/draft checks guard
+loading, and changes clear stale review. Fresh preview and explicit apply remain
+required. PROPOSAL_ADAPTER.md documents the producer/verifier API, strict fields,
+canonical hashes, 192 KiB adapter limit and retained inner proposal/command limits.
+
+Validation: 658 Node tests pass, including plain-file compatibility, ordered
+metadata binding, bounded/strict fields, nested tamper checks, source mismatch and
+asynchronous snapshots. Production build, bundle and package recovery pass.
+Entry/initial/total JS are 197.3/884.2/1202.5 kB; total allowance rises from 1200
+to 1205 kB while startup/workspace limits remain unchanged. Browser coverage adds
+review-before-loading, adapter details, discard and draft-change invalidation.
+Remote CI is pending; preceding proposal-exchange CI was still running during
+this increment. Local Chromium remains unavailable.
+Assisted design is estimated at 55%; equal-weight overall is approximately 86%.
+Next: export review receipts linking reviewed commands to applied results.

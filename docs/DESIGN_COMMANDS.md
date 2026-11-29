@@ -223,9 +223,16 @@ does not affect hashes. Source matching uses normalized project content, not
 authenticated identity or an external repository revision. Checksums establish
 consistency and do not establish authorship.
 
-Import clears the existing preview and loads verified commands into the draft
-only. Review the text, choose **Preview design commands**, inspect impacts and
-then explicitly apply. Failed import retains the existing draft and project
+Import clears the existing preview and opens a read-only review. Inspect ordered
+commands and any adapter-supplied reasons, then choose **Load reviewed commands**
+to replace the draft only, or discard the review. Choose **Preview design commands**,
+inspect impacts and then explicitly apply. Failed import retains the existing draft and project
 while clearing prior preview eligibility. Project/draft changes during asynchronous
 work reject stale results. Export/import are local browser actions; no external
 service receives a proposal. The normal one-step undo/redo flow handles application.
+
+Adapter envelopes can add bounded titles, unverified producer labels and one
+reason per command. The envelope and inner proposal are both verified before
+review; plain proposal v1 files remain supported. See
+[Proposal adapter v1](PROPOSAL_ADAPTER.md) for fields, canonical hashes, limits
+and the local producer/verifier API.
