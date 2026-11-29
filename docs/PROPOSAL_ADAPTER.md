@@ -146,3 +146,30 @@ payload corruption from a correctly checksummed but false derived-result claim.
 compatibility and CLI behavior against those committed bytes without regenerating
 expected outputs. Versioned contracts should retain existing vectors; add cases
 for new behavior and review intentional corrections explicitly.
+
+## Capability discovery v1
+
+```sh
+npm run design:capabilities
+node scripts/design-capabilities.mjs
+```
+
+Direct Node execution writes a single JSON `terratec-design-capabilities` report
+with `version: 1`. No project files, browser, service or external provider are
+required. `--help` returns structured usage; unexpected arguments produce JSON on
+stderr and exit 2. The shared producer API is `designCapabilities()` from
+`shared/design-capabilities.mjs`; every call returns a fresh serializable object.
+
+The report includes command version, units, all 17 operations and their required
+top-level fields, accepted nested cabinet/opening/segment fields, enumerations,
+format versions, file/command/solver limits and workflow requirements. The command
+validator and report share a frozen top-level field registry; tests cross-check
+reported file limits with their implemented constants. Nested dimensions, wall
+identities, collisions and solver feasibility still require actual preview.
+
+Discovery is a syntax/capability statement, not admission of a proposed edit or a
+promise that a provider is connected. Unknown top-level command fields remain
+rejected. Adapters should fail clearly on unsupported capability/command versions
+or operations and retain the normal source-bound review/preview/apply path.
+Neither discovery nor a producer's interpretation can relax geometry rules or
+silently accept an unsupported operation.

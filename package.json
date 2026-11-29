@@ -25,6 +25,7 @@
     "check:terraflux": "node scripts/check-terraflux.mjs",
     "check:startup": "node server/startup-check.mjs",
     "check:storage": "node server/storage-check.mjs",
+    "design:capabilities": "node scripts/design-capabilities.mjs",
     "check:receipt": "node scripts/check-design-receipt.mjs",
     "check:native-bundle": "node scripts/check-native-bundle.mjs"
   },

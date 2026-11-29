@@ -8,7 +8,8 @@ import {constraintKey} from './constraint-display.mjs';
 import {roomWalls,cornerIds} from './room-topology.mjs';
 import {openingPositionChanges} from './opening-impact.mjs';
 import {assertUnlocked,checkRoomEdit} from './room-lock.mjs';
-export const MAX_COMMAND_BYTES=32768,MAX_DESIGN_COMMANDS=20;
+import {DESIGN_COMMAND_FIELDS,MAX_COMMAND_BYTES,MAX_DESIGN_COMMANDS} from './design-command-contract.mjs';
+export {MAX_COMMAND_BYTES,MAX_DESIGN_COMMANDS} from './design-command-contract.mjs';
 const copy=value=>JSON.parse(JSON.stringify(value));
 const keys=(value,allowed)=>{if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!allowed.includes(k)))throw Error('Unexpected command fields');};
 const id=value=>{if(typeof value!=='string'||!/^[a-zA-Z0-9_-]{1,64}$/.test(value))throw Error('Choose a valid furniture ID');};
@@ -29,35 +30,33 @@ function prepareCommands(input,text) {
   let room=copy(before.room);
   for(const [index,command] of request.commands.entries())try {
     const op=command?.op;
+    if(!Object.hasOwn(DESIGN_COMMAND_FIELDS,op))throw Error('Supported operations: '+Object.keys(DESIGN_COMMAND_FIELDS).join(', '));
+    keys(command,DESIGN_COMMAND_FIELDS[op]);
     if(op==='move-wall') {
-      keys(command,['op','wall','distance']);number(command.distance);room=moveWall(room,command.wall,command.distance);
+      number(command.distance);room=moveWall(room,command.wall,command.distance);
     }else if(op==='remove-wall') {
-      keys(command,['op','wall']);room=removeWall(room,command.wall);
+      room=removeWall(room,command.wall);
     }else if(op==='replace-wall') {
-      keys(command,['op','wall','segments']);
       if(!Array.isArray(command.segments)||command.segments.length<1||command.segments.length>8)throw Error('Replace a wall with 1–8 lines');
       for(const segment of command.segments){keys(segment,['a','b']);for(const point of [segment.a,segment.b]){keys(point,['x','z']);number(point.x);number(point.z);}}
       room=replaceWall(room,command.wall,command.segments);
     }else if(op==='lock-point'||op==='unlock-point') {
-      keys(command,['op','corner']);
       const exists=(room.constraints??[]).some(c=>c.type==='point'&&c.corner===command.corner);
       if(op==='lock-point'&&exists)throw Error('Point is already locked');
       if(op==='unlock-point'&&!exists)throw Error('Point is not locked');
       room=validateProject(withActiveRoom(before,togglePointConstraint(room,command.corner))).room;
     }else if(op==='set-length'||op==='remove-length') {
-      keys(command,op==='set-length'?['op','wall','length']:['op','wall']);
       if(op==='set-length')number(command.length);
       if(op==='remove-length'&&!(room.constraints??[]).some(c=>c.type==='length'&&c.wall===command.wall))throw Error('Wall has no fixed length');
       room=validateProject(withActiveRoom(before,setLengthConstraint(room,command.wall,op==='set-length'?command.length:null))).room;
     }else if(op==='set-relationship'||op==='remove-relationship') {
-      keys(command,op==='set-relationship'?['op','wall','other','relationship']:['op','wall','other']);
       if(op==='set-relationship'&&!['parallel','perpendicular'].includes(command.relationship))throw Error('Choose parallel or perpendicular');
       const existing=(room.constraints??[]).find(c=>c.other&&((c.wall===command.wall&&c.other===command.other)||(c.wall===command.other&&c.other===command.wall)));
       if(op==='remove-relationship'&&!existing)throw Error('Wall pair has no saved relationship');
       assertUnlocked(room,'change wall angles');
       if(op==='remove-relationship'||existing?.type!==command.relationship)room=validateProject(withActiveRoom(before,setAngleConstraint(room,command.wall,command.other,op==='set-relationship'?command.relationship:null))).room;
     }else if(op==='add-opening'||op==='update-opening') {
-      assertUnlocked(room,'edit openings');keys(command,['op','opening']);
+      assertUnlocked(room,'edit openings');
       keys(command.opening,['id','type','wall','offset','width','height','sill','hinge','swing']);
       if(command.opening.type!=='door'&&('hinge' in command.opening||'swing' in command.opening))throw Error('Only doors accept hinge and swing');
       const index=room.openings.findIndex(opening=>opening.id===command.opening.id);
@@ -67,18 +66,16 @@ function prepareCommands(input,text) {
       if(op==='add-opening')openings.push(command.opening);else openings[index]=command.opening;
       room.openings=validateOpenings(openings,room,room.height);
     }else if(op==='remove-opening') {
-      assertUnlocked(room,'remove openings');keys(command,['op','id']);
+      assertUnlocked(room,'remove openings');
       if(typeof command.id!=='string'||!room.openings.some(opening=>opening.id===command.id))throw Error('Opening ID not found');
       room.openings=room.openings.filter(opening=>opening.id!==command.id);
     }else if(op==='add-cabinet') {
-      keys(command,['op','item']);keys(command.item,['id','name','width','depth','height','x','z','rotation','thickness','shelves','material']);
+      keys(command.item,['id','name','width','depth','height','x','z','rotation','thickness','shelves','material']);
       id(command.item.id);if(room.furniture.some(item=>item.id===command.item.id))throw Error('Furniture ID already exists');
       const item={type:'cabinet',rotation:0,thickness:.018,shelves:1,material:'oak',...command.item};
       room.furniture.push(validateFurniture([item],room.outline,room.height)[0]);
     }else {
-      const operations={move:['op','id','x','z'],rotate:['op','id','rotation'],rename:['op','id','name'],remove:['op','id']},fields=Object.hasOwn(operations,op)?operations[op]:null;
-      if(!fields)throw Error('Supported operations: add-cabinet, move, rotate, rename, remove, move-wall, replace-wall, remove-wall, add-opening, update-opening, remove-opening, lock-point, unlock-point, set-length, remove-length, set-relationship, remove-relationship');
-      keys(command,fields);id(command.id);const i=room.furniture.findIndex(item=>item.id===command.id);if(i<0)throw Error('Furniture ID not found');
+      id(command.id);const i=room.furniture.findIndex(item=>item.id===command.id);if(i<0)throw Error('Furniture ID not found');
       if(op==='remove')room.furniture.splice(i,1);
       if(op==='move'){number(command.x);number(command.z);room.furniture[i]={...room.furniture[i],x:command.x,z:command.z};}
       if(op==='rotate'){number(command.rotation);if(command.rotation<0||command.rotation>=360)throw Error('Rotation must be from 0 up to 360 degrees');room.furniture[i]={...room.furniture[i],rotation:command.rotation};}

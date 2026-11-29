@@ -1,6 +1,6 @@
 # TerraTec progress
 
-Overall: **approximately 87% across the full roadmap** (equal-weight mean of milestone estimates, rounded). These percentages are planning estimates, not test coverage or production readiness. The wider roadmap includes future assisted design and TerraFlux work.
+Overall: **approximately 88% across the full roadmap** (equal-weight mean of milestone estimates, rounded). These percentages are planning estimates, not test coverage or production readiness. The wider roadmap includes future assisted design and TerraFlux work.
 
 | Milestone | Done | Current capability / improvement | Next step |
 | --- | ---: | --- | --- |
@@ -13,7 +13,7 @@ Overall: **approximately 87% across the full roadmap** (equal-weight mean of mil
 | Manufacturing | 90% | Persisted machine limits block incompatible panel and combined NC exports | Machine setup and fixture validation |
 | Distributed production | 80% | Persistent sheet capacity, due-date reservations and assignment previews | Working calendars and duration estimates |
 | Customer and business tools | 78% | Accepted-quote billing JSON/CSV with exact amounts and provenance | Receiving-system adapters and import receipts |
-| Assisted design | 75% | Independently constructed frozen proposal/adapter/receipt vectors and exact CLI compatibility reports | Versioned adapter capability discovery |
+| Assisted design | 80% ↑ (from 75%) | Versioned capability discovery shares command field registry with validation; frozen exchange compatibility remains checked | Adapter preflight against capability reports |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
 | Release readiness | 86% | Native/Node/browser CI, packaged recovery and measured headless rendering | Broader platform validation |
 
@@ -382,3 +382,23 @@ this increment. Checks for this revision are pending. Fixture docs describe
 intentional versioned evolution and explicitly limit compatibility claims to the
 listed cases. Assisted design is estimated at 75%; overall remains about 87%.
 Next: versioned adapter capability discovery for supported operations and limits.
+
+### Versioned adapter capability discovery
+
+`npm run design:capabilities` and the shared `designCapabilities()` API report
+versioned command syntax, all 17 operations, top-level/nested fields, enums,
+format versions, limits and explicit workflow requirements without project input
+or an external provider. The command validator now uses the same frozen field
+registry as discovery; existing exporters and frozen fixture behavior are retained.
+Each report is a fresh serializable object and cannot mutate future validation.
+
+Validation: 682 Node tests pass, including implemented-limit agreement, advertised
+operation recognition/strict fields, report mutation isolation and structured CLI
+outputs/usage errors. Production build, unchanged bundle budgets and packaged
+recovery checks pass. Measured entry/initial/total JS are 197.3/884.2/1210.6 kB.
+Both preceding receipt-CLI CI runs passed; fixture CI was still running during
+this increment. Remote checks for this revision are pending.
+Assisted design rises from 75% to 80%; overall rounds to approximately 88%.
+Progress tables use an upward arrow on milestones improved in the latest increment
+and include the previous percentage; unchanged milestones receive no upward arrow.
+Next: adapter preflight against capability reports before proposal generation.
