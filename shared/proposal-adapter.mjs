@@ -1,3 +1,4 @@
+import {preflightDesignCommands} from './design-preflight.mjs';
 import {MAX_DESIGN_PROPOSAL_BYTES,exportDesignProposal,verifyDesignProposal} from './design-proposal.mjs';
 export const MAX_PROPOSAL_ADAPTER_BYTES=196608;
 const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
@@ -9,7 +10,8 @@ function reviewMetadata(value,count){
  if(!Array.isArray(value.reasons)||value.reasons.length!==count||value.reasons.some(reason=>typeof reason!=='string'||!reason.trim()||reason.length>500))throw Error('Provide one 1–500 character reason per command in order');
  return {title:value.title,producer:value.producer,reasons:[...value.reasons]};
 }
-export async function exportProposalAdapter(project,text,review){
+export async function exportProposalAdapter(project,text,review,capabilities){
+ const admission=preflightDesignCommands(text,capabilities);if(admission.status!=='compatible'){const error=new Error('Adapter preflight failed: '+admission.issues.map(i=>i.message).join('; '));error.preflight=admission;throw error;}
  // Capture metadata before asynchronous hashing, just as the proposal captures its source.
  const metadata=JSON.parse(JSON.stringify(review)),proposal=JSON.parse(await exportDesignProposal(project,text));
  const payload={format:'terratec-proposal-adapter',version:1,proposal,review:reviewMetadata(metadata,proposal.request.commands.length)};

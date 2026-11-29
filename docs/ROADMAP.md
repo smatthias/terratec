@@ -13,7 +13,7 @@ Overall: **approximately 88% across the full roadmap** (equal-weight mean of mil
 | Manufacturing | 90% | Persisted machine limits block incompatible panel and combined NC exports | Machine setup and fixture validation |
 | Distributed production | 80% | Persistent sheet capacity, due-date reservations and assignment previews | Working calendars and duration estimates |
 | Customer and business tools | 78% | Accepted-quote billing JSON/CSV with exact amounts and provenance | Receiving-system adapters and import receipts |
-| Assisted design | 80% ↑ (from 75%) | Versioned capability discovery shares command field registry with validation; frozen exchange compatibility remains checked | Adapter preflight against capability reports |
+| Assisted design | 85% ↑ (from 80%) | Structured producer/receiver capability preflight before normal adapter validation and hashing | Local adapter producer CLI |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
 | Release readiness | 86% | Native/Node/browser CI, packaged recovery and measured headless rendering | Broader platform validation |
 
@@ -402,3 +402,24 @@ Assisted design rises from 75% to 80%; overall rounds to approximately 88%.
 Progress tables use an upward arrow on milestones improved in the latest increment
 and include the previous percentage; unchanged milestones receive no upward arrow.
 Next: adapter preflight against capability reports before proposal generation.
+
+### Adapter capability preflight
+
+`preflightDesignCommands` checks producer/receiver operation support, command and
+capability versions, units, strict top-level fields and narrower byte/count/segment
+limits without project input. Reports contain indexed issues and always mark
+geometry as unvalidated. Adapter generation runs preflight before unchanged full
+source/geometry validation and hashing; optional receiver reports cannot relax
+local requirements. The read-only `design:preflight` CLI supports bounded command
+and capability files with structured output and separate usage/failure exits.
+
+Validation: 687 Node tests pass, including narrower receivers, unsupported versions
+and operations, malformed reports/requests, missing/extra fields, mutation isolation,
+required adapter admission, subsequent geometry rejection and CLI file/output
+behavior. All frozen exporter/receipt compatibility checks still pass. Production
+build and unchanged bundle limits pass (197.3/884.2/1210.6 kB entry/initial/total).
+Both frozen-fixture CI runs passed; capability-discovery CI was still running
+during this increment. Remote checks for this revision are pending. No external
+provider is connected and syntax admission does not replace preview.
+Assisted design rises from 80% to 85%; overall remains about 88%.
+Next: source-checkout adapter producer CLI using preflight and local snapshots.

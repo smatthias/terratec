@@ -173,3 +173,37 @@ rejected. Adapters should fail clearly on unsupported capability/command version
 or operations and retain the normal source-bound review/preview/apply path.
 Neither discovery nor a producer's interpretation can relax geometry rules or
 silently accept an unsupported operation.
+
+## Producer capability preflight
+
+```js
+import {preflightDesignCommands} from '../shared/design-preflight.mjs';
+const report = preflightDesignCommands(commandJson, receiverCapabilities);
+// Only proceed when report.status === 'compatible'. Geometry is still unchecked.
+```
+
+`exportProposalAdapter(project, commandJson, review, receiverCapabilities)` now
+runs preflight before ordinary source/geometry validation and hashing. The fourth
+argument is optional and defaults to this checkout's capabilities. Unsupported
+requests throw an error carrying its structured `preflight` report. The normal
+proposal payload and frozen v1 exporter bytes remain unchanged.
+
+Preflight checks report/command versions and metre units, operation support in
+both producer and receiver, strict top-level command fields, byte/count limits
+and replacement segment counts. It applies the narrower receiver/local limits
+and never relaxes local requirements. It does not inspect nested geometry values,
+resolve room/wall IDs, solve constraints, validate collisions or authorize edits.
+Every report has `geometryValidated: false`; compatible syntax still needs the
+full source-bound review/preview/apply workflow. A supplied capability report is
+an unverified compatibility statement, not authenticated receiver evidence.
+
+```sh
+npm run design:preflight -- commands.json
+npm run design:preflight -- commands.json --capabilities capabilities.json
+```
+
+Direct `node scripts/design-preflight.mjs` produces a JSON report on stdout,
+exiting 0 for compatible and 1 for unsupported. File/JSON failures produce JSON
+errors on stderr and exit 1; usage errors exit 2. `--help` reports usage. Inputs
+are bounded regular files (commands 32 KiB, capabilities 64 KiB) and never written.
+No project, browser, server or external provider is needed for this syntax check.
