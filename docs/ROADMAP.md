@@ -13,7 +13,7 @@ Overall: **approximately 86% across the full roadmap** (equal-weight mean of mil
 | Manufacturing | 90% | Persisted machine limits block incompatible panel and combined NC exports | Machine setup and fixture validation |
 | Distributed production | 80% | Persistent sheet capacity, due-date reservations and assignment previews | Working calendars and duration estimates |
 | Customer and business tools | 78% | Accepted-quote billing JSON/CSV with exact amounts and provenance | Receiving-system adapters and import receipts |
-| Assisted design | 55% | Source-bound adapter envelopes with ordered rationale review, discard and explicit draft loading | Review receipts and applied-result traceability |
+| Assisted design | 60% | Reviewed proposal origins and confirmed-result application receipts, alongside bounded command workflows | Archived receipt verification |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
 | Release readiness | 86% | Native/Node/browser CI, packaged recovery and measured headless rendering | Broader platform validation |
 
@@ -296,3 +296,25 @@ Remote CI is pending; preceding proposal-exchange CI was still running during
 this increment. Local Chromium remains unavailable.
 Assisted design is estimated at 55%; equal-weight overall is approximately 86%.
 Next: export review receipts linking reviewed commands to applied results.
+
+### Confirmed application receipts
+
+After applying a batch, the command panel waits for the editor's actual project
+to match the expected full-project result before producing a receipt. The receipt
+recomputes the request, checks the committed result hash and links the source,
+ordered commands, proposal hash, optional reviewed adapter hash and local time.
+Draft changes clear imported-origin claims. Failed or unrelated results do not
+produce a new receipt. The latest successful record remains explicitly historical
+after undo/later edits and is session-local until downloaded. No signed authorship
+or durable audit-log claim is made.
+
+Validation: 663 Node tests pass, covering independently calculated hashes, reviewed
+plain/adapter identity, wrong/undone results, changed/tampered reviewed requests and
+async historical snapshots. Build, bundle and packaged recovery checks pass.
+Entry/initial/total JS are 197.3/884.2/1205.2 kB; total allowance increases from
+1205 to 1210 kB while startup/workspace limits remain unchanged. Browser coverage
+checks receipt export after reviewed application and stable historical identity
+after undo. Remote CI is pending; both prior proposal-exchange CI runs passed.
+Adapter-review CI was still running during this increment. Local Chromium is
+unavailable. Assisted design is estimated at 60%; overall remains about 86%.
+Next: read-only verification of archived receipts against source/result data.

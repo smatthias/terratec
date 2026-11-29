@@ -58,3 +58,26 @@ not prove authorship, correctness of a claimed purpose, or trusted origin. Reaso
 never alter command semantics or bypass geometry, locking or linked-room checks.
 This contract does not support partial acceptance, reordering or rebasing onto a
 changed source: edit the draft, validate and create a new proposal instead.
+
+## Application receipts
+
+After the editor confirms the exact full-project result of an applied batch,
+**Export application receipt** downloads a local v1 `terratec-design-receipt`.
+It records the application time, source project/room, ordered command request,
+validated proposal hash, actual-result hash, command count and whole-payload
+checksum. Reviewed imports also retain their proposal hash and adapter hash when
+present; edited drafts lose that imported-origin claim. Local drafts use
+`origin: local-draft`. Reviewed unchanged imports use `origin: reviewed-proposal`.
+
+Receipt creation recomputes commands and checks the committed result. A failed
+application, changed result or unrelated reviewed proposal cannot create a new
+receipt. A receipt is a historical, session-local record: undo and later edits do
+not rewrite it, and it does not assert the current project state. The latest
+successful receipt survives draft edits while the command panel stays open.
+Closing the panel/reloading discards it unless downloaded. Files contain commands
+and hashes, not a project backup, persistent audit log or authenticated proof.
+
+`createDesignReceipt(source, commandText, appliedProject, reviewedFileOrNull,
+appliedAt)` is the local producer API. SHA-256 canonicalization follows the adapter
+contract, excluding only `receiptSha256` from the payload checksum. Output is
+limited to 128 KiB. Timestamps are local claims rather than trusted timestamps.
