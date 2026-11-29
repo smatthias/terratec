@@ -1,6 +1,6 @@
 # TerraTec progress
 
-Overall: **approximately 82% across the full roadmap** (equal-weight mean of milestone estimates, rounded). These percentages are planning estimates, not test coverage or production readiness. The wider roadmap includes future assisted design and TerraFlux work.
+Overall: **approximately 83% across the full roadmap** (equal-weight mean of milestone estimates, rounded). These percentages are planning estimates, not test coverage or production readiness. The wider roadmap includes future assisted design and TerraFlux work.
 
 | Milestone | Done | Current capability / improvement | Next step |
 | --- | ---: | --- | --- |
@@ -13,7 +13,7 @@ Overall: **approximately 82% across the full roadmap** (equal-weight mean of mil
 | Manufacturing | 90% | Persisted machine limits block incompatible panel and combined NC exports | Machine setup and fixture validation |
 | Distributed production | 80% | Persistent sheet capacity, due-date reservations and assignment previews | Working calendars and duration estimates |
 | Customer and business tools | 78% | Accepted-quote billing JSON/CSV with exact amounts and provenance | Receiving-system adapters and import receipts |
-| Assisted design | 15% | Bounded JSON furniture commands with preview, validation and atomic undo | Proposal adapters and additional operations |
+| Assisted design | 20% | Bounded JSON furniture and wall-move commands with preview, validation and atomic undo | Proposal adapters and additional operations |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
 | Release readiness | 86% | Native/Node/browser CI, packaged recovery and measured headless rendering | Broader platform validation |
 
@@ -123,3 +123,9 @@ Validation: 609 Node tests pass, including five opening-impact cases. Production
 The shared preview transform now projects affected opening spans alongside saved/proposed outlines. Saved openings use blue dashes, proposed openings use solid mint and removed openings use red spans with midpoint crosses. Each marker has an accessible state/type/ID label and title; the legend explains patterns and overlap, with exact positions retained in the impact details. No project or history mutation occurs during drawing.
 
 Validation: 612 Node tests pass, including shared-frame projection, removed-span midpoint and unchanged/negative-coordinate cases. Build, bundle and packaged installation/recovery checks pass. Total JavaScript is 1180.5 kB with a measured allowance increase from 1180 to 1182 kB; entry 197.2 kB and initial 884.1 kB retain existing limits. Browser coverage checks saved/proposed marker coordinates and stroke patterns, plus removed-opening crosses.
+
+### Assisted wall-move commands
+
+The bounded v1 command interface accepts move-wall with a wall ID and signed metre distance. Wall moves reuse construction validation, saved constraints and wall locks; mixed wall/furniture batches preview wall endpoints, dimensions and opening impacts, then apply as one undo step. Each wall move must fit the current intermediate room; full-project validation protects linked openings and inactive rooms. No rules are automatically relaxed.
+
+Validation: 618 Node tests cover mixed batches, undo/redo, constraints/locks, invalid/no-op/stale requests, opening relocation, inactive rooms and linked-opening protection. Build and packaged checks pass; total JavaScript 1182.5 kB within an allowance increased from 1182 to 1185 kB; entry/initial limits unchanged. Browser coverage exercises non-destructive wall preview, apply, undo/redo and rejection of a later invalid command.

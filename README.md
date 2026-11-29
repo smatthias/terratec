@@ -1837,8 +1837,8 @@ requires a receiving-system adapter; vendor-specific imports are not implemented
 ### Structured assisted-design commands
 
 Open **Assisted design commands** in Project, load an example or paste a v1 JSON
-batch, then preview and apply. Add, move, rotate, rename and remove furniture in
-the active room. The preview shows before/after values; valid batches apply as
+batch, then preview and apply. Add, move, rotate, rename and remove furniture,
+or use `move-wall` with a wall ID and signed distance in metres in the active room. The preview shows before/after values; valid batches apply as
 one undo step. Changes after preview require a new preview. No language model or
 external service is connected. See [Design commands v1](docs/DESIGN_COMMANDS.md)
 for the bounded request format and supported operations.
