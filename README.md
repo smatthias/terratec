@@ -1842,7 +1842,7 @@ or use `move-wall` with a signed distance, `remove-wall` with a wall ID or `repl
 in the active room. Wall previews list new/retired walls and corners, plus removed openings. Explicit `lock-point`/`unlock-point` and `set-length`/`remove-length` commands preview rule changes and solver residuals; fixed lengths may move free corners. `set-relationship` adds/replaces parallel or perpendicular wall rules; `remove-relationship` explicitly releases a saved wall-pair rule. The preview shows before/after values; valid batches apply as
 one undo step. Changes after preview require a new preview. No language model or
 external service is connected. See [Design commands v1](docs/DESIGN_COMMANDS.md)
-for the bounded request format and supported operations. Failed previews identify the command index, operation and target, with solver residuals where available; request and final batch errors are labeled separately.
+for the bounded request format and supported operations. Failed previews identify the command index, operation and target, with solver residuals where available; request and final batch errors are labeled separately. Export valid previews as source-bound proposal files; import verifies checksums and expected results, loads the draft only and requires another preview before application.
 
 ### TerraFlux model exchange
 

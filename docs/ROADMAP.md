@@ -13,7 +13,7 @@ Overall: **approximately 85% across the full roadmap** (equal-weight mean of mil
 | Manufacturing | 90% | Persisted machine limits block incompatible panel and combined NC exports | Machine setup and fixture validation |
 | Distributed production | 80% | Persistent sheet capacity, due-date reservations and assignment previews | Working calendars and duration estimates |
 | Customer and business tools | 78% | Accepted-quote billing JSON/CSV with exact amounts and provenance | Receiving-system adapters and import receipts |
-| Assisted design | 45% | Guided examples and indexed errors alongside bounded commands, impact/residual previews and atomic undo | Portable proposal review and adapter contracts |
+| Assisted design | 50% | Guided commands, indexed errors and source-bound proposal exchange with explicit review/preview/apply | Proposal adapter contracts and review workflows |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
 | Release readiness | 86% | Native/Node/browser CI, packaged recovery and measured headless rendering | Broader platform validation |
 
@@ -244,3 +244,29 @@ final batch errors; verification is pending CI. Preceding point/length CI passed
 relationship-command CI was still running during this increment.
 Assisted design is estimated at 45%; equal-weight overall is approximately 85%.
 Next: portable, source-bound proposal import/export for review before application.
+
+### Source-bound design proposal exchange
+
+Valid previews export bounded v1 proposal files containing commands, normalized
+whole-project/active-room source identity, expected result hash and a payload
+checksum. Imports verify those fields and recompute the result before loading
+commands into the draft only. Import invalidates prior previews, including on
+failure; applying requires a fresh preview and explicit action. Async source/draft
+changes reject stale work. Files are local, contain no project backup and provide
+consistency checks rather than authenticated authorship.
+
+Validation: 652 Node tests pass, including deterministic/read-only roundtrip,
+source and active/inactive room changes, tampered payloads, independently
+recomputed checksum with result/source mismatches, strict format/size checks and
+async input snapshots. Production build and packaged recovery pass. Total JS is
+approximately 1199.2 kB with allowance increased from 1195 to 1200 kB; startup
+and workspace limits are unchanged. Production browser coverage adds export,
+import into draft only, fresh preview/apply/undo, tamper rejection and mismatched
+source rejection. Local Chromium remains unavailable; remote CI is pending.
+
+The preceding guidance revision failed its browser check because the example
+select's wrapping label included option text in the accessible name. An explicit
+Command example aria-label fixes exact-label selection without changing option
+behavior. Both preceding relationship-command CI runs passed.
+Assisted design is estimated at 50%; equal-weight overall remains about 85%.
+Next: proposal adapter contracts and richer review workflow.

@@ -206,3 +206,26 @@ candidate, not saved geometry or a proven minimal conflict set. Final validation
 errors do not falsely blame a particular command. Correct the JSON and preview
 again; errors never commit partial edits. Editing the draft or changing the
 project clears stale diagnostic details.
+
+## Portable proposal files
+
+After a valid preview, **Export design proposal** downloads a v1
+`terratec-design-proposal` JSON file with the command request, source project
+SHA-256, active room ID, expected validated result SHA-256 and whole-payload
+checksum. The 128 KiB limit is separate from the existing 32 KiB/20-command
+request limits. Files contain no project snapshot and cannot restore a project.
+
+**Import design proposal** verifies format, strict fields, checksum, the current
+normalized complete project (including inactive rooms and active room selection),
+then recomputes the commands and expected result. Changed source data, invalid
+commands, altered payloads and result mismatches are rejected. Property ordering
+does not affect hashes. Source matching uses normalized project content, not
+authenticated identity or an external repository revision. Checksums establish
+consistency and do not establish authorship.
+
+Import clears the existing preview and loads verified commands into the draft
+only. Review the text, choose **Preview design commands**, inspect impacts and
+then explicitly apply. Failed import retains the existing draft and project
+while clearing prior preview eligibility. Project/draft changes during asynchronous
+work reject stale results. Export/import are local browser actions; no external
+service receives a proposal. The normal one-step undo/redo flow handles application.
