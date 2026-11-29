@@ -1,7 +1,7 @@
 # Structured design commands v1
 
 Open Assisted design commands in the Project panel. This is a deterministic local
-command interface for furniture and wall edits, intended as a bounded target for future proposal
+command interface for furniture, wall and opening edits, intended as a bounded target for future proposal
 adapters. No language model, natural-language parser or external service is used.
 
 ## Request
@@ -36,6 +36,9 @@ and fields are rejected; no command content is evaluated as code.
 
 | Operation | Fields besides `op` | Meaning |
 | --- | --- | --- |
+| `add-opening` | `opening` | Add a complete door/window record with a unique ID and explicit host wall |
+| `update-opening` | `opening` | Replace an existing opening record, keeping its ID |
+| `remove-opening` | `id` | Remove an existing opening |
 | `add-cabinet` | `item` | Add a cabinet with a unique ID |
 | `move` | `id`, `x`, `z` | Absolute position in metres; no grid snapping |
 | `rotate` | `id`, `rotation` | Absolute rotation in degrees, 0 ≤ value < 360 |
@@ -52,7 +55,7 @@ furniture designs can be edited, but their definitions cannot be rewritten here.
 Wall moves use the existing room constructor and rehost openings. Each move must
 produce valid geometry and fit the furniture present at that point in the batch.
 Saved constraints and wall locks are enforced, with no automatic rule relaxation.
-Direct opening/constraint edits, files and manufacturing
+Direct constraint edits, files and manufacturing
 remain outside this command interface.
 
 ## Preview, apply and undo
@@ -105,3 +108,27 @@ Preview lists retired/new walls and corners, removed openings and retained openi
 position changes. Later commands may target surviving IDs only. Removal can be
 combined with furniture edits or wall replacements in one undoable batch; rules
 are never relaxed automatically.
+
+## Opening edits
+
+```json
+{"op":"add-opening","opening":{"id":"new-door","type":"door","wall":"north","offset":1,"width":0.9,"height":2.1,"sill":0,"hinge":"A","swing":"in"}}
+```
+
+`update-opening` uses the same complete `opening` record and requires an existing
+ID. Omitted dimensions/host fields are rejected; door hinge/swing default to A/in
+when omitted. `remove-opening` takes only an existing `id`. Opening and furniture
+IDs use separate namespaces. Windows reject door-only hinge/swing fields.
+
+Offsets run from the explicit host wall's A endpoint in metres, without snapping.
+Each opening command validates all current openings: at most 64, unique IDs, valid
+hosts, finite dimensions, 0.05 m end/header clearances and horizontal separation,
+floor-level doors, and window sills of at least 0.1 m. Later commands may use
+new opening IDs or walls generated earlier in the batch. Invalid intermediate
+opening states are rejected, even if a later command would repair them.
+
+The preview lists complete saved/proposed records, including type, host, offset,
+size, sill and door hinge/swing, so orientation-only edits remain visible. Wall
+locks and final linked-opening checks are enforced. Connected openings are not
+automatically propagated or unlinked. Mixed batches keep the same stale-preview,
+full-project validation and one-step undo/redo guarantees.

@@ -13,7 +13,7 @@ Overall: **approximately 83% across the full roadmap** (equal-weight mean of mil
 | Manufacturing | 90% | Persisted machine limits block incompatible panel and combined NC exports | Machine setup and fixture validation |
 | Distributed production | 80% | Persistent sheet capacity, due-date reservations and assignment previews | Working calendars and duration estimates |
 | Customer and business tools | 78% | Accepted-quote billing JSON/CSV with exact amounts and provenance | Receiving-system adapters and import receipts |
-| Assisted design | 25% | Bounded JSON furniture, wall-move, wall-replacement and wall-removal commands with preview, validation and atomic undo | Proposal adapters and additional operations |
+| Assisted design | 30% | Bounded JSON furniture, wall and opening commands with complete impact previews, validation and atomic undo | Proposal adapters and explicit constraint operations |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
 | Release readiness | 86% | Native/Node/browser CI, packaged recovery and measured headless rendering | Broader platform validation |
 
@@ -154,3 +154,25 @@ apply, undo/redo and whole-batch failure isolation; local execution is blocked b
 the missing Chromium binary behind the system launcher, so remote CI verification
 is pending. CMake is unavailable locally; the core was built directly with g++.
 Next: bounded opening-edit commands with explicit host and fit validation.
+
+### Assisted opening commands
+
+The v1 interface accepts `add-opening`, `update-opening` and `remove-opening`.
+Add/update require complete door/window records with explicit host walls; update
+retains an existing ID. Current opening limits, fit, separation, header/end
+clearances, door/window rules and wall locks are enforced at every opening edit.
+Final full-project validation protects linked openings and inactive rooms.
+Previews display complete before/after records, including height, sill, hinge and
+swing changes that do not move the opening. Mixed batches keep one undo/redo step.
+
+Validation: 632 Node tests pass, including mixed edits, full impact records,
+malformed/overlapping/out-of-bounds records, locks, generated-wall references,
+linked openings, inactive rooms and stale/tampered requests. Production build
+and packaged installation/recovery checks pass. Measured JavaScript: entry
+197.3 kB, initial 884.2 kB, total 1186.2 kB. The lazy command panel increases the
+total allowance from 1185 to 1190 kB; entry/initial/workspace limits are unchanged.
+Production browser coverage adds opening add/update/remove previews, unchanged
+preparation, apply/undo/redo and invalid-host rejection. Local browser execution
+remains unavailable; remote CI verification is pending. Assisted-design estimate
+is now 30%; equal-weight overall estimate remains approximately 83%.
+Next: explicit point-lock and fixed-length commands with bounded solver validation.
