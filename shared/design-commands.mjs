@@ -3,6 +3,8 @@ import {activeRoomId,withActiveRoom} from './project-rooms.mjs';
 import {validateOpenings} from './openings.mjs';
 import {validateFurniture} from './furniture.mjs';
 import {moveWall,replaceWall,removeWall} from './room-construction.mjs';
+import {togglePointConstraint,setLengthConstraint,constraintDiagnostics} from './room-constraints.mjs';
+import {constraintKey} from './constraint-display.mjs';
 import {roomWalls,cornerIds} from './room-topology.mjs';
 import {openingPositionChanges} from './opening-impact.mjs';
 import {assertUnlocked,checkRoomEdit} from './room-lock.mjs';
@@ -31,6 +33,17 @@ export function prepareDesignCommands(input,text) {
       if(!Array.isArray(command.segments)||command.segments.length<1||command.segments.length>8)throw Error('Replace a wall with 1–8 lines');
       for(const segment of command.segments){keys(segment,['a','b']);for(const point of [segment.a,segment.b]){keys(point,['x','z']);number(point.x);number(point.z);}}
       room=replaceWall(room,command.wall,command.segments);
+    }else if(op==='lock-point'||op==='unlock-point') {
+      keys(command,['op','corner']);
+      const exists=(room.constraints??[]).some(c=>c.type==='point'&&c.corner===command.corner);
+      if(op==='lock-point'&&exists)throw Error('Point is already locked');
+      if(op==='unlock-point'&&!exists)throw Error('Point is not locked');
+      room=validateProject(withActiveRoom(before,togglePointConstraint(room,command.corner))).room;
+    }else if(op==='set-length'||op==='remove-length') {
+      keys(command,op==='set-length'?['op','wall','length']:['op','wall']);
+      if(op==='set-length')number(command.length);
+      if(op==='remove-length'&&!(room.constraints??[]).some(c=>c.type==='length'&&c.wall===command.wall))throw Error('Wall has no fixed length');
+      room=validateProject(withActiveRoom(before,setLengthConstraint(room,command.wall,op==='set-length'?command.length:null))).room;
     }else if(op==='add-opening'||op==='update-opening') {
       assertUnlocked(room,'edit openings');keys(command,['op','opening']);
       keys(command.opening,['id','type','wall','offset','width','height','sill','hinge','swing']);
@@ -52,7 +65,7 @@ export function prepareDesignCommands(input,text) {
       room.furniture.push(validateFurniture([item],room.outline,room.height)[0]);
     }else {
       const operations={move:['op','id','x','z'],rotate:['op','id','rotation'],rename:['op','id','name'],remove:['op','id']},fields=Object.hasOwn(operations,op)?operations[op]:null;
-      if(!fields)throw Error('Supported operations: add-cabinet, move, rotate, rename, remove, move-wall, replace-wall, remove-wall, add-opening, update-opening, remove-opening');
+      if(!fields)throw Error('Supported operations: add-cabinet, move, rotate, rename, remove, move-wall, replace-wall, remove-wall, add-opening, update-opening, remove-opening, lock-point, unlock-point, set-length, remove-length');
       keys(command,fields);id(command.id);const i=room.furniture.findIndex(item=>item.id===command.id);if(i<0)throw Error('Furniture ID not found');
       if(op==='remove')room.furniture.splice(i,1);
       if(op==='move'){number(command.x);number(command.z);room.furniture[i]={...room.furniture[i],x:command.x,z:command.z};}
@@ -70,7 +83,9 @@ export function prepareDesignCommands(input,text) {
   const removedOpenings=before.room.openings.filter(opening=>!next.room.openings.some(current=>current.id===opening.id));
   const openingIds=new Set([...before.room.openings.map(o=>o.id),...next.room.openings.map(o=>o.id)]);
   const openingEdits=[...openingIds].flatMap(id=>{const a=before.room.openings.find(o=>o.id===id),b=next.room.openings.find(o=>o.id===id);return JSON.stringify(a)!==JSON.stringify(b)?[{id,action:!a?'add':!b?'remove':'update',before:a??null,after:b??null}]:[];});
-  return {openingEdits,wallChanges,retiredCorners,addedCorners,removedOpenings,openingChanges:openingPositionChanges(before.room,next.room),sourceKey:JSON.stringify(input),resultKey:JSON.stringify(next),request,count:request.commands.length,changes,room:next.room};
+  const oldRules=new Map((before.room.constraints??[]).map(c=>[constraintKey(c),c])),newRules=new Map((next.room.constraints??[]).map(c=>[constraintKey(c),c]));
+  const constraintChanges=[...new Set([...oldRules.keys(),...newRules.keys()])].flatMap(key=>{const a=oldRules.get(key),b=newRules.get(key);return JSON.stringify(a)!==JSON.stringify(b)?[{key,action:!a?'add':!b?'remove':'update',before:a??null,after:b??null}]:[];});
+  return {constraintChanges,constraintResiduals:constraintDiagnostics(next.room),openingEdits,wallChanges,retiredCorners,addedCorners,removedOpenings,openingChanges:openingPositionChanges(before.room,next.room),sourceKey:JSON.stringify(input),resultKey:JSON.stringify(next),request,count:request.commands.length,changes,room:next.room};
 }
 export function applyPreparedDesignCommands(project,prepared) {
   if(JSON.stringify(project)!==prepared?.sourceKey)throw Error('Project changed after preview; preview the commands again');

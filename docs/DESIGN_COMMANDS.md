@@ -36,6 +36,10 @@ and fields are rejected; no command content is evaluated as code.
 
 | Operation | Fields besides `op` | Meaning |
 | --- | --- | --- |
+| `lock-point` | `corner` | Lock an unlocked corner at its current coordinates |
+| `unlock-point` | `corner` | Remove an existing point lock |
+| `set-length` | `wall`, `length` | Set/replace a fixed wall length in metres and solve free corners |
+| `remove-length` | `wall` | Remove an existing fixed length |
 | `add-opening` | `opening` | Add a complete door/window record with a unique ID and explicit host wall |
 | `update-opening` | `opening` | Replace an existing opening record, keeping its ID |
 | `remove-opening` | `id` | Remove an existing opening |
@@ -55,7 +59,7 @@ furniture designs can be edited, but their definitions cannot be rewritten here.
 Wall moves use the existing room constructor and rehost openings. Each move must
 produce valid geometry and fit the furniture present at that point in the batch.
 Saved constraints and wall locks are enforced, with no automatic rule relaxation.
-Direct constraint edits, files and manufacturing
+Angular constraint commands, files and manufacturing
 remain outside this command interface.
 
 ## Preview, apply and undo
@@ -132,3 +136,29 @@ size, sill and door hinge/swing, so orientation-only edits remain visible. Wall
 locks and final linked-opening checks are enforced. Connected openings are not
 automatically propagated or unlinked. Mixed batches keep the same stale-preview,
 full-project validation and one-step undo/redo guarantees.
+
+## Point locks and fixed lengths
+
+```json
+{"version":1,"units":"m","roomId":"room-1","commands":[{"op":"lock-point","corner":"north-west"},{"op":"set-length","wall":"north","length":7}]}
+```
+
+Corner IDs are listed in the panel and follow the current topology. `lock-point`
+captures current coordinates and rejects already locked points; `unlock-point`
+requires an existing lock. These are explicit actions, never toggles. `set-length`
+requires a finite numeric length from 0.1 to sqrt(2) × 1000 metres and an existing
+wall. It replaces only that wall's length rule. `remove-length` requires a saved
+length rule. Other saved point/length/angular rules remain enforced.
+
+Length edits reuse the bounded solver (256 iterations, residual tolerance 1e-6).
+Free corners may move. Each constraint command validates the resulting full
+project before processing the next command, including convexity, opening/furniture
+fit and connected openings. An invalid intermediate state rejects the batch.
+Removing rules preserves the current geometry; only explicit removal commands
+relax rules. Room locks, the 64-rule limit and generated corner/wall identities
+remain enforced.
+
+Preview lists added/removed/updated rules, saved/proposed values, accepted rule
+residuals and affected wall endpoints. Constraint-only edits still produce a
+preview and one undo step. Apply recomputes the request against the exact source;
+undo/redo restores geometry and rules together.

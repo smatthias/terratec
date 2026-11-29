@@ -1,6 +1,6 @@
 # TerraTec progress
 
-Overall: **approximately 83% across the full roadmap** (equal-weight mean of milestone estimates, rounded). These percentages are planning estimates, not test coverage or production readiness. The wider roadmap includes future assisted design and TerraFlux work.
+Overall: **approximately 84% across the full roadmap** (equal-weight mean of milestone estimates, rounded). These percentages are planning estimates, not test coverage or production readiness. The wider roadmap includes future assisted design and TerraFlux work.
 
 | Milestone | Done | Current capability / improvement | Next step |
 | --- | ---: | --- | --- |
@@ -13,7 +13,7 @@ Overall: **approximately 83% across the full roadmap** (equal-weight mean of mil
 | Manufacturing | 90% | Persisted machine limits block incompatible panel and combined NC exports | Machine setup and fixture validation |
 | Distributed production | 80% | Persistent sheet capacity, due-date reservations and assignment previews | Working calendars and duration estimates |
 | Customer and business tools | 78% | Accepted-quote billing JSON/CSV with exact amounts and provenance | Receiving-system adapters and import receipts |
-| Assisted design | 30% | Bounded JSON furniture, wall and opening commands with complete impact previews, validation and atomic undo | Proposal adapters and explicit constraint operations |
+| Assisted design | 35% | Bounded furniture, wall, opening, point-lock and fixed-length commands with impact/residual previews and atomic undo | Angular rule commands and proposal adapters |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
 | Release readiness | 86% | Native/Node/browser CI, packaged recovery and measured headless rendering | Broader platform validation |
 
@@ -176,3 +176,25 @@ preparation, apply/undo/redo and invalid-host rejection. Local browser execution
 remains unavailable; remote CI verification is pending. Assisted-design estimate
 is now 30%; equal-weight overall estimate remains approximately 83%.
 Next: explicit point-lock and fixed-length commands with bounded solver validation.
+
+### Assisted point-lock and fixed-length commands
+
+The v1 interface accepts explicit `lock-point`/`unlock-point` and
+`set-length`/`remove-length` operations. Point locks capture current coordinates;
+repeated lock requests reject instead of toggling. Length changes reuse the
+256-iteration solver and 1e-6 residual acceptance. Each constraint command checks
+the full project before processing the next command, retaining opening/furniture
+fit and linked-opening validation. Rules are relaxed only by explicit removals.
+Preview includes saved/proposed rules, residuals and changed wall endpoints;
+constraint-only edits keep normal one-step undo/redo.
+
+Validation: 637 Node tests pass, covering mixed geometry/rule undo, captured locks,
+explicit removals, retained angular rules, invalid/conflicting requests, room locks,
+opening/furniture fit, linked openings, inactive rooms and stale/tampered previews.
+Production build, bundle and packaged recovery checks pass. Entry/initial/total
+JavaScript are 197.3/884.2/1188.4 kB within unchanged allowances. Production browser
+coverage adds constraint previews, apply/undo/redo, explicit removal and conflict
+rejection; remote CI is pending for this revision. The preceding opening-command
+revision has a successful CI run. Local Chromium remains unavailable.
+Assisted design is estimated at 35%; equal-weight overall is approximately 84%.
+Next: explicit parallel/perpendicular wall relationship commands and removals.
