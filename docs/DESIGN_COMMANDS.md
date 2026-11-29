@@ -187,3 +187,22 @@ checks as length commands. Failed or non-converging edits reject the whole batch
 not every requested relationship has a valid solution from the current shape.
 Residuals use normalized cross/dot products with 1e-6 tolerance. Rule-only edits
 and geometry changes share the existing impact preview and atomic undo/redo.
+
+## Guided examples and error details
+
+Choose a **Command example** and **Load command example** to replace the JSON
+draft with one furniture, wall, window, point-lock, fixed-length or relationship
+proposal. Examples use the active room and existing topology IDs, skip already
+locked corners/fixed walls, and choose the closest available angle-rule pair.
+Loading never changes project geometry or applies commands. Examples are editable
+starting points, not guaranteed solutions: occupied spans, furniture, constraints
+and room locks may still block preview. No example removes saved data or rules.
+
+**Command error details** distinguishes malformed requests, an indexed command
+failure, final batch validation and blocked application. Command errors show the
+1-based index, operation and target where available. Solver failures retain
+iterations, tolerance and attempted rule residuals; these describe a failed
+candidate, not saved geometry or a proven minimal conflict set. Final validation
+errors do not falsely blame a particular command. Correct the JSON and preview
+again; errors never commit partial edits. Editing the draft or changing the
+project clears stale diagnostic details.

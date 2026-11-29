@@ -14,6 +14,11 @@ const keys=(value,allowed)=>{if(!value||typeof value!=='object'||Array.isArray(v
 const id=value=>{if(typeof value!=='string'||!/^[a-zA-Z0-9_-]{1,64}$/.test(value))throw Error('Choose a valid furniture ID');};
 const number=value=>{if(typeof value!=='number'||!Number.isFinite(value))throw Error('Command coordinates and dimensions must be finite numbers');};
 export function prepareDesignCommands(input,text) {
+  try{return prepareCommands(input,text);}catch(error){
+    error.designCommandDiagnostic??={stage:'request',message:error.message};throw error;
+  }
+}
+function prepareCommands(input,text) {
   if(typeof text!=='string'||new TextEncoder().encode(text).length>MAX_COMMAND_BYTES)throw Error('Design command input exceeds 32 KiB');
   let request;try{request=JSON.parse(text);}catch{throw Error('Enter valid command JSON');}
   keys(request,['version','units','roomId','commands']);
@@ -79,9 +84,16 @@ export function prepareDesignCommands(input,text) {
       if(op==='rotate'){number(command.rotation);if(command.rotation<0||command.rotation>=360)throw Error('Rotation must be from 0 up to 360 degrees');room.furniture[i]={...room.furniture[i],rotation:command.rotation};}
       if(op==='rename'){if(typeof command.name!=='string'||!command.name.trim()||command.name.trim().length>60)throw Error('Furniture names need 1–60 characters');room.furniture[i]={...room.furniture[i],name:command.name.trim()};}
     }
-  }catch(error){throw Error('Command '+(index+1)+': '+error.message);}
-  const next=validateProject(withActiveRoom(before,room));checkRoomEdit(before.room,next.room);
-  if(JSON.stringify(before.room)===JSON.stringify(next.room))throw Error('The batch makes no change');
+  }catch(error){
+    const wrapped=new Error('Command '+(index+1)+': '+error.message);
+    const label=value=>typeof value==='string'?value.slice(0,80):null;
+    wrapped.designCommandDiagnostic={stage:'command',index:index+1,operation:label(command?.op),target:label(command?.wall??command?.corner??command?.id??command?.opening?.id??command?.item?.id),message:error.message,...(error.constraintDiagnostic?{constraintDiagnostic:error.constraintDiagnostic}:{})};
+    throw wrapped;
+  }
+  let next;
+  try{next=validateProject(withActiveRoom(before,room));checkRoomEdit(before.room,next.room);
+    if(JSON.stringify(before.room)===JSON.stringify(next.room))throw Error('The batch makes no change');
+  }catch(error){error.designCommandDiagnostic={stage:'batch',message:error.message};throw error;}
   const ids=new Set([...before.room.furniture.map(i=>i.id),...next.room.furniture.map(i=>i.id)]),changes=[];
   for(const id of ids){const a=before.room.furniture.find(i=>i.id===id),b=next.room.furniture.find(i=>i.id===id);if(JSON.stringify(a)!==JSON.stringify(b))changes.push({id,action:!a?'add':!b?'remove':'update',before:a??null,after:b??null});}
   const oldWalls=new Map(roomWalls(before.room).map(w=>[w.id,w])),newWalls=new Map(roomWalls(next.room).map(w=>[w.id,w]));

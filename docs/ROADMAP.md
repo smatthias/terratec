@@ -1,6 +1,6 @@
 # TerraTec progress
 
-Overall: **approximately 84% across the full roadmap** (equal-weight mean of milestone estimates, rounded). These percentages are planning estimates, not test coverage or production readiness. The wider roadmap includes future assisted design and TerraFlux work.
+Overall: **approximately 85% across the full roadmap** (equal-weight mean of milestone estimates, rounded). These percentages are planning estimates, not test coverage or production readiness. The wider roadmap includes future assisted design and TerraFlux work.
 
 | Milestone | Done | Current capability / improvement | Next step |
 | --- | ---: | --- | --- |
@@ -13,7 +13,7 @@ Overall: **approximately 84% across the full roadmap** (equal-weight mean of mil
 | Manufacturing | 90% | Persisted machine limits block incompatible panel and combined NC exports | Machine setup and fixture validation |
 | Distributed production | 80% | Persistent sheet capacity, due-date reservations and assignment previews | Working calendars and duration estimates |
 | Customer and business tools | 78% | Accepted-quote billing JSON/CSV with exact amounts and provenance | Receiving-system adapters and import receipts |
-| Assisted design | 40% | Bounded furniture, wall, opening and geometry-rule commands with impact/residual previews and atomic undo | Guided command examples and proposal adapters |
+| Assisted design | 45% | Guided examples and indexed errors alongside bounded commands, impact/residual previews and atomic undo | Portable proposal review and adapter contracts |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
 | Release readiness | 86% | Native/Node/browser CI, packaged recovery and measured headless rendering | Broader platform validation |
 
@@ -219,3 +219,28 @@ The preceding point/length revision's CI was still running during this increment
 Local Chromium remains unavailable. Assisted design is estimated at 40%;
 equal-weight overall remains approximately 84%.
 Next: guided command examples and clearer batch error diagnostics.
+
+### Guided command examples and indexed diagnostics
+
+The command panel now offers six example categories using current room, wall and
+corner identities. Examples skip existing point locks/fixed lengths, select the
+closest available angle-rule pair and remain editable drafts requiring preview.
+Loading never changes project state. Examples may still fail fit/constraint checks.
+
+Failures now distinguish request rejection, an indexed command failure, final
+batch validation and blocked apply. Indexed errors show operation and target,
+with bounded labels; solver failures retain attempted rule residuals, iterations
+and tolerance. Final validation does not incorrectly attribute a failure to the
+last command. Draft/project changes clear stale diagnostic details.
+
+Validation: 647 Node tests pass, including all six examples, active/generated
+identities, exhausted locks, invalid/duplicate example IDs, exact indexed errors,
+solver diagnostic preservation, request/batch attribution and unchanged source.
+Production build and packaged recovery pass. Entry/initial/total JavaScript are
+197.3/884.2/1194.4 kB; the lazy guidance increases total allowance from 1190 to
+1195 kB without changing startup or workspace limits. Browser coverage adds
+example loading without mutation, indexed target errors, malformed requests and
+final batch errors; verification is pending CI. Preceding point/length CI passed;
+relationship-command CI was still running during this increment.
+Assisted design is estimated at 45%; equal-weight overall is approximately 85%.
+Next: portable, source-bound proposal import/export for review before application.

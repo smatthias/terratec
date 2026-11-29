@@ -1836,13 +1836,13 @@ requires a receiving-system adapter; vendor-specific imports are not implemented
 
 ### Structured assisted-design commands
 
-Open **Assisted design commands** in Project, load an example or paste a v1 JSON
+Open **Assisted design commands** in Project, choose a guided example or paste a v1 JSON
 batch, then preview and apply. Add, move, rotate, rename and remove furniture, add/update/remove doors and windows with explicit host walls,
 or use `move-wall` with a signed distance, `remove-wall` with a wall ID or `replace-wall` with 1–8 A/B lines
 in the active room. Wall previews list new/retired walls and corners, plus removed openings. Explicit `lock-point`/`unlock-point` and `set-length`/`remove-length` commands preview rule changes and solver residuals; fixed lengths may move free corners. `set-relationship` adds/replaces parallel or perpendicular wall rules; `remove-relationship` explicitly releases a saved wall-pair rule. The preview shows before/after values; valid batches apply as
 one undo step. Changes after preview require a new preview. No language model or
 external service is connected. See [Design commands v1](docs/DESIGN_COMMANDS.md)
-for the bounded request format and supported operations.
+for the bounded request format and supported operations. Failed previews identify the command index, operation and target, with solver residuals where available; request and final batch errors are labeled separately.
 
 ### TerraFlux model exchange
 
