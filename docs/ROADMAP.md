@@ -117,3 +117,9 @@ Validation: 604 Node tests pass, including removal metadata, retained-neighbour 
 Repair previews now compare retained openings by ID and show saved/proposed host walls, offsets from wall end A and both world endpoints. Detection includes translation, offset-only changes when neighbouring walls extend, rotation about a fixed centre and split-wall rehosting. Unchanged openings are omitted; removed openings retain their separate impact list. Preview remains non-destructive and Apply recomputes the full candidate.
 
 Validation: 609 Node tests pass, including five opening-impact cases. Production build and bundle checks pass within existing allowances (entry 197.2 kB, initial 884.1 kB, total 1179.3 kB). Browser coverage now carries a door through wall-move and split repair previews and verifies its removal impact before wall removal.
+
+### Opening impact markers in repair drawings
+
+The shared preview transform now projects affected opening spans alongside saved/proposed outlines. Saved openings use blue dashes, proposed openings use solid mint and removed openings use red spans with midpoint crosses. Each marker has an accessible state/type/ID label and title; the legend explains patterns and overlap, with exact positions retained in the impact details. No project or history mutation occurs during drawing.
+
+Validation: 612 Node tests pass, including shared-frame projection, removed-span midpoint and unchanged/negative-coordinate cases. Build, bundle and packaged installation/recovery checks pass. Total JavaScript is 1180.5 kB with a measured allowance increase from 1180 to 1182 kB; entry 197.2 kB and initial 884.1 kB retain existing limits. Browser coverage checks saved/proposed marker coordinates and stroke patterns, plus removed-opening crosses.
