@@ -1,13 +1,13 @@
 # TerraTec progress
 
-Overall: **approximately 89% across the full roadmap** (equal-weight mean of milestone estimates, rounded). These percentages are planning estimates, not test coverage or production readiness. The wider roadmap includes future assisted design and TerraFlux work.
+Overall: **approximately 90% across the full roadmap** (equal-weight mean of milestone estimates, rounded). These percentages are planning estimates, not test coverage or production readiness. The wider roadmap includes future assisted design and TerraFlux work.
 
 | Milestone | Done | Current capability / improvement | Next step |
 | --- | ---: | --- | --- |
 | Project foundation | 97% | Shared startup configuration, native-core and storage diagnostics | Broader platform validation |
 | Design workspace | 97% | Room/constraint editing and verified source preview with selection, isolation and camera controls | Complete workflow and platform validation |
 | Parametric geometry | 93% | Locked points, fixed lengths and parallel/perpendicular wall relationships with bounded solving and schema-9 persistence | Topology-changing repair previews and more complex solver cases |
-| Building design | 85% ↑ (from 81%) | Read-only uniform wall material take-offs deduplicate shared spans and linked voids, with unresolved totals withheld | Per-wall profiles and shared-material reconciliation |
+| Building design | 89% ↑ (from 85%) | Scoped per-wall planning profiles, material/thickness groups and shared-profile reconciliation | Source-bound planning-profile save/reload |
 | Interiors and furniture | 88% | Cabinet/furniture editing, placement and workshop benches | Verify complete editing workflows |
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
 | Manufacturing | 90% | Persisted machine limits block incompatible panel and combined NC exports | Machine setup and fixture validation |
@@ -487,3 +487,29 @@ then linked volume, export, thickness changes and project isolation; remote CI i
 pending for this revision. The preceding full assisted-design workflow passed
 both CI runs. Building design rises from 81% to 85%; overall remains about 89%.
 Next: per-wall planning profiles and shared-material reconciliation.
+
+### Per-wall planning profiles and shared-material reconciliation
+
+The take-off panel accepts stable room/wall overrides on a default planning
+profile. Shared spans require exactly matching trimmed material labels and numeric
+thickness; conflicts show both sides and withhold grouped construction attribution
+and net/volume totals. Matching spans/linked voids are counted once under their
+material/thickness group. Existing overlap/opening checks remain enforced. V2
+exports include explicit overrides, a wall ledger, groups and conflicts; removing
+all overrides retains uniform v1 output. Profiles remain session-local, stale IDs
+are rejected and no project schema/history changes are introduced.
+
+Validation: 711 Node tests pass, including material/thickness mismatch, matched
+shared doors, unlinked void blocking, exposed-wall thickness groups, stable room/
+assignment ordering, stale/invalid assignments and v2 exports. Build, bundle and
+packaged recovery pass. JS entry/initial/total are 197.3/884.2/1226.6 kB; total
+allowance rises from 1220 to 1230 kB with unchanged startup/workspace limits.
+Browser coverage adds conflict creation, thickness mismatch, reconciliation,
+override removal and source isolation.
+
+Preceding take-off CI failed because a floating Surfaces window intercepted Back
+to room. The floor-plan view now teleports to a fixed overlay above desktop panels
+so controls remain reachable; normal-click coverage remains intact. Remote CI
+for this fix and profile workflow is pending. Building design rises from 85% to
+89%; overall rounds to approximately 90%.
+Next: source-bound save/reload of planning profiles without changing project data.

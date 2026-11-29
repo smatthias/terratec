@@ -1977,4 +1977,4 @@ enter a material label and thickness. The read-only report counts shared
 construction spans once, deducts explicitly linked opening voids once and exports
 JSON/CSV. Unresolved shared openings withhold net quantities; overlaps also
 withhold unique gross area. These are uniform planning inputs, not saved wall
-assignments or a solid-volume union. See [wall take-off scope](docs/WALL_TAKEOFF.md).
+assignments or a solid-volume union. Per-wall overrides provide material/thickness grouping; mismatches on a shared span withhold grouped construction and net/volume totals. Overrides remain session-local and export as report v2; no overrides retain v1. See [wall take-off scope](docs/WALL_TAKEOFF.md).

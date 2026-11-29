@@ -48,3 +48,40 @@ Shared spans retain both source room/wall IDs for inspection. JSON format is
 `terratec-wall-material-takeoff`, version 1. CSV quotes fields and protects
 spreadsheet-like text. The report is read-only and introduces no project schema
 change. The panel loads on demand; closing it discards its planning inputs.
+
+## Per-wall planning profiles (report v2)
+
+Expand **Per-wall planning profiles**, select a room/wall, enter the override
+material and thickness, and choose **Set wall planning profile**. Other walls
+continue using the default profile. Remove an override to return that wall to
+the default. These are still session-local planning inputs: closing the panel
+discards them, and no project/history/schema is changed.
+
+Both sides of a shared span must have exactly matching trimmed material labels
+and identical numeric thickness. Labels are case-sensitive identifiers, not a
+material catalogue or a test of physical equivalence. Conflicts list both room/
+wall IDs and effective profiles. Any conflict withholds all grouped construction
+areas and all net/volume totals until reconciled. Independent geometric unique
+gross area remains available. Existing overlap and unresolved-opening checks
+still block the relevant quantities; matching materials cannot bypass them.
+
+With matching profiles, common construction area and linked voids are attributed
+once to the stable first room/wall side. Exposed areas and upper portions retain
+their own wall profile. Material groups use both material and thickness; one label
+at two thicknesses forms two groups. JSON v2 includes the default profile, explicit
+scoped overrides, wall ledger, grouped quantities and conflicts. CSV includes
+groups, conflicts, wall records, unresolved openings and assumptions. Removing
+all overrides restores the existing uniform v1 report, preserving that contract.
+
+The API `wallProfileTakeoff(project, defaultProfile, assignments)` accepts at most
+512 unique `{roomId, wallId, material, thicknessM}` assignments. Missing/retired
+room/wall IDs, duplicates and invalid profiles reject the report rather than
+silently discarding assignments. JSON/CSV helpers use the same validation. This
+increment does not persist assignments, resolve layer assemblies, infer equivalent
+materials, split a wall into different construction profiles or change the nominal
+volume assumptions above.
+
+The floor-plan overview now renders in a fixed overlay above floating desktop
+panels, keeping its Back to room control and take-off inputs reachable. This
+corrects a browser-tested interception by the Surfaces window; the regression
+uses normal clicks rather than forced interactions.
