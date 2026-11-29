@@ -133,3 +133,16 @@ archive limits match the browser. It never writes inputs, changes application
 storage or opens a server/browser. This is a source-checkout command, not a
 promise that the CLI is included in portable release archives. Hash consistency
 still does not establish authenticity or prove historical execution.
+
+## Frozen interoperability vectors
+
+[Design exchange fixtures](../fixtures/design-exchange/README.md) include
+independently constructed source/result projects, requests, plain proposals,
+adapter envelopes and all receipt-origin variants. The pinned manifest lists
+expected hashes and exact evidence reports. Frozen negative vectors separate
+payload corruption from a correctly checksummed but false derived-result claim.
+
+`node --test shared/design-exchange-compatibility.test.mjs` checks read/export
+compatibility and CLI behavior against those committed bytes without regenerating
+expected outputs. Versioned contracts should retain existing vectors; add cases
+for new behavior and review intentional corrections explicitly.

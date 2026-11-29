@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "units": "m",
+  "roomId": "room-1",
+  "commands": [
+    {
+      "op": "move-wall",
+      "wall": "north",
+      "distance": 0.5
+    }
+  ]
+}

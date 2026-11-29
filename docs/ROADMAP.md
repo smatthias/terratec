@@ -13,7 +13,7 @@ Overall: **approximately 87% across the full roadmap** (equal-weight mean of mil
 | Manufacturing | 90% | Persisted machine limits block incompatible panel and combined NC exports | Machine setup and fixture validation |
 | Distributed production | 80% | Persistent sheet capacity, due-date reservations and assignment previews | Working calendars and duration estimates |
 | Customer and business tools | 78% | Accepted-quote billing JSON/CSV with exact amounts and provenance | Receiving-system adapters and import receipts |
-| Assisted design | 70% | Browser and CLI receipt verification with explicit archive evidence and bounded read-only inputs | Frozen interoperability fixtures for proposal/receipt adapters |
+| Assisted design | 75% | Independently constructed frozen proposal/adapter/receipt vectors and exact CLI compatibility reports | Versioned adapter capability discovery |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
 | Release readiness | 86% | Native/Node/browser CI, packaged recovery and measured headless rendering | Broader platform validation |
 
@@ -361,3 +361,24 @@ Both receipt-export CI runs passed; preceding archived-verifier CI was still
 running during this increment. Remote checks for this revision are pending.
 Assisted design is estimated at 70%; equal-weight overall remains about 87%.
 Next: frozen interoperability fixtures for proposal and receipt adapters.
+
+### Frozen design exchange interoperability fixtures
+
+Committed synthetic v1 vectors now freeze hand-specified source/result projects,
+requests, plain proposals, adapter envelopes and all three receipt origins for
+wall-only and mixed geometry/opening/constraint cases. Python standard-library
+JSON/SHA-256 built the expected payloads independently of TerraTec exporters.
+A separately pinned manifest hashes archived bytes and records exact evidence
+reports. Frozen negative vectors distinguish corrupt payloads from a correctly
+checksummed but invalid derived result.
+
+Validation: 678 Node tests pass. Six new compatibility tests check fixture/pinned
+manifest bytes, hand-specified normalized geometry, command execution, byte-exact
+export reproduction, accepted/rejected archived files and every CLI receipt origin
+without changing files. The documented npm CLI example passes with required
+reviewed archive evidence. No runtime/frontend behavior or bundle limits changed.
+Both archived-verifier CI runs passed; preceding CLI CI was still running during
+this increment. Checks for this revision are pending. Fixture docs describe
+intentional versioned evolution and explicitly limit compatibility claims to the
+listed cases. Assisted design is estimated at 75%; overall remains about 87%.
+Next: versioned adapter capability discovery for supported operations and limits.

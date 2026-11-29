@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 8,
+  "presets": [],
+  "workshopProfiles": [],
+  "units": "m",
+  "name": "Adapter interoperability",
+  "room": {
+    "width": 6,
+    "depth": 4.5,
+    "height": 3,
+    "outline": [
+      {
+        "x": -3,
+        "z": -2.5
+      },
+      {
+        "x": 3,
+        "z": -2.5
+      },
+      {
+        "x": 3,
+        "z": 2
+      },
+      {
+        "x": -3,
+        "z": 2
+      }
+    ],
+    "constraints": [
+      {
+        "type": "point",
+        "corner": "south-west",
+        "x": -3,
+        "z": 2
+      },
+      {
+        "type": "length",
+        "wall": "south",
+        "length": 6
+      }
+    ],
+    "openings": [
+      {
+        "hinge": "A",
+        "swing": "in",
+        "id": "fixture-door",
+        "type": "door",
+        "wall": "north",
+        "offset": 1,
+        "width": 0.9,
+        "height": 2,
+        "sill": 0
+      }
+    ],
+    "furniture": []
+  }
+}
