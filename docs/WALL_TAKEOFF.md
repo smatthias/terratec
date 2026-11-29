@@ -85,3 +85,32 @@ The floor-plan overview now renders in a fixed overlay above floating desktop
 panels, keeping its Back to room control and take-off inputs reachable. This
 corrects a browser-tested interception by the Surfaces window; the regression
 uses normal clicks rather than forced interactions.
+
+## Source-bound planning files
+
+**Export wall planning file** saves the default profile and complete override set
+as `terratec-wall-profile-plan`, version 1. It includes a normalized source-project
+SHA-256 and whole-payload checksum, but no project snapshot or quantity cache.
+Files are limited to 256 KiB and retain the 512-assignment/profile validation rules.
+Conflicted or unresolved plans can be saved; reloading does not make their
+quantities available or bypass reconciliation.
+
+**Import wall planning file** verifies strict fields/version, checksum, source and
+all settings before replacing panel values. Failure leaves current inputs intact.
+Project/history/schema data are never imported or changed. Export a planning file
+before closing/reloading the panel if the settings need to be retained. These
+files are separate from project save/recovery and do not auto-save to the service.
+
+Source matching includes normalized project content, including geometry,
+placements, names, furniture and other rooms. Merely selecting another active
+room or reordering room entries does not invalidate a plan; the active-room alias
+is omitted and room entries sort by stable ID for hashing. Changed project data
+requires a new plan. Stale or duplicate wall assignments are rejected, not silently
+rebound. Project/input changes during asynchronous operations discard stale work.
+
+The API is `exportWallProfilePlan(project, defaultProfile, assignments)` and
+`verifyWallProfilePlan(project, text)`. Export normalizes profiles and sorts scoped
+assignments. Canonical SHA-256 uses recursively sorted object keys, preserved
+array order and UTF-8 JSON without whitespace. `planSha256` excludes only itself.
+Hashes establish consistency, not authenticated authorship or material suitability.
+The existing take-off v1/v2 report formats remain distinct from planning files.

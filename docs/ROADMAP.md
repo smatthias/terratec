@@ -7,7 +7,7 @@ Overall: **approximately 90% across the full roadmap** (equal-weight mean of mil
 | Project foundation | 97% | Shared startup configuration, native-core and storage diagnostics | Broader platform validation |
 | Design workspace | 97% | Room/constraint editing and verified source preview with selection, isolation and camera controls | Complete workflow and platform validation |
 | Parametric geometry | 93% | Locked points, fixed lengths and parallel/perpendicular wall relationships with bounded solving and schema-9 persistence | Topology-changing repair previews and more complex solver cases |
-| Building design | 89% ↑ (from 85%) | Scoped per-wall planning profiles, material/thickness groups and shared-profile reconciliation | Source-bound planning-profile save/reload |
+| Building design | 92% ↑ (from 89%) | Source-bound planning files preserve scoped profiles with validated reload and stale-work rejection | Archived planning-file verification and compatibility fixtures |
 | Interiors and furniture | 88% | Cabinet/furniture editing, placement and workshop benches | Verify complete editing workflows |
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
 | Manufacturing | 90% | Persisted machine limits block incompatible panel and combined NC exports | Machine setup and fixture validation |
@@ -513,3 +513,24 @@ so controls remain reachable; normal-click coverage remains intact. Remote CI
 for this fix and profile workflow is pending. Building design rises from 85% to
 89%; overall rounds to approximately 90%.
 Next: source-bound save/reload of planning profiles without changing project data.
+
+### Source-bound planning-profile save/reload
+
+A separate bounded v1 planning file stores the default profile and scoped
+overrides with source/payload hashes. Reload validates format, checksum, normalized
+source and every assignment before replacing panel settings. Project/history data
+are unchanged; files do not contain a project backup or cached quantities.
+Conflicted/unresolved settings retain their withheld status after reload. Source
+identity tolerates active-room selection and room-entry ordering while rejecting
+changed normalized project content. Async settings/source changes invalidate work.
+
+Validation: 717 Node tests pass, covering deterministic roundtrip, full restoration,
+source identity, unresolved plans, tampering, stale/duplicate/invalid settings,
+strict fields/versions/size and asynchronous snapshots. Production build, bundle
+and packaged recovery pass. JS entry/initial/total are 197.3/884.2/1231.0 kB;
+total allowance rises from 1230 to 1235 kB with unchanged startup limits. Browser
+coverage adds export, close/reopen, complete reload and failed-import isolation.
+Remote browser verification is pending; preceding profile/overlay CI was still
+running during this increment. Building design rises from 89% to 92%; overall
+remains approximately 90%.
+Next: archived planning-file verification and frozen compatibility fixtures.
