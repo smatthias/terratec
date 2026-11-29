@@ -104,3 +104,32 @@ time and archive status. Source/result files retain the 64 KiB project JSON limi
 receipts 128 KiB and optional adapter files 192 KiB. Hash consistency cannot prove
 that a historical application occurred, authenticate authorship, or validate the
 truth of local timestamps or producer reasons.
+
+## Command-line verification
+
+From a source checkout with Node.js 22.12+:
+
+```sh
+npm run check:receipt -- source.json result.json receipt.json
+npm run check:receipt -- source.json result.json receipt.json --archive proposal.json --require-archive
+```
+
+`--archive` accepts a plain proposal or adapter envelope. `--require-archive`
+requires a matching reviewed archive; omitting it permits consistency verification
+with `archiveStatus: not-supplied`. A local-draft receipt has no reviewed archive
+claim and cannot satisfy `--require-archive`.
+
+For machine consumers, call `node scripts/check-design-receipt.mjs` directly to
+avoid npm's banner. Success writes one JSON report to stdout and exits 0.
+Verification/file failures write JSON `{status: "error", message: ...}` to stderr,
+leave stdout empty and exit 1. Invalid arguments exit 2. `--help` writes JSON usage
+and exit-code information and exits 0. Flags follow the three positional paths;
+unknown, repeated or incomplete flags are rejected. Paths beginning with a dash
+must use a relative `./` or absolute prefix.
+
+The CLI reads regular files through bounded file handles, rejects files that
+change size during reading and closes handles on failure. Project, receipt and
+archive limits match the browser. It never writes inputs, changes application
+storage or opens a server/browser. This is a source-checkout command, not a
+promise that the CLI is included in portable release archives. Hash consistency
+still does not establish authenticity or prove historical execution.

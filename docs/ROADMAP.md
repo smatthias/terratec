@@ -13,7 +13,7 @@ Overall: **approximately 87% across the full roadmap** (equal-weight mean of mil
 | Manufacturing | 90% | Persisted machine limits block incompatible panel and combined NC exports | Machine setup and fixture validation |
 | Distributed production | 80% | Persistent sheet capacity, due-date reservations and assignment previews | Working calendars and duration estimates |
 | Customer and business tools | 78% | Accepted-quote billing JSON/CSV with exact amounts and provenance | Receiving-system adapters and import receipts |
-| Assisted design | 65% | Read-only receipt verification against source/result projects and optional reviewed archives | Scriptable verification and adapter workflow validation |
+| Assisted design | 70% | Browser and CLI receipt verification with explicit archive evidence and bounded read-only inputs | Frozen interoperability fixtures for proposal/receipt adapters |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
 | Release readiness | 86% | Native/Node/browser CI, packaged recovery and measured headless rendering | Broader platform validation |
 
@@ -341,3 +341,23 @@ Remote CI is pending; both adapter-review CI runs passed. The preceding receipt
 export revision was still running during this increment. Local Chromium remains
 unavailable. Assisted design is estimated at 65%; overall rounds to about 87%.
 Next: source-checkout CLI for repeatable read-only receipt verification.
+
+### Source-checkout receipt verification CLI
+
+`npm run check:receipt -- source.json result.json receipt.json` exposes the shared
+read-only verifier as a source-checkout command. `--archive FILE` verifies optional
+reviewed evidence; `--require-archive` rejects reports without a matching archive.
+Direct Node execution writes one JSON report to stdout on success, JSON errors to
+stderr on failure, with exit codes 0/1/2 for consistency/verification/usage. Help
+and strict flag parsing are documented. Inputs use bounded regular-file reads,
+size-change detection and guaranteed handle cleanup; no files/storage are written.
+
+Validation: 672 Node tests pass, including real child-process CLI success, archive
+evidence policy, exact exit/output channels, tampering, wrong/missing/malformed/
+oversized/nonregular inputs, strict flags and byte-identical source files. Npm
+script wiring/help, production build and unchanged bundle limits pass. No frontend
+behavior changed, and no new browser test is required for this CLI-only increment.
+Both receipt-export CI runs passed; preceding archived-verifier CI was still
+running during this increment. Remote checks for this revision are pending.
+Assisted design is estimated at 70%; equal-weight overall remains about 87%.
+Next: frozen interoperability fixtures for proposal and receipt adapters.
