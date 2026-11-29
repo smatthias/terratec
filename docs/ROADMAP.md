@@ -13,7 +13,7 @@ Overall: **approximately 84% across the full roadmap** (equal-weight mean of mil
 | Manufacturing | 90% | Persisted machine limits block incompatible panel and combined NC exports | Machine setup and fixture validation |
 | Distributed production | 80% | Persistent sheet capacity, due-date reservations and assignment previews | Working calendars and duration estimates |
 | Customer and business tools | 78% | Accepted-quote billing JSON/CSV with exact amounts and provenance | Receiving-system adapters and import receipts |
-| Assisted design | 35% | Bounded furniture, wall, opening, point-lock and fixed-length commands with impact/residual previews and atomic undo | Angular rule commands and proposal adapters |
+| Assisted design | 40% | Bounded furniture, wall, opening and geometry-rule commands with impact/residual previews and atomic undo | Guided command examples and proposal adapters |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
 | Release readiness | 86% | Native/Node/browser CI, packaged recovery and measured headless rendering | Broader platform validation |
 
@@ -198,3 +198,24 @@ rejection; remote CI is pending for this revision. The preceding opening-command
 revision has a successful CI run. Local Chromium remains unavailable.
 Assisted design is estimated at 35%; equal-weight overall is approximately 84%.
 Next: explicit parallel/perpendicular wall relationship commands and removals.
+
+### Assisted wall relationship commands
+
+`set-relationship` accepts two wall IDs and `parallel`/`perpendicular`;
+`remove-relationship` explicitly removes that unordered pair's saved rule.
+The bounded solver and full-project validation run before accepting a changed
+relationship. Other rules, wall locks, opening links and inactive rooms remain
+protected. Repeated identical rules preserve ordering and produce no edit; a
+failed replacement leaves the original rule intact. Existing rule/residual and
+wall impact previews support both rule-only and geometry-changing batches.
+
+Validation: 642 Node tests pass, including unordered pairs, duplicate/no-op
+handling, explicit removals, retained rules, malformed IDs/types, locked-point
+conflicts, generated wall IDs, linked openings, inactive rooms and stale/tampered
+previews. Production build, unchanged bundle limits and packaged recovery pass.
+Browser coverage adds parallel/perpendicular preview, apply/undo/redo, reversed
+pair removal and invalid self-pair rejection; CI is pending for this revision.
+The preceding point/length revision's CI was still running during this increment.
+Local Chromium remains unavailable. Assisted design is estimated at 40%;
+equal-weight overall remains approximately 84%.
+Next: guided command examples and clearer batch error diagnostics.

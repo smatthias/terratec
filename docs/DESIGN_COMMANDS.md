@@ -36,6 +36,8 @@ and fields are rejected; no command content is evaluated as code.
 
 | Operation | Fields besides `op` | Meaning |
 | --- | --- | --- |
+| `set-relationship` | `wall`, `other`, `relationship` | Set/replace a wall-pair rule: parallel or perpendicular |
+| `remove-relationship` | `wall`, `other` | Remove an existing wall-pair rule |
 | `lock-point` | `corner` | Lock an unlocked corner at its current coordinates |
 | `unlock-point` | `corner` | Remove an existing point lock |
 | `set-length` | `wall`, `length` | Set/replace a fixed wall length in metres and solve free corners |
@@ -59,7 +61,7 @@ furniture designs can be edited, but their definitions cannot be rewritten here.
 Wall moves use the existing room constructor and rehost openings. Each move must
 produce valid geometry and fit the furniture present at that point in the batch.
 Saved constraints and wall locks are enforced, with no automatic rule relaxation.
-Angular constraint commands, files and manufacturing
+Files and manufacturing
 remain outside this command interface.
 
 ## Preview, apply and undo
@@ -162,3 +164,26 @@ Preview lists added/removed/updated rules, saved/proposed values, accepted rule
 residuals and affected wall endpoints. Constraint-only edits still produce a
 preview and one undo step. Apply recomputes the request against the exact source;
 undo/redo restores geometry and rules together.
+
+## Wall relationships
+
+```json
+{"op":"set-relationship","wall":"north","other":"south","relationship":"parallel"}
+```
+
+`relationship` must be `parallel` or `perpendicular`; both IDs must identify
+different existing walls. The pair is unordered and has at most one relationship.
+Setting a new relationship replaces only that pair's prior rule, provided solving
+and full-project validation succeed. Repeating the same rule never toggles it or
+duplicates it; a batch with no net change is rejected.
+
+`{"op":"remove-relationship","wall":"south","other":"north"}` requires a
+saved relationship, removes only that pair's rule and retains current geometry.
+Point locks, fixed lengths, other relationships and wall locks remain enforced.
+Constraints cannot be silently removed to make a requested relationship fit.
+
+Each relationship command uses the same 256-iteration solver and full-project
+checks as length commands. Failed or non-converging edits reject the whole batch;
+not every requested relationship has a valid solution from the current shape.
+Residuals use normalized cross/dot products with 1e-6 tolerance. Rule-only edits
+and geometry changes share the existing impact preview and atomic undo/redo.
