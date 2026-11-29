@@ -7,7 +7,7 @@ Overall: **approximately 90% across the full roadmap** (equal-weight mean of mil
 | Project foundation | 97% | Shared startup configuration, native-core and storage diagnostics | Broader platform validation |
 | Design workspace | 97% | Room/constraint editing and verified source preview with selection, isolation and camera controls | Complete workflow and platform validation |
 | Parametric geometry | 93% | Locked points, fixed lengths and parallel/perpendicular wall relationships with bounded solving and schema-9 persistence | Topology-changing repair previews and more complex solver cases |
-| Building design | 92% ↑ (from 89%) | Source-bound planning files preserve scoped profiles with validated reload and stale-work rejection | Archived planning-file verification and compatibility fixtures |
+| Building design | 95% ↑ (from 92%) | Read-only archived plan verification, availability-aware CLI and independent frozen compatibility vectors | Explicit material waste allowances and cost estimates |
 | Interiors and furniture | 88% | Cabinet/furniture editing, placement and workshop benches | Verify complete editing workflows |
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
 | Manufacturing | 90% | Persisted machine limits block incompatible panel and combined NC exports | Machine setup and fixture validation |
@@ -534,3 +534,25 @@ Remote browser verification is pending; preceding profile/overlay CI was still
 running during this increment. Building design rises from 89% to 92%; overall
 remains approximately 90%.
 Next: archived planning-file verification and frozen compatibility fixtures.
+
+### Archived planning-file verification and compatibility fixtures
+
+A separate panel verifies planning files without loading settings, preserving
+current inputs/project/history. Reports distinguish integrity/source consistency
+from quantity availability and expose hashes, scoped override count and blockers.
+The bounded read-only check:wall-plan CLI returns the same report; require-available
+policy can reject valid-but-withheld plans without treating them as corrupt files.
+Independent Python/hand-specified v1 vectors freeze uniform, reconciled and
+conflicted plans, invalid checksums/stale walls, exact hashes and report quantities.
+A separately pinned manifest prevents silent regeneration of expected values.
+
+Validation: 722 Node tests pass, covering frozen bytes/export reproduction, exact
+reports, source identity, rejected vectors, CLI exit/evidence policy, bounded files
+and immutability. Build, unchanged bundle limits and packaged recovery pass; JS
+entry/initial/total are 197.3/884.2/1233.4 kB within the existing 1235 kB total
+allowance. Browser coverage verifies archived available/conflicted plans against
+current source without changing panel values, plus failed-file evidence clearing.
+Remote verification is pending; both prior profile/overlay CI runs passed, and
+planning reload CI was still running during this increment. Building design rises
+from 92% to 95%; overall remains approximately 90%.
+Next: explicit waste allowances and unit-rate cost estimates for material groups.

@@ -114,3 +114,31 @@ assignments. Canonical SHA-256 uses recursively sorted object keys, preserved
 array order and UTF-8 JSON without whitespace. `planSha256` excludes only itself.
 Hashes establish consistency, not authenticated authorship or material suitability.
 The existing take-off v1/v2 report formats remain distinct from planning files.
+
+## Read-only archived verification and CLI
+
+**Verify an archived planning file** checks a file against the current project
+without loading its profiles. The report includes source/plan hashes, override
+count, quantity status and conflict/opening counts. A valid plan can still have
+withheld quantities. Failed verification clears previous evidence; source changes
+and stale asynchronous work invalidate results. Panel inputs, project and history
+remain unchanged. This is separate from **Import wall planning file**, which
+replaces panel settings only after validation.
+
+```sh
+npm run check:wall-plan -- project.json planning.json
+npm run check:wall-plan -- project.json planning.json --require-available
+```
+
+The source-checkout CLI emits a JSON consistency report and exits 0 for valid
+plans, including valid conflicted plans. `--require-available` instead exits 1
+when quantities are withheld, returning the consistency report inside its JSON
+error. Invalid files/source data also exit 1; invalid arguments exit 2. Direct
+`node scripts/check-wall-plan.mjs` avoids npm banners for machine-readable stdout.
+Reads are bounded regular files: project 64 KiB, planning file 256 KiB. The CLI
+never writes inputs or application storage, loads profiles, or contacts a service.
+
+`checkWallProfilePlan(project, text)` exposes the same read-only report API.
+[Independent frozen fixtures](../fixtures/wall-planning/README.md) pin valid and
+invalid v1 files, byte hashes and exact reports. Hash consistency does not prove
+authorship, suitability of material choices or historical execution.

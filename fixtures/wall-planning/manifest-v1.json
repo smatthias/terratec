@@ -1,0 +1,67 @@
+{
+  "format": "terratec-wall-planning-fixtures",
+  "version": 1,
+  "provenance": "Hand-specified projects, profiles and quantities; Python standard-library JSON/SHA-256; no TerraTec exporter used.",
+  "source": "source-v1.json",
+  "files": {
+    "source-v1.json": "dec37959a9eeca7c1eb3b3d64b636322f450cf3100f66da910a0260b620fb9c4",
+    "uniform-plan-v1.json": "fcaf1d99e2609c4f7224efc045c71663d55ee9e20f052a14303e6ed7421d3ec8",
+    "matched-plan-v1.json": "8f0bca97a066faf8649d092c6bee6df1bcae7f0c4d5a14a0155db92cd21d72f9",
+    "conflict-plan-v1.json": "e61682932cbb948bfb1719356c23403415e43c238633ed6f183ab2ce97b71292",
+    "invalid-checksum-v1.json": "d14b1687e337fff88cb642c944239e656a2ead54de8b5157821fdb4484910e16",
+    "invalid-wall-v1.json": "0d1092310ab19b40b25588da5c63a516d7a29e66f0484ce98dbd789af9796aaf"
+  },
+  "cases": [
+    {
+      "name": "uniform",
+      "file": "uniform-plan-v1.json",
+      "report": {
+        "format": "terratec-wall-plan-verification",
+        "version": 1,
+        "status": "consistent",
+        "sourceSha256": "0138e036e89484ac8f88de7e9031e4eb2e90c256390a416d51b9f8a92557ed40",
+        "planSha256": "725fba8e5016ab9bf713ba73de4f44095aca59403b0e7e97b453dcfeb5d058a8",
+        "assignmentCount": 0,
+        "quantityStatus": "available",
+        "profileConflicts": 0,
+        "unresolvedOpeningRecords": 0,
+        "uniqueNetReferenceArea": 90,
+        "nominalMaterialVolume": 11.25
+      }
+    },
+    {
+      "name": "matched",
+      "file": "matched-plan-v1.json",
+      "report": {
+        "format": "terratec-wall-plan-verification",
+        "version": 1,
+        "status": "consistent",
+        "sourceSha256": "0138e036e89484ac8f88de7e9031e4eb2e90c256390a416d51b9f8a92557ed40",
+        "planSha256": "9f89894fc9e212e0ee0b468105a1d499866a1890762f915d93292fd5ba520663",
+        "assignmentCount": 2,
+        "quantityStatus": "available",
+        "profileConflicts": 0,
+        "unresolvedOpeningRecords": 0,
+        "uniqueNetReferenceArea": 90,
+        "nominalMaterialVolume": 12.5
+      }
+    },
+    {
+      "name": "conflict",
+      "file": "conflict-plan-v1.json",
+      "report": {
+        "format": "terratec-wall-plan-verification",
+        "version": 1,
+        "status": "consistent",
+        "sourceSha256": "0138e036e89484ac8f88de7e9031e4eb2e90c256390a416d51b9f8a92557ed40",
+        "planSha256": "db30454518432e0be79fa829ccfca1892b188777500fe07cf3388696bf5e0168",
+        "assignmentCount": 1,
+        "quantityStatus": "conflicting-shared-profiles",
+        "profileConflicts": 1,
+        "unresolvedOpeningRecords": 0,
+        "uniqueNetReferenceArea": null,
+        "nominalMaterialVolume": null
+      }
+    }
+  ]
+}

@@ -16,3 +16,9 @@ export async function verifyWallProfilePlan(input,text){
  const {planSha256,...payload}=plan;if(await hash(payload)!==planSha256)throw Error('Wall planning checksum failed');if(await hash(sourceIdentity(snapshot))!==plan.sourceSha256)throw Error('Wall planning source does not match the current project');
  return {...settings(snapshot,plan.defaultProfile,plan.assignments),sourceSha256:plan.sourceSha256,planSha256};
 }
+
+// Verification report only: never applies the archived settings to a panel/project.
+export async function checkWallProfilePlan(input,text){
+ const snapshot=JSON.parse(JSON.stringify(input)),verified=await verifyWallProfilePlan(snapshot,text),q=wallProfileTakeoff(snapshot,verified.defaultProfile,verified.assignments);
+ return {format:'terratec-wall-plan-verification',version:1,status:'consistent',sourceSha256:verified.sourceSha256,planSha256:verified.planSha256,assignmentCount:verified.assignments.length,quantityStatus:q.status,profileConflicts:q.profileConflicts.length,unresolvedOpeningRecords:q.unresolvedOpenings.length,uniqueNetReferenceArea:q.totals.uniqueNetReferenceArea,nominalMaterialVolume:q.totals.nominalMaterialVolume};
+}
