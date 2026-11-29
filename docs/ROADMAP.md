@@ -13,7 +13,7 @@ Overall: **approximately 83% across the full roadmap** (equal-weight mean of mil
 | Manufacturing | 90% | Persisted machine limits block incompatible panel and combined NC exports | Machine setup and fixture validation |
 | Distributed production | 80% | Persistent sheet capacity, due-date reservations and assignment previews | Working calendars and duration estimates |
 | Customer and business tools | 78% | Accepted-quote billing JSON/CSV with exact amounts and provenance | Receiving-system adapters and import receipts |
-| Assisted design | 20% | Bounded JSON furniture and wall-move commands with preview, validation and atomic undo | Proposal adapters and additional operations |
+| Assisted design | 25% | Bounded JSON furniture, wall-move and wall-replacement commands with preview, validation and atomic undo | Proposal adapters and additional operations |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
 | Release readiness | 86% | Native/Node/browser CI, packaged recovery and measured headless rendering | Broader platform validation |
 
@@ -129,3 +129,9 @@ Validation: 612 Node tests pass, including shared-frame projection, removed-span
 The bounded v1 command interface accepts move-wall with a wall ID and signed metre distance. Wall moves reuse construction validation, saved constraints and wall locks; mixed wall/furniture batches preview wall endpoints, dimensions and opening impacts, then apply as one undo step. Each wall move must fit the current intermediate room; full-project validation protects linked openings and inactive rooms. No rules are automatically relaxed.
 
 Validation: 618 Node tests cover mixed batches, undo/redo, constraints/locks, invalid/no-op/stale requests, opening relocation, inactive rooms and linked-opening protection. Build and packaged checks pass; total JavaScript 1182.5 kB within an allowance increased from 1182 to 1185 kB; entry/initial limits unchanged. Browser coverage exercises non-destructive wall preview, apply, undo/redo and rejection of a later invalid command.
+
+### Assisted wall replacement commands
+
+The strict v1 command interface accepts replace-wall with 1–8 A/B lines and deterministic generated wall IDs. Preview compares wall endpoints by identity, separately lists new/retired walls and corners, and shows opening rehosting impacts. Single-line replacements keep wall identity; later commands may target generated IDs. Constraints, locks, geometry, openings, furniture and final project connections remain enforced. Mixed batches retain one undo/redo step.
+
+Validation: 622 Node tests pass, including split rehosting, identity retention, chained generated-ID commands, constraints/locks, malformed lines, stale requests and undo/redo. Build, bundle and packaged recovery checks pass within existing allowances (entry 197.2 kB, initial 884.2 kB, total 1183.6 kB). Browser coverage checks new/retired wall preview labels, non-destructive preparation, apply and undo/redo.

@@ -1,7 +1,7 @@
 # Structured design commands v1
 
 Open Assisted design commands in the Project panel. This is a deterministic local
-command interface for furniture and wall moves, intended as a bounded target for future proposal
+command interface for furniture and wall edits, intended as a bounded target for future proposal
 adapters. No language model, natural-language parser or external service is used.
 
 ## Request
@@ -42,6 +42,7 @@ and fields are rejected; no command content is evaluated as code.
 | `rename` | `id`, `name` | Set a 1–60 character name |
 | `remove` | `id` | Remove an existing furniture item |
 | `move-wall` | `wall`, `distance` | Move a wall line in signed metres: positive outward, negative inward; no grid snapping |
+| `replace-wall` | `wall`, `segments` | Replace a wall with 1–8 clockwise infinite lines through `a`/`b` points `{x,z}` in metres; no grid snapping |
 
 `item` requires `id`, `name`, `width`, `depth`, `height`, `x`, `z`. Optional fields
 are `rotation` (default 0), `thickness` (0.018 m), `shelves` (1), `material` (oak).
@@ -50,7 +51,7 @@ furniture designs can be edited, but their definitions cannot be rewritten here.
 Wall moves use the existing room constructor and rehost openings. Each move must
 produce valid geometry and fit the furniture present at that point in the batch.
 Saved constraints and wall locks are enforced, with no automatic rule relaxation.
-Direct opening/constraint edits, wall replacement/removal, files and manufacturing
+Direct opening/constraint edits, wall removal, files and manufacturing
 remain outside this command interface.
 
 ## Preview, apply and undo
@@ -77,3 +78,18 @@ automatically by this panel; normal save/recovery/version-history behaviour appl
 Wall-move example: `{"op":"move-wall","wall":"north","distance":0.5}`.
 Mixed wall/furniture batches still apply as one undo step. Connected openings in
 other rooms must remain valid; a failed final connection check rejects the batch.
+
+## Wall replacement
+
+```json
+{"op":"replace-wall","wall":"north","segments":[{"a":{"x":-3,"z":-2},"b":{"x":0,"z":-2.5}},{"a":{"x":0,"z":-2.5},"b":{"x":3,"z":-2}}]}
+```
+
+Lines use clockwise A → B direction. Neighbouring walls extend to intersect them.
+One line preserves the wall ID; multiple lines retire it and generate unused IDs
+(for example `north-1`, `north-2`). Preview lists retired/new wall and corner IDs
+and opening host/position changes. Segment IDs and unknown nested fields are
+rejected. Commands later in the batch may use generated IDs; references to the
+retired ID fail. Saved rules on retired identities block replacement until the
+user explicitly removes them in the editor. No commands relax rules implicitly.
+Each replacement must produce valid geometry, openings and furniture.

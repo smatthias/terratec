@@ -1838,7 +1838,8 @@ requires a receiving-system adapter; vendor-specific imports are not implemented
 
 Open **Assisted design commands** in Project, load an example or paste a v1 JSON
 batch, then preview and apply. Add, move, rotate, rename and remove furniture,
-or use `move-wall` with a wall ID and signed distance in metres in the active room. The preview shows before/after values; valid batches apply as
+or use `move-wall` with a signed distance or `replace-wall` with 1–8 A/B lines
+in the active room. Replacement previews list new/retired walls and corners. The preview shows before/after values; valid batches apply as
 one undo step. Changes after preview require a new preview. No language model or
 external service is connected. See [Design commands v1](docs/DESIGN_COMMANDS.md)
 for the bounded request format and supported operations.
