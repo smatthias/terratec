@@ -7,7 +7,7 @@ Overall: **approximately 90% across the full roadmap** (equal-weight mean of mil
 | Project foundation | 97% | Shared startup configuration, native-core and storage diagnostics | Broader platform validation |
 | Design workspace | 97% | Room/constraint editing and verified source preview with selection, isolation and camera controls | Complete workflow and platform validation |
 | Parametric geometry | 93% | Locked points, fixed lengths and parallel/perpendicular wall relationships with bounded solving and schema-9 persistence | Topology-changing repair previews and more complex solver cases |
-| Building design | 98% ↑ (from 95%) | User-entered material/thickness rates, waste allowances and minor-unit cost reports with quantity/rate blockers | Source-bound estimate input save/reload |
+| Building design | 99% ↑ (from 98%) | Source/planning-bound cost settings preserve explicit rates and waste with validated estimate replay | Archived cost-settings verification and compatibility fixtures |
 | Interiors and furniture | 88% | Cabinet/furniture editing, placement and workshop benches | Verify complete editing workflows |
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
 | Manufacturing | 90% | Persisted machine limits block incompatible panel and combined NC exports | Machine setup and fixture validation |
@@ -580,3 +580,24 @@ One prior archived-planning CI run passed and the other was still running during
 this increment; verification for this revision is pending. Building design rises
 from 95% to 98%; overall remains approximately 90%.
 Next: source-bound estimate input files for explicit cost/waste settings.
+
+### Source/planning-bound estimate input save/reload
+
+Cost settings now export currency, explicit rates and waste alongside a validated
+planning snapshot, payload checksum and structured-estimate hash. Reload requires
+the same source and default/override profiles, recomputes the estimate and only
+then replaces cost inputs. It never silently changes planning/project/history
+data. Missing/zero/conflicted states remain unchanged, stale async work rejects,
+and failed imports preserve current values. Settings files are distinct from
+existing unchanged planning v1 and cost-report v1 contracts.
+
+Validation: 736 Node tests pass, including deterministic full roundtrip, profile/
+source compatibility, missing/zero/blocked states, tampering and rehashed false
+estimates, strict versions/fields/size and async snapshots. Build, bundle and
+packaged recovery pass. JS entry/initial/total are 197.3/884.2/1246.8 kB; total
+allowance rises from 1245 to 1250 kB with unchanged startup limits. Browser coverage
+adds altered-input restoration, failed-import isolation, mismatched-plan rejection
+and close/reopen reload. One preceding costing CI run passed and the other was
+still running during this increment; remote checks here are pending. Building
+design rises from 98% to 99%; overall remains approximately 90%.
+Next: read-only archived cost-settings verification and frozen compatibility files.

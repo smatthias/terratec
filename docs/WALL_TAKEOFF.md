@@ -183,3 +183,35 @@ This is a user-input material planning estimate, not a market quotation, invoice
 or purchase order. Tax, delivery, labour, pallet/stock-unit rounding and currency
 conversion are excluded. Volume retains all wall-take-off physical assumptions;
 adding a waste allowance does not resolve uncertain geometry or materials.
+
+## Source-bound cost settings files
+
+**Export wall cost settings** stores currency, explicit rates and waste in a
+separate `terratec-wall-cost-settings` v1 file. It embeds a validated planning-file
+snapshot and protects the payload with `settingsSha256`. `estimateSha256` binds
+the recomputed structured line amounts/status, not explanatory scope text. Files
+are limited to 512 KiB; existing plan/rate/profile bounds remain enforced. No
+project backup, invoice or purchasing order is included.
+
+**Import wall cost settings** requires both the same normalized project and the
+same default/override planning profiles. If profiles differ, reload the matching
+wall planning file first; cost reload does not silently replace those profiles.
+Active-room selection and room ordering remain source-compatible. Currency,
+rates and waste replace current cost inputs only after all integrity, profile,
+rate and recomputed-estimate checks pass. Failure preserves existing values.
+Source/profile/input changes during asynchronous operations reject stale work.
+Project data and history remain untouched.
+
+Partial rates, explicit zero prices and conflicted planning states can be saved.
+Reload retains their missing-rate or withheld-quantity state; it does not invent
+rates or turn a blocked estimate into an available one. New session settings
+replace the complete rate map, so rates absent from an archived file remain
+missing instead of inheriting current values. Prices are user claims; hashes do
+not authenticate rates or perform exchange conversion.
+
+APIs: `exportWallCostSettings(project, defaultProfile, assignments, pricing)` and
+`verifyWallCostSettings(project, defaultProfile, assignments, text)`. Settings
+normalize rate/assignment ordering for deterministic output. Verification returns
+normalized pricing, a recomputed estimate and source/planning/settings hashes.
+The existing wall planning v1 and cost-report v1 formats are unchanged. Export
+before closing the cost panel to retain settings across sessions.
