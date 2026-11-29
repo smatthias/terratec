@@ -142,3 +142,44 @@ never writes inputs or application storage, loads profiles, or contacts a servic
 [Independent frozen fixtures](../fixtures/wall-planning/README.md) pin valid and
 invalid v1 files, byte hashes and exact reports. Hash consistency does not prove
 authorship, suitability of material choices or historical execution.
+
+## Waste allowances and material-only cost estimates
+
+Open **Waste and material cost** to enter a rate per m³ and waste percentage for
+each material/thickness group. No rate is prefilled or inferred. All groups need
+explicit rates for a complete total; a blank rate is missing, while an entered
+zero is a legitimate zero-cost assumption. Waste defaults to 0% and accepts
+0–100% with at most two decimal places. Rates accept two decimal places.
+
+Supported two-decimal currencies are EUR, USD, GBP, AUD and KES. Changing currency
+relabels entered rates and never performs exchange conversion. Rates and waste
+remain session-local; they are not included in the existing wall planning files.
+Dedicated JSON/CSV cost exports preserve the rate, allowance, quantity, currency,
+line status, rounding scope and complete-total availability.
+
+The estimator recomputes validated per-profile take-offs. Overlapping rooms,
+shared-profile mismatches and unresolved shared openings keep procurement and
+cost totals withheld, regardless of rates. Material grouping still includes both
+material and thickness, and matching shared construction/linked voids count once.
+Missing rates withhold the total instead of manufacturing a partial sum as a
+complete budget; priced lines can still be inspected individually.
+
+For each priced group, nominal volume rounds to the nearest 0.000001 m³, waste
+increases that rounded quantity, and purchase volume rounds upward to that same
+increment. Integer/BigInt arithmetic then rounds the line cost half-up to integer
+minor units. The total sums those already rounded line amounts. For example,
+11.25 m³ with 10% waste becomes 12.375 m³; a rate of 1.00 currency units/m³
+produces 12.38 after line rounding.
+
+The API `wallMaterialCostEstimate(project, defaultProfile, assignments, pricing)`
+accepts `{currency, rates}`; each unique rate is
+`{material, thicknessM, wasteBps, unitRateCentsPerM3}`. Labels must match an existing
+group exactly. Waste uses integer basis points 0–10000; rates use integer minor
+units 0–100000000 per m³. Duplicate/stale/invalid rows and unsafe amounts reject
+the estimate. JSON/CSV helpers use the same computation; neither changes source
+projects, quantities or pricing inputs.
+
+This is a user-input material planning estimate, not a market quotation, invoice
+or purchase order. Tax, delivery, labour, pallet/stock-unit rounding and currency
+conversion are excluded. Volume retains all wall-take-off physical assumptions;
+adding a waste allowance does not resolve uncertain geometry or materials.

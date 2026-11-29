@@ -7,7 +7,7 @@ Overall: **approximately 90% across the full roadmap** (equal-weight mean of mil
 | Project foundation | 97% | Shared startup configuration, native-core and storage diagnostics | Broader platform validation |
 | Design workspace | 97% | Room/constraint editing and verified source preview with selection, isolation and camera controls | Complete workflow and platform validation |
 | Parametric geometry | 93% | Locked points, fixed lengths and parallel/perpendicular wall relationships with bounded solving and schema-9 persistence | Topology-changing repair previews and more complex solver cases |
-| Building design | 95% ↑ (from 92%) | Read-only archived plan verification, availability-aware CLI and independent frozen compatibility vectors | Explicit material waste allowances and cost estimates |
+| Building design | 98% ↑ (from 95%) | User-entered material/thickness rates, waste allowances and minor-unit cost reports with quantity/rate blockers | Source-bound estimate input save/reload |
 | Interiors and furniture | 88% | Cabinet/furniture editing, placement and workshop benches | Verify complete editing workflows |
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
 | Manufacturing | 90% | Persisted machine limits block incompatible panel and combined NC exports | Machine setup and fixture validation |
@@ -556,3 +556,27 @@ Remote verification is pending; both prior profile/overlay CI runs passed, and
 planning reload CI was still running during this increment. Building design rises
 from 92% to 95%; overall remains approximately 90%.
 Next: explicit waste allowances and unit-rate cost estimates for material groups.
+
+### Explicit waste allowances and material cost estimates
+
+A separate lazy panel accepts explicit per-m³ rates and 0–100% waste for each
+material/thickness group. Missing rates withhold the complete estimate; explicit
+zero rates remain priced. Existing quantity/profile/opening/overlap blockers
+withhold procurement and costs regardless of rates. Volumes quantize to nearest
+micro-m³, waste rounds purchase volume upward, and BigInt half-up line rounding
+produces safe integer minor-unit totals. EUR/USD/GBP/AUD/KES are explicit supported
+two-decimal labels, without FX conversion. JSON/CSV retain rates, waste, quantities,
+statuses and material-only scope. Inputs are session-local, excluded from planning
+files, and create neither invoice nor purchase order.
+
+Validation: 730 Node tests pass, including rounding, shared-group totals, missing
+versus zero rates, profile/overlap blocking, invalid/stale/duplicate inputs,
+exports and source immutability. Build, bundle and packaged recovery pass.
+Entry/initial/total JS are 197.3/884.2/1241.9 kB; total allowance rises from
+1235 to 1245 kB while startup/workspace limits remain unchanged. Browser coverage
+checks the two-group 2418.08 estimate, explicit currency relabelling, export and
+cost withholding/recovery on a shared conflict without project mutation.
+One prior archived-planning CI run passed and the other was still running during
+this increment; verification for this revision is pending. Building design rises
+from 95% to 98%; overall remains approximately 90%.
+Next: source-bound estimate input files for explicit cost/waste settings.
