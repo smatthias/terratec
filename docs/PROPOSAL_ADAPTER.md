@@ -241,3 +241,21 @@ cannot repeat. Project/review/capability inputs are bounded at 64 KiB, commands 
 32 KiB; existing nested metadata and proposal size limits remain enforced. Inputs
 must be regular files and are never written. Npm adds its usual banner; direct
 Node execution is suitable for consumers requiring clean machine-readable stdout.
+
+## Complete workflow regression
+
+The production browser suite now obtains a capability report, invokes the real
+local producer CLI with explicit receiver capabilities and imports its generated
+file. It checks unchanged source state through review, explicit draft loading and
+preview before application. It then exports the actual browser receipt, matches
+source/result/proposal/adapter identities, verifies it with the CLI (requiring the
+archive), restores the source with undo and independently verifies the historical
+receipt through the read-only browser panel. Source and archive files remain
+byte-identical.
+
+A successful browser run writes `test-results/design-producer-workflow.json` with
+the checked hashes and workflow evidence; existing CI uploads `test-results/`.
+Node integration tests also cover the full local producer/review/application/
+receipt/verifier chain and reject carrying archive identity onto an edited draft.
+The browser evidence file is generated only after the complete browser path
+passes. Node tests alone do not establish browser success or authenticated proof.

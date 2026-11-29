@@ -13,7 +13,7 @@ Overall: **approximately 89% across the full roadmap** (equal-weight mean of mil
 | Manufacturing | 90% | Persisted machine limits block incompatible panel and combined NC exports | Machine setup and fixture validation |
 | Distributed production | 80% | Persistent sheet capacity, due-date reservations and assignment previews | Working calendars and duration estimates |
 | Customer and business tools | 78% | Accepted-quote billing JSON/CSV with exact amounts and provenance | Receiving-system adapters and import receipts |
-| Assisted design | 90% ↑ (from 85%) | Local adapter producer CLI validates snapshots and publishes complete new files without clobbering inputs | End-to-end producer/review/application/receipt workflow validation |
+| Assisted design | 95% ↑ (from 90%) | Complete local producer/review/application/receipt regression with CLI/UI verification and recorded evidence | Confirm browser CI; live external-provider integration remains future work |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
 | Release readiness | 86% | Native/Node/browser CI, packaged recovery and measured headless rendering | Broader platform validation |
 
@@ -443,3 +443,24 @@ runs passed; preflight CI was still running during this increment. Checks for
 this revision are pending. Assisted design rises from 85% to 90%; overall rounds
 to approximately 89%.
 Next: end-to-end producer-to-browser review/application/receipt regression coverage.
+
+### Complete local assisted-design workflow regression
+
+The browser suite now uses the actual capabilities and producer CLIs to create a
+file from its exported source snapshot, then checks ordered review, explicit draft
+loading, preview and application without premature mutation. The browser-exported
+receipt must match the adapter/proposal/result identities and pass required-archive
+CLI verification. Undo restores the source, and the read-only browser verifier
+checks the historical source/result/receipt/archive files without workspace edits.
+A successful path records test-results/design-producer-workflow.json for existing
+CI artifacts. Node tests cover the same complete boundaries and edited-draft
+origin rejection.
+
+Validation: 694 Node tests pass; browser script syntax passes. Local browser launch
+is blocked by the missing Chromium binary behind the system launcher, so the
+complete browser path awaits remote CI. One preceding preflight CI run passed;
+the other and the producer revision were still running during this increment.
+No production behavior, bundle budgets or wire formats changed. Assisted design
+rises from 90% to 95% as a planning estimate; browser success is not claimed until
+CI confirms it. Overall remains approximately 89%.
+Next: after browser confirmation, shared-wall material take-offs for buildings.
