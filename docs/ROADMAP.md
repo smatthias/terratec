@@ -1,6 +1,6 @@
 # TerraTec progress
 
-Overall: **approximately 86% across the full roadmap** (equal-weight mean of milestone estimates, rounded). These percentages are planning estimates, not test coverage or production readiness. The wider roadmap includes future assisted design and TerraFlux work.
+Overall: **approximately 87% across the full roadmap** (equal-weight mean of milestone estimates, rounded). These percentages are planning estimates, not test coverage or production readiness. The wider roadmap includes future assisted design and TerraFlux work.
 
 | Milestone | Done | Current capability / improvement | Next step |
 | --- | ---: | --- | --- |
@@ -13,7 +13,7 @@ Overall: **approximately 86% across the full roadmap** (equal-weight mean of mil
 | Manufacturing | 90% | Persisted machine limits block incompatible panel and combined NC exports | Machine setup and fixture validation |
 | Distributed production | 80% | Persistent sheet capacity, due-date reservations and assignment previews | Working calendars and duration estimates |
 | Customer and business tools | 78% | Accepted-quote billing JSON/CSV with exact amounts and provenance | Receiving-system adapters and import receipts |
-| Assisted design | 60% | Reviewed proposal origins and confirmed-result application receipts, alongside bounded command workflows | Archived receipt verification |
+| Assisted design | 65% | Read-only receipt verification against source/result projects and optional reviewed archives | Scriptable verification and adapter workflow validation |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
 | Release readiness | 86% | Native/Node/browser CI, packaged recovery and measured headless rendering | Broader platform validation |
 
@@ -318,3 +318,26 @@ after undo. Remote CI is pending; both prior proposal-exchange CI runs passed.
 Adapter-review CI was still running during this increment. Local Chromium is
 unavailable. Assisted design is estimated at 60%; overall remains about 86%.
 Next: read-only verification of archived receipts against source/result data.
+
+### Read-only archived receipt verification
+
+The verifier accepts source/result project JSON, an archived application receipt
+and an optional reviewed proposal/adapter archive. It checks strict receipt
+fields, checksum and origin, recomputes source/commands/result and optionally
+checks the exact independently verified archive identity. Reviewed receipts
+without supplied archives report not-supplied rather than verified evidence.
+Workspace, command draft, history and latest receipt remain untouched. Changed
+files clear prior evidence; asynchronous file selections/verification reject stale
+results while allowing independent input files to finish loading.
+
+Validation: 668 Node tests pass, covering read-only roundtrip, archive evidence
+levels/identity, tampering and rehashed false claims, mismatched source/result,
+strict format/size/origin/date checks and asynchronous snapshots. Build, bundle
+and packaged recovery checks pass. Entry/initial/total JS are 197.3/884.2/1210.5
+kB; total allowance increases from 1210 to 1215 kB while startup/workspace limits
+remain unchanged. Browser coverage adds source/result/receipt verification, optional
+archive checking, tamper rejection, stale-report clearing and workspace isolation.
+Remote CI is pending; both adapter-review CI runs passed. The preceding receipt
+export revision was still running during this increment. Local Chromium remains
+unavailable. Assisted design is estimated at 65%; overall rounds to about 87%.
+Next: source-checkout CLI for repeatable read-only receipt verification.

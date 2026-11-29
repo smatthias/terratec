@@ -81,3 +81,26 @@ and hashes, not a project backup, persistent audit log or authenticated proof.
 appliedAt)` is the local producer API. SHA-256 canonicalization follows the adapter
 contract, excluding only `receiptSha256` from the payload checksum. Output is
 limited to 128 KiB. Timestamps are local claims rather than trusted timestamps.
+
+## Read-only archived receipt verification
+
+**Verify an archived receipt** accepts three required files: source project JSON,
+result project JSON and receipt JSON. Optionally supply the reviewed plain proposal
+or adapter archive. File selection and verification never change the workspace,
+command draft, history or latest application receipt. Changing/clearing files
+invalidates prior evidence, and stale asynchronous results are discarded.
+
+The verifier checks strict receipt fields/version/origin/count/date, payload
+checksum, normalized source identity, a freshly recomputed proposal/request, and
+the supplied normalized result. The optional archive is independently verified
+and must match proposal and adapter hashes exactly. Reviewed receipts without
+an archive report `not-supplied`, not an authenticated review claim. Local drafts
+report `not-applicable`; matched supplied archives report `verified`. Any mismatch
+rejects verification and clears the prior report.
+
+`verifyDesignReceipt(source, result, receiptText, reviewedArchiveOrNull)` returns
+a consistency report with source/result/receipt hashes, count, origin, recorded
+time and archive status. Source/result files retain the 64 KiB project JSON limit,
+receipts 128 KiB and optional adapter files 192 KiB. Hash consistency cannot prove
+that a historical application occurred, authenticate authorship, or validate the
+truth of local timestamps or producer reasons.
