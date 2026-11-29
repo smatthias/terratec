@@ -15,3 +15,10 @@ export async function verifyWallCostSettings(project,defaultProfile,assignments,
  const {settingsSha256,...payload}=file;if(await hash(payload)!==settingsSha256)throw Error('Wall cost settings checksum failed');const stored=await verifyWallProfilePlan(snapshot.project,JSON.stringify(file.planning)),current=JSON.parse(await exportWallProfilePlan(snapshot.project,snapshot.defaultProfile,snapshot.assignments));if(stored.planSha256!==current.planSha256)throw Error('Cost settings do not match the current wall planning profiles; reload the matching planning file first');
  const estimate=wallMaterialCostEstimate(snapshot.project,stored.defaultProfile,stored.assignments,file.pricing);if(await hash(identity(estimate))!==file.estimateSha256)throw Error('Wall cost settings estimate does not match recomputed values');return {pricing:normalizedPricing(estimate),estimate,sourceSha256:stored.sourceSha256,planningSha256:stored.planSha256,settingsSha256};
 }
+
+// Checks the archive's embedded plan against the source without applying any inputs.
+export async function checkWallCostSettings(project,text){
+ const snapshot=JSON.parse(JSON.stringify(project));if(typeof text!=='string'||new TextEncoder().encode(text).length>MAX_WALL_COST_SETTINGS_BYTES)throw Error('Wall cost settings exceed 512 KiB');let file;try{file=JSON.parse(text);}catch{throw Error('Enter a valid wall cost settings JSON file');}
+ const plan=await verifyWallProfilePlan(snapshot,JSON.stringify(file?.planning)),checked=await verifyWallCostSettings(snapshot,plan.defaultProfile,plan.assignments,text),q=checked.estimate;
+ return {format:'terratec-wall-cost-verification',version:1,status:'consistent',sourceSha256:checked.sourceSha256,planningSha256:checked.planningSha256,settingsSha256:checked.settingsSha256,currency:q.currency,estimateStatus:q.status,quantityStatus:q.takeoffStatus,assignmentCount:plan.assignments.length,rateCount:checked.pricing.rates.length,missingRateGroups:q.missingRateGroups,totalCents:q.totalCents};
+}

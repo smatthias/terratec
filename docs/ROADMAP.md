@@ -7,7 +7,7 @@ Overall: **approximately 90% across the full roadmap** (equal-weight mean of mil
 | Project foundation | 97% | Shared startup configuration, native-core and storage diagnostics | Broader platform validation |
 | Design workspace | 97% | Room/constraint editing and verified source preview with selection, isolation and camera controls | Complete workflow and platform validation |
 | Parametric geometry | 93% | Locked points, fixed lengths and parallel/perpendicular wall relationships with bounded solving and schema-9 persistence | Topology-changing repair previews and more complex solver cases |
-| Building design | 99% ↑ (from 98%) | Source/planning-bound cost settings preserve explicit rates and waste with validated estimate replay | Archived cost-settings verification and compatibility fixtures |
+| Building design | 99% → (from 99%) | Read-only archived cost verification in UI/CLI with independent priced, missing, zero and blocked compatibility files | Broader building workflow and geometry validation |
 | Interiors and furniture | 88% | Cabinet/furniture editing, placement and workshop benches | Verify complete editing workflows |
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
 | Manufacturing | 90% | Persisted machine limits block incompatible panel and combined NC exports | Machine setup and fixture validation |
@@ -601,3 +601,26 @@ and close/reopen reload. One preceding costing CI run passed and the other was
 still running during this increment; remote checks here are pending. Building
 design rises from 98% to 99%; overall remains approximately 90%.
 Next: read-only archived cost-settings verification and frozen compatibility files.
+
+### Read-only archived cost-settings verification
+
+The cost panel and `check:wall-cost` CLI now verify archived cost inputs against
+the source and embedded planning profiles without applying profiles, rates,
+waste, project or history. Reports expose estimate/quantity status, missing rates,
+minor-unit totals and hashes. Strict CLI availability rejects missing-rate and
+blocked estimates while accepting explicit zero prices. Input size/regular-file
+bounds and stale UI result protection remain enforced.
+
+Independent Python JSON/SHA-256 fixtures pin priced (1700 AUD cents), missing-rate,
+zero-price and conflicting-profile reports, corrupt checksums and rehashed false
+estimates. Browser coverage checks successful/failed verification isolation,
+current-profile independence, clearing, source mismatch and all frozen states.
+
+Validation: 741 Node tests and all 5 CTest checks pass. Production build and bundle
+checks pass: entry/initial/total JS 197.3/884.2/1249.6 kB within unchanged budgets.
+Release packaging and all four packaged recovery scenarios pass. Browser smoke
+could not launch locally: Playwright download returned HTTP 403 and the system
+Chromium launcher points to a missing binary. Current revision browser CI remains
+pending. Building design remains 99%; overall remains approximately 90%: this
+adds verification depth without claiming all building workflows are complete.
+Next: manufacturing machine-setup and fixture validation.

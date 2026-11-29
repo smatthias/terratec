@@ -28,6 +28,7 @@
     "design:produce": "node scripts/produce-design-adapter.mjs",
     "design:preflight": "node scripts/design-preflight.mjs",
     "design:capabilities": "node scripts/design-capabilities.mjs",
+    "check:wall-cost": "node scripts/check-wall-cost.mjs",
     "check:wall-plan": "node scripts/check-wall-plan.mjs",
     "check:receipt": "node scripts/check-design-receipt.mjs",
     "check:native-bundle": "node scripts/check-native-bundle.mjs"

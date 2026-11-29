@@ -215,3 +215,28 @@ normalize rate/assignment ordering for deterministic output. Verification return
 normalized pricing, a recomputed estimate and source/planning/settings hashes.
 The existing wall planning v1 and cost-report v1 formats are unchanged. Export
 before closing the cost panel to retain settings across sessions.
+
+## Read-only archived cost verification
+
+The cost panel's **Verify archived cost settings** reads a settings file against
+its current source project using the archive's embedded planning profiles. It
+reports currency, rate count, missing-rate count, estimate/quantity status, exact
+minor-unit total and source/planning/settings hashes. Verification does not apply
+archived profiles, rates or waste to the panel, project or history. Current panel
+profiles may differ; the existing import action still requires matching profiles.
+Source changes clear the report and stale async results are discarded. A failed
+check clears the previous report rather than leaving a stale success visible.
+
+`npm run check:wall-cost -- project.json cost-settings.json [--require-available]`
+performs the same read-only check with bounded regular-file input (512 KiB for
+settings; the existing project limit applies). Exit 0 means consistent, including
+valid missing-rate or blocked estimates; `--require-available` instead requires
+an available estimate (explicit zero prices qualify). Exit 1 is verification or
+availability failure; exit 2 is invalid usage. Reports are JSON; failure diagnostics
+are JSON on stderr. Neither mode authenticates prices or creates a quotation.
+
+`fixtures/wall-cost/` contains independently hand-specified priced, missing-rate,
+zero-price and conflicting-profile archives, plus checksum and rehashed-estimate
+failures. Python standard-library JSON/SHA-256 generated their hashes without
+calling TerraTec's exporter. Tests pin the manifest/bytes, exact reports, CLI
+availability semantics and unchanged inputs.
