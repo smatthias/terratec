@@ -1,6 +1,6 @@
 # TerraTec progress
 
-Overall: **approximately 88% across the full roadmap** (equal-weight mean of milestone estimates, rounded). These percentages are planning estimates, not test coverage or production readiness. The wider roadmap includes future assisted design and TerraFlux work.
+Overall: **approximately 89% across the full roadmap** (equal-weight mean of milestone estimates, rounded). These percentages are planning estimates, not test coverage or production readiness. The wider roadmap includes future assisted design and TerraFlux work.
 
 | Milestone | Done | Current capability / improvement | Next step |
 | --- | ---: | --- | --- |
@@ -13,7 +13,7 @@ Overall: **approximately 88% across the full roadmap** (equal-weight mean of mil
 | Manufacturing | 90% | Persisted machine limits block incompatible panel and combined NC exports | Machine setup and fixture validation |
 | Distributed production | 80% | Persistent sheet capacity, due-date reservations and assignment previews | Working calendars and duration estimates |
 | Customer and business tools | 78% | Accepted-quote billing JSON/CSV with exact amounts and provenance | Receiving-system adapters and import receipts |
-| Assisted design | 85% ↑ (from 80%) | Structured producer/receiver capability preflight before normal adapter validation and hashing | Local adapter producer CLI |
+| Assisted design | 90% ↑ (from 85%) | Local adapter producer CLI validates snapshots and publishes complete new files without clobbering inputs | End-to-end producer/review/application/receipt workflow validation |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
 | Release readiness | 86% | Native/Node/browser CI, packaged recovery and measured headless rendering | Broader platform validation |
 
@@ -423,3 +423,23 @@ during this increment. Remote checks for this revision are pending. No external
 provider is connected and syntax admission does not replace preview.
 Assisted design rises from 80% to 85%; overall remains about 88%.
 Next: source-checkout adapter producer CLI using preflight and local snapshots.
+
+### Local adapter producer CLI
+
+`design:produce` reads bounded project, command and review metadata files, accepts
+optional receiver capabilities, then performs preflight and full result validation
+before emitting an existing v1 adapter envelope. It does not apply the proposal or
+contact a provider. Stdout mode returns clean adapter JSON under direct Node
+execution. Explicit output publishes a complete file through same-directory
+temporary storage and exclusive linking; existing files/input paths/symlinks are
+never overwritten. Output failures clean temporary storage.
+
+Validation: 692 Node tests pass. Five new child-process tests reproduce independent
+frozen adapters byte-for-byte, verify reviewable output/source immutability,
+exclusive publication and cleanup, narrower receiver rejection, geometry/metadata/
+file failures and strict usage/output behavior. Npm help wiring passes. No
+frontend/runtime bundle behavior or limits changed. Both capability-discovery CI
+runs passed; preflight CI was still running during this increment. Checks for
+this revision are pending. Assisted design rises from 85% to 90%; overall rounds
+to approximately 89%.
+Next: end-to-end producer-to-browser review/application/receipt regression coverage.

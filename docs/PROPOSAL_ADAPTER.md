@@ -207,3 +207,37 @@ exiting 0 for compatible and 1 for unsupported. File/JSON failures produce JSON
 errors on stderr and exit 1; usage errors exit 2. `--help` reports usage. Inputs
 are bounded regular files (commands 32 KiB, capabilities 64 KiB) and never written.
 No project, browser, server or external provider is needed for this syntax check.
+
+## Local adapter producer CLI
+
+Create a review metadata file with `title`, `producer` and one ordered `reasons`
+entry per command, then run:
+
+```sh
+npm run design:produce -- project.json commands.json review.json --output new-adapter.json
+npm run design:produce -- project.json commands.json review.json --capabilities receiver-capabilities.json --output new-adapter.json
+```
+
+The source-checkout CLI reads a saved project snapshot and command/review files,
+runs capability preflight, validates the complete project result and produces the
+same v1 adapter envelope as the shared API. It never applies commands, changes a
+project, starts a server/browser or contacts an external provider. Generated files
+still need normal import, ordered review, draft loading, preview and application.
+Producer metadata and reasons are supplied claims, not independently inferred.
+
+Without `--output`, direct `node scripts/produce-design-adapter.mjs` writes only
+adapter JSON to stdout. With `--output`, it publishes a complete new file using a
+same-directory temporary file and exclusive hard-link creation, then emits a JSON
+`created` report. Existing output files, directories, symlinks and input paths
+cannot be overwritten. Temporary files are cleaned on publication failure.
+Filesystems without hard-link support report an error rather than overwrite.
+The parent directory must already exist. Use the explicit output option instead
+of shell redirection when avoiding accidental input/output clobbering matters.
+
+Success exits 0. Validation/preflight/file errors emit JSON to stderr, leave stdout
+empty and exit 1; preflight failures include their structured report. Usage errors
+exit 2; `--help` returns JSON usage. Flags follow the three positional paths and
+cannot repeat. Project/review/capability inputs are bounded at 64 KiB, commands at
+32 KiB; existing nested metadata and proposal size limits remain enforced. Inputs
+must be regular files and are never written. Npm adds its usual banner; direct
+Node execution is suitable for consumers requiring clean machine-readable stdout.
