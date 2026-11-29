@@ -42,6 +42,7 @@ and fields are rejected; no command content is evaluated as code.
 | `rename` | `id`, `name` | Set a 1–60 character name |
 | `remove` | `id` | Remove an existing furniture item |
 | `move-wall` | `wall`, `distance` | Move a wall line in signed metres: positive outward, negative inward; no grid snapping |
+| `remove-wall` | `wall` | Remove a wall, extend its neighbours to meet and remove its hosted openings |
 | `replace-wall` | `wall`, `segments` | Replace a wall with 1–8 clockwise infinite lines through `a`/`b` points `{x,z}` in metres; no grid snapping |
 
 `item` requires `id`, `name`, `width`, `depth`, `height`, `x`, `z`. Optional fields
@@ -51,7 +52,7 @@ furniture designs can be edited, but their definitions cannot be rewritten here.
 Wall moves use the existing room constructor and rehost openings. Each move must
 produce valid geometry and fit the furniture present at that point in the batch.
 Saved constraints and wall locks are enforced, with no automatic rule relaxation.
-Direct opening/constraint edits, wall removal, files and manufacturing
+Direct opening/constraint edits, files and manufacturing
 remain outside this command interface.
 
 ## Preview, apply and undo
@@ -93,3 +94,14 @@ rejected. Commands later in the batch may use generated IDs; references to the
 retired ID fail. Saved rules on retired identities block replacement until the
 user explicitly removes them in the editor. No commands relax rules implicitly.
 Each replacement must produce valid geometry, openings and furniture.
+
+## Wall removal
+
+`{"op":"remove-wall","wall":"south"}` removes the named wall and its hosted
+openings. Neighbouring wall lines extend to meet; parallel neighbours, fewer than
+three remaining walls, invalid geometry, furniture fit or retained constraints
+reject the batch. Removing a linked opening also fails full-project validation.
+Preview lists retired/new walls and corners, removed openings and retained opening
+position changes. Later commands may target surviving IDs only. Removal can be
+combined with furniture edits or wall replacements in one undoable batch; rules
+are never relaxed automatically.
