@@ -1,6 +1,6 @@
 # TerraTec progress
 
-Overall: **approximately 90% across the full roadmap** (equal-weight mean of milestone estimates, rounded). These percentages are planning estimates, not test coverage or production readiness. The wider roadmap includes future assisted design and TerraFlux work.
+Overall: **approximately 91% across the full roadmap** (equal-weight mean of milestone estimates, rounded). These percentages are planning estimates, not test coverage or production readiness. The wider roadmap includes future assisted design and TerraFlux work.
 
 | Milestone | Done | Current capability / improvement | Next step |
 | --- | ---: | --- | --- |
@@ -10,7 +10,7 @@ Overall: **approximately 90% across the full roadmap** (equal-weight mean of mil
 | Building design | 99% → (from 99%) | Read-only archived cost verification in UI/CLI with independent priced, missing, zero and blocked compatibility files | Broader building workflow and geometry validation |
 | Interiors and furniture | 88% | Cabinet/furniture editing, placement and workshop benches | Verify complete editing workflows |
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
-| Manufacturing | 90% | Persisted machine limits block incompatible panel and combined NC exports | Machine setup and fixture validation |
+| Manufacturing | 92% ↑ (from 90%) | Saved fixture rectangles block swept cutter-envelope conflicts in panel and combined NC exports | Face-specific fixture setups and fixture preview |
 | Distributed production | 80% | Persistent sheet capacity, due-date reservations and assignment previews | Working calendars and duration estimates |
 | Customer and business tools | 78% | Accepted-quote billing JSON/CSV with exact amounts and provenance | Receiving-system adapters and import receipts |
 | Assisted design | 95% | Complete local producer/review/application/receipt regression with CLI/UI verification and recorded evidence | Confirm browser CI; live external-provider integration remains future work |
@@ -624,3 +624,26 @@ Chromium launcher points to a missing binary. Current revision browser CI remain
 pending. Building design remains 99%; overall remains approximately 90%: this
 adds verification depth without claiming all building workflows are complete.
 Next: manufacturing machine-setup and fixture validation.
+
+### Saved manufacturing fixture keep-outs
+
+Optional per-design machine setup now retains up to 32 validated work-relative
+fixture rectangles. Swept straight/rapid segments, cutter radius, tool-block
+transitions and conservative full-circle arc bounds check fixture contact and
+height. Conflicts report fixture identity per panel face and block individual
+and combined NC export. Clear setups and absent fixture settings preserve NC
+bytes. The designer adds rectangle editing/removal; the separate simulated
+machine setup is unchanged. See MACHINE_SETUP.md for coordinate conventions and
+conservative scope.
+
+Validation: 746 Node tests pass, including persistence, invalid setups, swept
+crossings, contact/height boundaries, arcs, face reporting and export gating.
+Production build, bundle checks and packaged recovery pass. Entry/initial/total
+JS are 197.3/885.1/1252.2 kB; initial allowance rises from 885 to 886 kB for saved
+fixture validation, total from 1250 to 1255 kB for the setup UI and path checks.
+Entry and lazy-workspace budgets are unchanged. Browser coverage adds fixture
+creation, blocked export, clear placement and removal; local browser execution
+remains unavailable, so current browser CI is pending. Both preceding archived
+cost-verification CI runs passed. Manufacturing rises from 90% to 92%; the rounded
+full-roadmap estimate is approximately 91%.
+Next: face-specific fixture setups and a visible fixture overlay in the CAM view.

@@ -1978,3 +1978,9 @@ construction spans once, deducts explicitly linked opening voids once and export
 JSON/CSV. Unresolved shared openings withhold net quantities; overlaps also
 withhold unique gross area. These are uniform planning inputs, not saved wall
 assignments or a solid-volume union. Per-wall overrides provide material/thickness grouping; mismatches on a shared span withhold grouped construction and net/volume totals. Overrides remain session-local and export as report v2; no overrides retain v1. Separate source-bound planning files save/reload the default and overrides after checksum/source validation without changing project/history data. Read-only archive checks are available in the panel and through `npm run check:wall-plan -- project.json planning.json [--require-available]`, backed by independent frozen fixtures. A lazy cost panel accepts explicit group rates and waste allowances, with integer minor-unit line totals and JSON/CSV export; missing rates or blocked quantities withhold the complete estimate. Cost inputs remain session-local unless exported separately as source/planning-bound cost settings; reload validates hashes and recomputes the estimate before replacing currency, rates and waste. Archived cost settings can be verified without applying inputs in the cost panel or with `npm run check:wall-cost -- project.json cost-settings.json [--require-available]`, backed by independent frozen compatibility files. See [wall take-off scope](docs/WALL_TAKEOFF.md).
+
+
+**Machine fixture setup.** The furniture designer's **Machine limits** panel now
+saves up to 32 rectangular fixture keep-outs. Swept cutter-envelope checks block
+panel and combined NC export on contact, including rapid moves and conservative
+arc bounds. See [machine setup scope](docs/MACHINE_SETUP.md).
