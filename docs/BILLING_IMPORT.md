@@ -82,3 +82,36 @@ other local stores, revision serialization applies within one server process;
 it is not a cross-process file lock. Jobs and quote lifecycle records are never
 changed by reference imports. This remains a local reference draft store, not an
 external invoice or payment system.
+
+## Portable reference-store backups
+
+**Export reference billing backup** downloads the loaded reference store as a
+checksummed `terratec-billing-store-backup` v1 JSON file. It includes all drafts,
+source packet text and receipt history, including embedded customer/project
+snapshots. Export first replays the record; identical records export identical
+bytes. The envelope supports up to 17 MiB around the existing 16 MiB record limit.
+An empty revision-0 store can be exported and verified as an empty backup.
+
+**Verify reference billing backup** is read-only. It checks strict envelope fields
+and checksum, then runs the same shared ordered import/receipt replay used by
+live store reads. It compares every derived draft, receipt, unique receipt hash
+and revision/history count. Rehashed false ledger or receipt data still fails.
+Reports distinguish **matches**, **different** and **unchecked** loaded-store
+comparisons; a different intact backup remains consistent. Reload the reference
+store for a current comparison. Failed checks clear prior reports; changed inputs
+discard stale asynchronous work. No restore/replacement endpoint is added.
+
+```
+npm run check:billing-backup -- backup.json
+npm run check:billing-backup -- backup.json --store billing-reference.json --require-match
+```
+
+The optional comparison file is the raw four-field reference record from a GET
+response or stored file, not the import response's extra runtime result. Both
+CLI inputs must be regular files within 17 MiB; the nested store still enforces
+its tighter limits. Exit 0 means consistent replay; strict `--require-match`
+also requires the comparison store to match. Invalid replay or strict mismatch
+returns 1 with JSON stderr; bad arguments, including strict mode without a store,
+return 2. Run `node scripts/check-billing-backup.mjs` directly for clean JSON
+stdout. Inputs are never modified. Checksums prove consistency, not external
+provider transactions, and backups are not invoice/payment exports.

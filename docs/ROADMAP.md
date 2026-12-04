@@ -12,7 +12,7 @@ Overall: **approximately 93% across the full roadmap** (equal-weight mean of mil
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
 | Manufacturing | 96% ↑ (from 95%) | Per-panel/face fixture scopes and source-bound printable setup sheets | Controller-specific validation and real-machine dry runs |
 | Distributed production | 93% ↑ (from 91%) | Portable allocation archives with checksum/replay checks and read-only UI/CLI source comparison | Resource-level scheduling and operational validation |
-| Customer and business tools | 85% ↑ (from 82%) | Durable reference billing ledger and replay-verified receipt history with revision checks | Portable billing-store backups and provider-specific mappings |
+| Customer and business tools | 87% ↑ (from 85%) | Portable billing-store backups with shared replay validation and read-only UI/CLI comparisons | Safe backup restore and provider-specific mappings |
 | Assisted design | 95% | Complete local producer/review/application/receipt regression with CLI/UI verification and recorded evidence | Confirm browser CI; live external-provider integration remains future work |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
 | Release readiness | 86% | Native/Node/browser CI, packaged recovery and measured headless rendering | Broader platform validation |
@@ -842,3 +842,25 @@ browser CI remains pending because local Chromium is unavailable. Entry/initial/
 total JS are 197.4/885.6/1295.8 kB within unchanged bundle budgets. Customer/business
 rises from 82% to 85%; rounded overall progress rises from 92% to 93%.
 Next: portable reference billing-store backup export and verification.
+
+### Portable reference billing-store backups
+
+A checksummed v1 envelope exports all reference drafts, source packets and
+receipt history. Live store reads and backup verification share one validator,
+including ordered import/receipt replay, unique receipts, revision/history counts
+and exact derived ledger comparison. UI/CLI reports separate consistent replay
+from matching/different/unchecked store context. Empty stores are supported as
+empty backups. Verification changes no saved data and discards stale async
+results; restore is not part of this increment.
+
+Validation: 797 Node tests, production build, bundle checks and all four packaged
+recovery scenarios pass. New tests cover deterministic roundtrip, complete
+history, empty/different stores, context snapshots, rehashed false drafts/receipts,
+malformed/future/oversized inputs and CLI strict-match semantics. Both preceding
+durable-billing CI runs passed. Current browser coverage exports and verifies a
+backup and rejects tampering without altering storage; browser CI is pending
+because local Chromium remains unavailable. Entry/initial/total JS are
+197.4/885.6/1303.3 kB; total allowance rises from 1300 to 1305 kB for the lazy
+backup verifier; startup/designer budgets stay unchanged. Customer/business rises
+from 85% to 87%; overall remains approximately 93%.
+Next: restore verified billing backups into empty stores with revision checks.

@@ -2023,3 +2023,9 @@ import packet for a local reference receiver. It preserves exact minor-unit
 amounts, deduplicates quote keys, rejects conflicts and exports packet-bound
 receipts with read-only verification. Drafts and receipt history persist locally with revision checks; see
 [reference billing scope](docs/BILLING_IMPORT.md).
+
+**Reference billing backups.** The saved draft/receipt store can export a portable
+checksummed backup and verify it read-only in the UI or with
+`npm run check:billing-backup -- backup.json`. Optional `--store store.json
+--require-match` checks exact loaded-record agreement. Verification replays the
+whole history and does not restore or replace data.
