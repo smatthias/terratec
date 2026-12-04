@@ -10,7 +10,7 @@ Overall: **approximately 91% across the full roadmap** (equal-weight mean of mil
 | Building design | 99% → (from 99%) | Read-only archived cost verification in UI/CLI with independent priced, missing, zero and blocked compatibility files | Broader building workflow and geometry validation |
 | Interiors and furniture | 88% | Cabinet/furniture editing, placement and workshop benches | Verify complete editing workflows |
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
-| Manufacturing | 94% ↑ (from 92%) | Face-specific fixture selection and lazy stock/path/fixture overlay; clear faces export independently | Independent machine-setup compatibility fixtures and read-only setup reports |
+| Manufacturing | 95% ↑ (from 94%) | Independent machine compatibility vectors and source-bound read-only setup reports in UI/CLI | Per-panel fixture assignments and printable setup sheets |
 | Distributed production | 80% | Persistent sheet capacity, due-date reservations and assignment previews | Working calendars and duration estimates |
 | Customer and business tools | 78% | Accepted-quote billing JSON/CSV with exact amounts and provenance | Receiving-system adapters and import receipts |
 | Assisted design | 95% | Complete local producer/review/application/receipt regression with CLI/UI verification and recorded evidence | Confirm browser CI; live external-provider integration remains future work |
@@ -668,3 +668,23 @@ conflict color checks; current browser CI remains pending because local Chromium
 is unavailable. Both preceding fixture-keep-out CI runs passed. Manufacturing
 rises from 92% to 94%; overall remains approximately 91%.
 Next: independent machine-setup compatibility fixtures and read-only setup reports.
+
+### Independent machine compatibility and read-only setup reports
+
+Hand-specified frozen vectors pin 10 cutter/fixture, clearance, face, arc, stock
+and offset cases independently of generated NC. A separate minimal two-face
+design fixture exercises reports and CLI validation. Reports bind normalized
+source identity, retain machine settings and separate per-face diagnostics.
+Statuses distinguish clear, blocked, disabled and no-program cases. Strict CLI
+clearance rejects all but a nonempty, enforced and error-free CAM plan. File
+reads are bounded to 1 MiB regular files. UI checks/export are read-only and
+source edits invalidate old reports and stale async work.
+
+Validation: 754 Node tests, production build, bundle checks and all four packaged
+recovery scenarios pass. Entry/initial/total JS are 197.3/885.2/1260.6 kB; total
+allowance rises from 1260 to 1265 kB for the lazy setup report; startup/designer
+budgets stay unchanged. Browser coverage adds blocked/clear report export,
+source invalidation and unchanged fixture inputs. Local Chromium remains
+unavailable; current and preceding face-preview browser CI are still pending.
+Manufacturing rises from 94% to 95%; overall remains approximately 91%.
+Next: per-panel fixture assignments and printable setup sheets.

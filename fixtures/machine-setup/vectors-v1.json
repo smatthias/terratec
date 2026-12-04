@@ -1,0 +1,744 @@
+{
+  "format": "terratec-machine-setup-vectors",
+  "version": 1,
+  "cases": [
+    {
+      "name": "rapid-crossing",
+      "machine": {
+        "travelX": 2500,
+        "travelY": 1300,
+        "offsetX": 40,
+        "offsetY": 40,
+        "maxDepth": 50,
+        "maxSafeZ": 100,
+        "maxFeed": 6000,
+        "maxRpm": 24000,
+        "maxToolDiameter": 20,
+        "fixtures": [
+          {
+            "id": "clamp",
+            "x": 20,
+            "y": 20,
+            "width": 10,
+            "height": 10,
+            "topZ": 10
+          }
+        ]
+      },
+      "safeZ": 5,
+      "programs": [
+        {
+          "partId": "panel",
+          "name": "Panel",
+          "face": "A",
+          "sheet": {
+            "lengthMm": 100,
+            "widthMm": 100
+          },
+          "blocks": [
+            {
+              "tool": {
+                "diameter": 2,
+                "feed": 100,
+                "plunge": 100,
+                "rpm": 1000
+              },
+              "moves": [
+                {
+                  "g": 0,
+                  "x": 0,
+                  "y": 25,
+                  "z": 5
+                },
+                {
+                  "g": 0,
+                  "x": 50,
+                  "y": 25,
+                  "z": 5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "code": "MACHINE_FIXTURE",
+          "partId": "panel",
+          "face": "A",
+          "fixtureId": "clamp"
+        }
+      ]
+    },
+    {
+      "name": "high-clearance",
+      "machine": {
+        "travelX": 2500,
+        "travelY": 1300,
+        "offsetX": 40,
+        "offsetY": 40,
+        "maxDepth": 50,
+        "maxSafeZ": 100,
+        "maxFeed": 6000,
+        "maxRpm": 24000,
+        "maxToolDiameter": 20,
+        "fixtures": [
+          {
+            "id": "clamp",
+            "x": 20,
+            "y": 20,
+            "width": 10,
+            "height": 10,
+            "topZ": 10
+          }
+        ]
+      },
+      "safeZ": 5,
+      "programs": [
+        {
+          "partId": "panel",
+          "name": "Panel",
+          "face": "A",
+          "sheet": {
+            "lengthMm": 100,
+            "widthMm": 100
+          },
+          "blocks": [
+            {
+              "tool": {
+                "diameter": 2,
+                "feed": 100,
+                "plunge": 100,
+                "rpm": 1000
+              },
+              "moves": [
+                {
+                  "g": 0,
+                  "x": 0,
+                  "y": 25,
+                  "z": 11
+                },
+                {
+                  "g": 0,
+                  "x": 50,
+                  "y": 25,
+                  "z": 11
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "radius-contact",
+      "machine": {
+        "travelX": 2500,
+        "travelY": 1300,
+        "offsetX": 40,
+        "offsetY": 40,
+        "maxDepth": 50,
+        "maxSafeZ": 100,
+        "maxFeed": 6000,
+        "maxRpm": 24000,
+        "maxToolDiameter": 20,
+        "fixtures": [
+          {
+            "id": "clamp",
+            "x": 20,
+            "y": 20,
+            "width": 10,
+            "height": 10,
+            "topZ": 10
+          }
+        ]
+      },
+      "safeZ": 5,
+      "programs": [
+        {
+          "partId": "panel",
+          "name": "Panel",
+          "face": "A",
+          "sheet": {
+            "lengthMm": 100,
+            "widthMm": 100
+          },
+          "blocks": [
+            {
+              "tool": {
+                "diameter": 2,
+                "feed": 100,
+                "plunge": 100,
+                "rpm": 1000
+              },
+              "moves": [
+                {
+                  "g": 0,
+                  "x": 19,
+                  "y": 25,
+                  "z": 10
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "code": "MACHINE_FIXTURE",
+          "partId": "panel",
+          "face": "A",
+          "fixtureId": "clamp"
+        }
+      ]
+    },
+    {
+      "name": "radius-clear",
+      "machine": {
+        "travelX": 2500,
+        "travelY": 1300,
+        "offsetX": 40,
+        "offsetY": 40,
+        "maxDepth": 50,
+        "maxSafeZ": 100,
+        "maxFeed": 6000,
+        "maxRpm": 24000,
+        "maxToolDiameter": 20,
+        "fixtures": [
+          {
+            "id": "clamp",
+            "x": 20,
+            "y": 20,
+            "width": 10,
+            "height": 10,
+            "topZ": 10
+          }
+        ]
+      },
+      "safeZ": 5,
+      "programs": [
+        {
+          "partId": "panel",
+          "name": "Panel",
+          "face": "A",
+          "sheet": {
+            "lengthMm": 100,
+            "widthMm": 100
+          },
+          "blocks": [
+            {
+              "tool": {
+                "diameter": 2,
+                "feed": 100,
+                "plunge": 100,
+                "rpm": 1000
+              },
+              "moves": [
+                {
+                  "g": 0,
+                  "x": 18.9,
+                  "y": 25,
+                  "z": 10
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "face-a-only",
+      "machine": {
+        "travelX": 2500,
+        "travelY": 1300,
+        "offsetX": 40,
+        "offsetY": 40,
+        "maxDepth": 50,
+        "maxSafeZ": 100,
+        "maxFeed": 6000,
+        "maxRpm": 24000,
+        "maxToolDiameter": 20,
+        "fixtures": [
+          {
+            "id": "clamp",
+            "x": 20,
+            "y": 20,
+            "width": 10,
+            "height": 10,
+            "topZ": 10,
+            "face": "A"
+          }
+        ]
+      },
+      "safeZ": 5,
+      "programs": [
+        {
+          "partId": "panel",
+          "name": "Panel",
+          "face": "A",
+          "sheet": {
+            "lengthMm": 100,
+            "widthMm": 100
+          },
+          "blocks": [
+            {
+              "tool": {
+                "diameter": 2,
+                "feed": 100,
+                "plunge": 100,
+                "rpm": 1000
+              },
+              "moves": [
+                {
+                  "g": 0,
+                  "x": 0,
+                  "y": 25,
+                  "z": 5
+                },
+                {
+                  "g": 0,
+                  "x": 50,
+                  "y": 25,
+                  "z": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "partId": "panel",
+          "name": "Panel",
+          "face": "B",
+          "sheet": {
+            "lengthMm": 100,
+            "widthMm": 100
+          },
+          "blocks": [
+            {
+              "tool": {
+                "diameter": 2,
+                "feed": 100,
+                "plunge": 100,
+                "rpm": 1000
+              },
+              "moves": [
+                {
+                  "g": 0,
+                  "x": 0,
+                  "y": 25,
+                  "z": 5
+                },
+                {
+                  "g": 0,
+                  "x": 50,
+                  "y": 25,
+                  "z": 5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "code": "MACHINE_FIXTURE",
+          "partId": "panel",
+          "face": "A",
+          "fixtureId": "clamp"
+        }
+      ]
+    },
+    {
+      "name": "face-b-only",
+      "machine": {
+        "travelX": 2500,
+        "travelY": 1300,
+        "offsetX": 40,
+        "offsetY": 40,
+        "maxDepth": 50,
+        "maxSafeZ": 100,
+        "maxFeed": 6000,
+        "maxRpm": 24000,
+        "maxToolDiameter": 20,
+        "fixtures": [
+          {
+            "id": "clamp",
+            "x": 20,
+            "y": 20,
+            "width": 10,
+            "height": 10,
+            "topZ": 10,
+            "face": "B"
+          }
+        ]
+      },
+      "safeZ": 5,
+      "programs": [
+        {
+          "partId": "panel",
+          "name": "Panel",
+          "face": "A",
+          "sheet": {
+            "lengthMm": 100,
+            "widthMm": 100
+          },
+          "blocks": [
+            {
+              "tool": {
+                "diameter": 2,
+                "feed": 100,
+                "plunge": 100,
+                "rpm": 1000
+              },
+              "moves": [
+                {
+                  "g": 0,
+                  "x": 0,
+                  "y": 25,
+                  "z": 5
+                },
+                {
+                  "g": 0,
+                  "x": 50,
+                  "y": 25,
+                  "z": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "partId": "panel",
+          "name": "Panel",
+          "face": "B",
+          "sheet": {
+            "lengthMm": 100,
+            "widthMm": 100
+          },
+          "blocks": [
+            {
+              "tool": {
+                "diameter": 2,
+                "feed": 100,
+                "plunge": 100,
+                "rpm": 1000
+              },
+              "moves": [
+                {
+                  "g": 0,
+                  "x": 0,
+                  "y": 25,
+                  "z": 5
+                },
+                {
+                  "g": 0,
+                  "x": 50,
+                  "y": 25,
+                  "z": 5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "code": "MACHINE_FIXTURE",
+          "partId": "panel",
+          "face": "B",
+          "fixtureId": "clamp"
+        }
+      ]
+    },
+    {
+      "name": "legacy-both",
+      "machine": {
+        "travelX": 2500,
+        "travelY": 1300,
+        "offsetX": 40,
+        "offsetY": 40,
+        "maxDepth": 50,
+        "maxSafeZ": 100,
+        "maxFeed": 6000,
+        "maxRpm": 24000,
+        "maxToolDiameter": 20,
+        "fixtures": [
+          {
+            "id": "clamp",
+            "x": 20,
+            "y": 20,
+            "width": 10,
+            "height": 10,
+            "topZ": 10
+          }
+        ]
+      },
+      "safeZ": 5,
+      "programs": [
+        {
+          "partId": "panel",
+          "name": "Panel",
+          "face": "A",
+          "sheet": {
+            "lengthMm": 100,
+            "widthMm": 100
+          },
+          "blocks": [
+            {
+              "tool": {
+                "diameter": 2,
+                "feed": 100,
+                "plunge": 100,
+                "rpm": 1000
+              },
+              "moves": [
+                {
+                  "g": 0,
+                  "x": 0,
+                  "y": 25,
+                  "z": 5
+                },
+                {
+                  "g": 0,
+                  "x": 50,
+                  "y": 25,
+                  "z": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "partId": "panel",
+          "name": "Panel",
+          "face": "B",
+          "sheet": {
+            "lengthMm": 100,
+            "widthMm": 100
+          },
+          "blocks": [
+            {
+              "tool": {
+                "diameter": 2,
+                "feed": 100,
+                "plunge": 100,
+                "rpm": 1000
+              },
+              "moves": [
+                {
+                  "g": 0,
+                  "x": 0,
+                  "y": 25,
+                  "z": 5
+                },
+                {
+                  "g": 0,
+                  "x": 50,
+                  "y": 25,
+                  "z": 5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "code": "MACHINE_FIXTURE",
+          "partId": "panel",
+          "face": "A",
+          "fixtureId": "clamp"
+        },
+        {
+          "code": "MACHINE_FIXTURE",
+          "partId": "panel",
+          "face": "B",
+          "fixtureId": "clamp"
+        }
+      ]
+    },
+    {
+      "name": "arc-interior",
+      "machine": {
+        "travelX": 2500,
+        "travelY": 1300,
+        "offsetX": 40,
+        "offsetY": 40,
+        "maxDepth": 50,
+        "maxSafeZ": 100,
+        "maxFeed": 6000,
+        "maxRpm": 24000,
+        "maxToolDiameter": 20,
+        "fixtures": [
+          {
+            "id": "clamp",
+            "x": 4,
+            "y": 24,
+            "width": 2,
+            "height": 2,
+            "topZ": 10
+          }
+        ]
+      },
+      "safeZ": 5,
+      "programs": [
+        {
+          "partId": "panel",
+          "name": "Panel",
+          "face": "A",
+          "sheet": {
+            "lengthMm": 100,
+            "widthMm": 100
+          },
+          "blocks": [
+            {
+              "tool": {
+                "diameter": 2,
+                "feed": 100,
+                "plunge": 100,
+                "rpm": 1000
+              },
+              "moves": [
+                {
+                  "g": 0,
+                  "x": 5,
+                  "y": 5,
+                  "z": 5
+                },
+                {
+                  "g": 3,
+                  "x": 5,
+                  "y": 5,
+                  "z": -1,
+                  "i": 0,
+                  "j": 10,
+                  "f": 100
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "code": "MACHINE_FIXTURE",
+          "partId": "panel",
+          "face": "A",
+          "fixtureId": "clamp"
+        }
+      ]
+    },
+    {
+      "name": "stock-limit",
+      "machine": {
+        "travelX": 100,
+        "travelY": 1300,
+        "offsetX": 40,
+        "offsetY": 40,
+        "maxDepth": 50,
+        "maxSafeZ": 100,
+        "maxFeed": 6000,
+        "maxRpm": 24000,
+        "maxToolDiameter": 20,
+        "fixtures": []
+      },
+      "safeZ": 5,
+      "programs": [
+        {
+          "partId": "panel",
+          "name": "Panel",
+          "face": "A",
+          "sheet": {
+            "lengthMm": 100,
+            "widthMm": 100
+          },
+          "blocks": [
+            {
+              "tool": {
+                "diameter": 2,
+                "feed": 100,
+                "plunge": 100,
+                "rpm": 1000
+              },
+              "moves": [
+                {
+                  "g": 0,
+                  "x": 0,
+                  "y": 25,
+                  "z": 5
+                },
+                {
+                  "g": 0,
+                  "x": 50,
+                  "y": 25,
+                  "z": 5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "code": "MACHINE_STOCK",
+          "partId": "panel",
+          "face": "A"
+        }
+      ]
+    },
+    {
+      "name": "offset-envelope",
+      "machine": {
+        "travelX": 2500,
+        "travelY": 1300,
+        "offsetX": 0,
+        "offsetY": 40,
+        "maxDepth": 50,
+        "maxSafeZ": 100,
+        "maxFeed": 6000,
+        "maxRpm": 24000,
+        "maxToolDiameter": 20,
+        "fixtures": []
+      },
+      "safeZ": 5,
+      "programs": [
+        {
+          "partId": "panel",
+          "name": "Panel",
+          "face": "A",
+          "sheet": {
+            "lengthMm": 100,
+            "widthMm": 100
+          },
+          "blocks": [
+            {
+              "tool": {
+                "diameter": 2,
+                "feed": 100,
+                "plunge": 100,
+                "rpm": 1000
+              },
+              "moves": [
+                {
+                  "g": 0,
+                  "x": 0,
+                  "y": 25,
+                  "z": 5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "code": "MACHINE_XY",
+          "partId": "panel",
+          "face": "A"
+        }
+      ]
+    }
+  ]
+}

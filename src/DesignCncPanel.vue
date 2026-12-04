@@ -2,6 +2,7 @@
 // Machining plan, CAM settings (per design), tools (per machining layer) and exports.
 import {defineAsyncComponent,computed} from 'vue';
 import {CAM_DEFAULTS,TOOL_DEFAULTS,POSTS} from '../shared/design-cam.mjs';
+const MachineSetupReport=defineAsyncComponent(()=>import('./MachineSetupReport.vue'));
 const MachineLimitsPanel=defineAsyncComponent(()=>import('./MachineLimitsPanel.vue'));
 const props=defineProps({plan:{type:Object,required:true},cam:{type:Object,default:null},design:{type:Object,required:true}});
 const emit=defineEmits(['export','select','dxf','gcode','gcode-all','update-cam','update-tool','update-stock','machine']);
@@ -58,6 +59,7 @@ const ready=computed(()=>props.plan.ready&&!!props.cam?.ready);
         <p class="hint">When the design is placed in the room, its panels are nested on these sheets with cabinet panels of the same material, thickness and stock, and its bars, rods and tubes are listed as a profile cut list. Both feed workshop jobs and quotes.</p>
       </details>
       <MachineLimitsPanel :settings="settings" :programs="cam?.programs??[]" :issues="issues" @update="emit('update-cam',$event)"/>
+      <MachineSetupReport :design="design"/>
       <div class="design-row">
         <button v-if="cam?.programs.length" class="primary" title="Run the NC programs on the CNC machine, with its tool rack and a simulated cut" @click="emit('machine',cam.programs[0].partId,cam.programs[0].face)">Run on the CNC machine</button>
         <button @click="emit('dxf')">Export DXF</button>

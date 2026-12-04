@@ -52,3 +52,37 @@ list includes fixture IDs and top heights. Path display stops at 2000 segments
 with an explicit notice; full-program export validation is unaffected. Arc
 outlines represent the conservative full circle. The overlay is a read-only
 planning view and does not change the separate CNC machine simulator.
+
+## Read-only setup reports
+
+**Check machine setup** in the designer produces a deterministic report for the
+current normalized design. **Export machine setup report** saves JSON with its
+SHA-256 source identity, machine/fixture settings, panel-face program summaries
+and CAM diagnostics. Editing the design clears the report; stale async work is
+not displayed. Checking or downloading never applies inputs or changes history.
+
+For a standalone design JSON file, run:
+
+```
+npm run check:machine-setup -- design.json [--require-clear]
+```
+
+This accepts a design object, not a whole project or raw G-code. Input must be a
+regular file up to 1 MiB. The plain command returns exit 0 for a valid report,
+including blocked setups. `--require-clear` returns 0 only for a nonempty CAM plan
+with machine checks enabled and no CAM errors. `blocked`, `not-enforced` and
+`no-programs` return exit 1 in strict mode. Invalid input also returns 1; bad
+arguments return 2. Reports use stdout; errors use JSON stderr with the report
+included for strict-clearance failure. Call `node scripts/check-machine-setup.mjs`
+directly for stdout without npm banners.
+
+Source hashes identify the normalized design, not raw file bytes, price
+claims, authorship or hardware approval. A clear report is a planning check;
+existing NC export gates still recompute validation. Other CAM errors also
+block a clear report, even when no machine-limit errors are present.
+
+Independent compatibility vectors under `fixtures/machine-setup/` pin rapid
+crossings, vertical clearance, radius contact/clearance, A/B selection, legacy
+both-face behavior, arc interior bounds, stock size and work-offset envelopes.
+Tests pin fixture bytes and expected diagnostics separately from the CAM
+exporter. The hand-specified design fixture adds per-face report and CLI checks.

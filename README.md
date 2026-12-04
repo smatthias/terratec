@@ -1985,3 +1985,9 @@ saves up to 32 rectangular fixture keep-outs. Swept cutter-envelope checks block
 panel and combined NC export on contact, including rapid moves and conservative
 arc bounds. Fixtures can target face A, face B or both; a lazy CAM overlay shows
 applicable fixtures, panel stock, paths and conflicts for the selected program. See [machine setup scope](docs/MACHINE_SETUP.md).
+
+**Machine setup reports.** The designer can check/export a read-only report with
+source identity and per-face diagnostics. Standalone design JSON also supports
+`npm run check:machine-setup -- design.json --require-clear`. Disabled checks,
+empty plans and blocked CAM never qualify as clear. Details and compatibility
+fixture scope are in [machine setup](docs/MACHINE_SETUP.md).
