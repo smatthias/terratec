@@ -286,3 +286,8 @@ non-root user using synthetic archives. It checks that only the oldest verified
 archive/companion are removed while the newest valid archive, a newer corrupt
 archive, an interrupted file and an unrelated file remain intact. No schedule or
 off-host deletion policy is installed by these commands.
+
+Runtime retention passed both Container checks runs `47367365090` and
+`47367348367` for `26cd050`. These runs passed all 820 Node tests and verified
+archive recovery, restart persistence and retention as the runtime's non-root
+user using isolated synthetic backup volumes.

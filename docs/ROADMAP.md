@@ -982,4 +982,12 @@ Apply is bound to the reviewed inventory hash, coordinates with an exclusive
 retention lock, rechecks candidates and keeps at least one verified backup.
 Documentation covers plan review, paused external writers and interrupted
 cleanup. Container smoke now exercises the runtime CLI against synthetic data.
-Validation pending; milestone estimates remain unchanged until CI passes.
+Both Container checks runs 47367365090 and 47367348367 passed for 26cd050,
+including non-root runtime inventory, dry-run and reviewed retention, archive
+recovery and restart checks. All 820 Node tests passed locally and in the image
+build, including eight retention tests. Current full browser CI remains in
+progress; frontend code is unchanged. Release readiness advances from 93% to 94%;
+the rounded overall roadmap estimate remains 94%. No user backup directory was
+pruned during implementation; deletion tests use isolated synthetic fixtures.
+
+Next: a repeatable restore-drill command with a saved health report.
