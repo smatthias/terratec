@@ -2002,3 +2002,8 @@ closed dates per workshop. Closed due dates are flagged, and a separate table
 estimates working-day start/finish dates from sheet capacity. Existing settings
 without calendars keep their previous behavior. Estimates do not allocate shared
 capacity; see [calendar scope](docs/WORKSHOP_CALENDARS.md).
+
+**Shared workshop allocation.** An explicit start date previews jobs across
+working days without exceeding each workshop's daily sheet limit. Existing jobs
+precede proposed work, and incomplete or late allocations are labelled. The
+preview is read-only and does not change saved assignments or due dates.

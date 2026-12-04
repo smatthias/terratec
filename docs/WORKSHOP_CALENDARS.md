@@ -40,5 +40,32 @@ remaining work is not inferred. Search is bounded to 3660 calendar dates.
 Estimates are independent and can overlap. They do not reserve days, share
 capacity across jobs, estimate hours or account for machine/operator availability.
 Due-date buckets retain all reservations instead of pretending an advisory
-estimate is an allocated production schedule. Shared-capacity allocation is a
-separate follow-up.
+estimate is an allocated production schedule. The separate shared-capacity preview below handles daily sheet sharing; saved
+confirmed reservations remain a follow-up.
+
+## Shared-capacity allocation preview
+
+Enter an explicit **Allocation start date** to build a read-only forward plan.
+No current date is silently assumed. The UI considers 366 calendar dates from
+that start. The shared planner supports a bounded 1–3660 date horizon and at most
+2000 existing active jobs plus one proposed candidate.
+
+Each workshop's open dates have one shared saved sheets/day limit. Existing
+in-production work goes first, then assigned jobs by ascending due date and
+binary stable job ID. Undated jobs follow dated jobs within that priority.
+The candidate is appended after incumbents so previewing proposed work cannot
+displace them. An already-active candidate is deduplicated. Completed/cancelled
+jobs are excluded; unknown capacity/calendar or invalid due dates do not receive
+invented slots. Workshop names match case-insensitively with trimmed whitespace.
+
+Jobs split across available days and share leftover daily sheet slots. Tables
+show per-job allocations and each day's total against capacity. Completed
+allocations are labelled on-time, late or undated. Partial/out-of-horizon work
+retains an explicit unallocated sheet count; partial work has no claimed finish
+date. Zero sheets is labelled no-sheet-work. The same validated inputs give the
+same plan independently of input ordering.
+
+This uses full sheet counts, including in-production jobs; it does not infer
+remaining progress, labour hours, operators or machine sequences. It neither
+saves reservations nor changes workflow, assignments or due dates. The legacy
+due-date buckets and independent duration estimates remain separate views.

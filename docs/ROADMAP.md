@@ -1,6 +1,6 @@
 # TerraTec progress
 
-Overall: **approximately 91% across the full roadmap** (equal-weight mean of milestone estimates, rounded). These percentages are planning estimates, not test coverage or production readiness. The wider roadmap includes future assisted design and TerraFlux work.
+Overall: **approximately 92% across the full roadmap** (equal-weight mean of milestone estimates, rounded). These percentages are planning estimates, not test coverage or production readiness. The wider roadmap includes future assisted design and TerraFlux work.
 
 | Milestone | Done | Current capability / improvement | Next step |
 | --- | ---: | --- | --- |
@@ -11,7 +11,7 @@ Overall: **approximately 91% across the full roadmap** (equal-weight mean of mil
 | Interiors and furniture | 88% | Cabinet/furniture editing, placement and workshop benches | Verify complete editing workflows |
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
 | Manufacturing | 96% ↑ (from 95%) | Per-panel/face fixture scopes and source-bound printable setup sheets | Controller-specific validation and real-machine dry runs |
-| Distributed production | 84% ↑ (from 80%) | Saved working calendars, closed-date capacity checks and independent working-day estimates | Shared-capacity allocation across working days |
+| Distributed production | 88% ↑ (from 84%) | Deterministic shared daily-capacity allocation previews with explicit late/partial states | Save reviewed allocation plans with revision checks |
 | Customer and business tools | 78% | Accepted-quote billing JSON/CSV with exact amounts and provenance | Receiving-system adapters and import receipts |
 | Assisted design | 95% | Complete local producer/review/application/receipt regression with CLI/UI verification and recorded evidence | Confirm browser CI; live external-provider integration remains future work |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
@@ -732,3 +732,24 @@ page through the button locator. Browser execution remains pending CI because
 local Chromium is unavailable. Distributed production rises from 80% to 84%;
 overall remains approximately 91%.
 Next: shared-capacity job allocation across working days.
+
+### Shared-capacity working-day allocation
+
+An explicit start date drives a bounded, read-only forward allocation preview.
+Existing in-production jobs precede assigned work; due date and stable ID break
+ties, and the proposed candidate follows all incumbents. Each workshop's eligible
+dates share one sheet limit, including split jobs and leftover daily slots.
+Closed days are skipped. Unknown settings, invalid dates, zero-sheet work,
+partial/unallocated amounts and deadline misses are explicit. Partial work never
+claims a completed finish date. Existing assignments/due dates remain unchanged.
+
+Validation: 769 Node tests, production build, bundle checks and all four packaged
+recovery scenarios pass. New tests pin ordering, candidate deduplication,
+closed-day handling, independent workshops, allocation reconciliation, bounded
+search and input immutability. Both previous calendar/helper-fix CI runs passed.
+Current browser coverage checks explicit start, proposed allocation and closure
+exclusion; local Chromium remains unavailable, so current browser CI is pending.
+Entry/initial/total JS are 197.4/885.6/1275.6 kB; total allowance rises from 1275
+to 1280 kB; startup/designer budgets stay unchanged. Distributed production rises
+from 84% to 88%; the rounded full-roadmap estimate rises from 91% to 92%.
+Next: save reviewed allocation plans with revision checks.
