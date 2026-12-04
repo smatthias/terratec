@@ -378,3 +378,58 @@ passing drill.
 Restore-drill runtime checks passed both Container checks runs `47369709628` and
 `47369695023` for `59ec898`, including success/failure reports, temporary cleanup
 and source/live-data preservation. The image build passed all 828 Node tests.
+
+## Link recovery reports to backup inventory
+
+Include a separate report directory when inspecting archives:
+
+```sh
+node server/backup-retention.mjs list backups --reports reports
+# Or: npm run backup:inventory -- backups --reports reports
+```
+
+This read-only option attaches `restoreDrill` to each archive. It matches the
+compressed archive SHA-256, entry-manifest SHA-256, file count and stored data
+size. Paths and filenames recorded in the report do not select an archive:
+renaming/copying identical bytes preserves a match, while replacing an archive
+with different bytes cannot inherit the former archive's report.
+
+| Status | Meaning |
+| --- | --- |
+| `passed` | The latest matching, structurally consistent report claims a passing drill. |
+| `failed` | The latest matching report records a failure. |
+| `missing` | No valid report matches this verified archive's content and totals. |
+| `unavailable` | The archive itself is not verified, so it receives no recovery status. |
+
+`latest` includes the observed report filename/hash, completion time, runtime
+fingerprints, cleanup result, warning count and failure diagnostics. `lastPassed`
+keeps the most recent matching pass visible when a later drill fails.
+`matchingReports` reports the number of matches. Ordering uses the report's
+completion timestamp; failure wins equal timestamps. A later pass may supersede
+an earlier failure. Timestamps are local claims, not a trusted time source.
+
+Passing reports must include clean startup/storage diagnostics, source/copy
+integrity, runtime/static/native checks, consistent collection counts, restart
+checks, cleanup and valid archive/runtime fingerprints. An incomplete or
+contradictory passing claim is ignored. The directory summary lists ignored
+entries and unmatched reports, including failed attempts with no archive
+identity. Only regular `.json` files up to 1 MiB are considered; links,
+directories, unsupported versions, malformed JSON and other files are reported
+as ignored. A missing, inaccessible or linked report-directory root fails the
+explicit inventory request instead of silently reporting missing results.
+
+These are **unsigned local report claims**. Structural checks and hash matching
+do not authenticate a report's author or prevent someone from fabricating a
+consistent report. The inventory does not rerun a drill, attest an image, compare
+the recorded runtime with the current runtime, impose a freshness/age policy,
+or turn warnings into failures. Keep the report directory under operator
+control and inspect the runtime fingerprints, timestamps and warnings when
+assessing recovery evidence. The index omits project/customer/job payloads and
+original report path settings, but failure messages can contain operational
+details; handle reports and inventory output accordingly.
+
+`--reports` is an inventory option only. Count-based retention, its reviewed plan
+hash, and prune/apply options remain unchanged. Reports do not automatically
+protect an archive from pruning. Keep report files outside the backup directory;
+adding files inside the backup directory can still invalidate an ordinary
+retention plan through the existing inventory-change checks.

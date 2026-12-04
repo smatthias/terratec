@@ -4,6 +4,7 @@ import {resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {verifyVolumeArchive} from './volume-archive.mjs';
+import {attachDrillReports} from './drill-report-index.mjs';
 
 const LIMIT=128*1024*1024,LOCK='.terratec-retention.lock';
 const sha=data=>createHash('sha256').update(data).digest('hex');
@@ -26,7 +27,7 @@ async function boundedRead(path,expected,limit){
   return Buffer.concat(chunks,total);
  }finally{await handle.close();}
 }
-export async function backupInventory(directory){
+export async function backupInventory(directory,{reportsDir}={}){
  const root=resolve(directory),rootStat=await lstat(root,{bigint:true});
  if(!rootStat.isDirectory())throw Error('Backup directory must be a real directory');
  const names=(await readdir(root)).filter(name=>name!==LOCK).sort(),stats=new Map();
@@ -54,7 +55,8 @@ export async function backupInventory(directory){
  }
  const archiveNames=new Set(archives.map(entry=>entry.name));
  for(const name of names){if(archiveNames.has(name)||companions.has(name))continue;protectedEntries.push({name,identity:identity(stats.get(name)),reason:'Unrecognized entry; never removed'});}
- return {root,rootIdentity:{dev:String(rootStat.dev),ino:String(rootStat.ino)},archives,protectedEntries,summary:{verified:archives.filter(e=>e.status==='verified').length,protected:archives.filter(e=>e.status!=='verified').length+protectedEntries.length}};
+ const inventory={root,rootIdentity:{dev:String(rootStat.dev),ino:String(rootStat.ino)},archives,protectedEntries,summary:{verified:archives.filter(e=>e.status==='verified').length,protected:archives.filter(e=>e.status!=='verified').length+protectedEntries.length}};
+ return reportsDir===undefined?inventory:attachDrillReports(inventory,reportsDir);
 }
 export async function planBackupRetention(directory,keep){
  if(!Number.isSafeInteger(keep)||keep<1)throw Error('Keep must be a positive integer; at least one verified backup is retained');
@@ -80,9 +82,9 @@ export async function applyBackupRetention(directory,keep,expectedPlan){
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
  try{
-  const [command,directory,...args]=process.argv.slice(2);if(!directory||!['list','prune'].includes(command))throw Error('Usage: backup-retention.mjs list DIRECTORY | prune DIRECTORY --keep N [--apply --plan SHA256]');
+  const [command,directory,...args]=process.argv.slice(2);if(!directory||!['list','prune'].includes(command))throw Error('Usage: backup-retention.mjs list DIRECTORY [--reports DIRECTORY] | prune DIRECTORY --keep N [--apply --plan SHA256]');
   let result;
-  if(command==='list'){if(args.length)throw Error('List accepts only a directory');result=await backupInventory(directory);}
+  if(command==='list'){if(args.length&&!(args.length===2&&args[0]==='--reports'&&args[1]))throw Error('List accepts only a directory and optional --reports DIRECTORY');result=await backupInventory(directory,{reportsDir:args[1]});}
   else{
    const options=new Map();for(let i=0;i<args.length;i++){const flag=args[i];if(options.has(flag)||!['--keep','--apply','--plan'].includes(flag))throw Error('Unknown or duplicate retention option');if(flag==='--apply')options.set(flag,true);else{const value=args[++i];if(!value||value.startsWith('--'))throw Error('Missing retention option value');options.set(flag,value);}}
    const keepText=options.get('--keep');if(!keepText||!/^\d+$/.test(keepText))throw Error('Specify --keep N with a positive integer');

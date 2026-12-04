@@ -1009,3 +1009,13 @@ readiness advances from 94% to 95%; the rounded overall roadmap estimate remains
 94%. These are planning estimates, not coverage or recovery certification.
 
 Next: link restore-drill reports to backup inventory.
+
+### Restore-drill links in backup inventory
+
+Inventory can now read an optional reports directory, validate report consistency
+and match archive hashes/totals to observed restore-drill claims. It exposes the
+latest result, last passing result, runtime fingerprints and ignored/unmatched
+reports. Later failures remain visible; incomplete passing claims are ignored.
+Matching is read-only and does not change retention. Container smoke indexes
+actual passing/failed drill reports and rejects an incomplete claim.
+CI validation pending; milestone estimates unchanged.
