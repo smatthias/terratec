@@ -211,3 +211,78 @@ The archive fixture is emitted under `test-results/volume-backup.ttbackup.gz`.
 Archive-only recovery and the recovery Compose override passed both Container
 checks runs `47365509229` and `47365497535` for `84dc0fe`. The image build also
 passed all 812 Node tests, including seven archive tests.
+
+## Backup inventory and reviewed retention
+
+With Node.js >=22.12 on the backup host, inspect a local archive directory:
+
+```sh
+node server/backup-retention.mjs list backups
+```
+
+The report verifies each supported archive and lists its UTC filename timestamp,
+compressed size, file count, stored data size and checksums. File contents are
+not included. Only names of the exact form
+`terratec-YYYYMMDDTHHMMSSZ.ttbackup.gz`, with a valid UTC timestamp, qualify for
+retention. Sorting uses that timestamp, not filesystem modification time.
+Archives copied from elsewhere must keep their original supported names.
+Unrecognized names, partial files, directories, links, corrupt archives and
+orphan checksum files stay protected. A paired `.sha256` file is optional; when
+present it must be a regular file containing the matching `sha256sum` line for
+that archive. A bad companion protects both files from cleanup.
+
+Preview keeping the seven newest **verified** archives:
+
+```sh
+node server/backup-retention.mjs prune backups --keep 7
+```
+
+This is always a dry run unless `--apply` is supplied. The report includes
+`retained`, `remove`, `reclaimBytes` and `planSha256`. Invalid archives never count
+toward the keep total. Keep must be at least one, so retention never deliberately
+removes the last verified backup. This is a count policy; it does not prove that
+all retained snapshots contain different project versions or represent a
+successful application-level recovery drill.
+
+For an apply, save the plan **outside** the backup directory, review the exact
+removal list, and pass its hash. Pause other backup/transfer writers in this
+directory during planning and apply:
+
+```sh
+plan_file="$(mktemp)"
+node server/backup-retention.mjs prune backups --keep 7 > "$plan_file"
+cat "$plan_file"
+plan_sha="$(node --input-type=module -e \
+  "import {readFileSync} from 'node:fs'; console.log(JSON.parse(readFileSync(process.argv[1],'utf8')).planSha256)" \
+  "$plan_file")"
+node server/backup-retention.mjs prune backups --keep 7 --apply --plan "$plan_sha"
+node server/backup-retention.mjs list backups
+rm "$plan_file"
+```
+
+The hash binds the directory identity, keep count, inventory metadata and verified
+archive/checksum bytes. Changes invalidate the plan before any deletion. Generate
+a fresh plan after adding, replacing or transferring backups; plans are specific
+to the same host/path and invocation environment. Only eligible old archives and
+their matching companions appear in `remove`; retained and protected entries are
+preserved. The CLI rechecks every candidate before deletion and coordinates its
+own apply processes using `.terratec-retention.lock`. It does not lock unrelated
+backup writers. An existing lock stops apply; after interruption, confirm that no
+retention process is active before manually removing a stale lock and replanning.
+Deletion is not an atomic multi-file transaction: interruption may leave some
+approved files already removed, and the error report names completed removals
+when the process can report them. Inspect inventory and replan after a failure.
+
+Convenience aliases are `npm run backup:inventory -- backups` and
+`npm run backup:prune -- backups --keep 7`. Use the direct Node commands when
+capturing JSON, because ordinary npm output also contains script headings.
+The runtime image contains the same CLI. If invoking it through Docker, mount
+the backup directory read-only for inventory/dry runs and read-write for apply,
+and run with the directory owner's UID/GID. Generate and apply plans through the
+same route so their directory identity/path remains consistent.
+
+Container CI exercises inventory, dry-run and reviewed apply as the runtime's
+non-root user using synthetic archives. It checks that only the oldest verified
+archive/companion are removed while the newest valid archive, a newer corrupt
+archive, an interrupted file and an unrelated file remain intact. No schedule or
+off-host deletion policy is installed by these commands.

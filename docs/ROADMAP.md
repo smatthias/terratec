@@ -972,3 +972,14 @@ rounded overall roadmap estimate remains 94%. Off-host transfers are manual;
 no destination account or scheduled transfer has been configured.
 
 Next: backup inventory and retention controls.
+
+### Backup inventory and retention
+
+Added archive inventory and explicit keep-count retention with a read-only dry
+run by default. Eligible UTC-named archives are verified before selection;
+corruption, links, partial/unrecognized files and bad companions are protected.
+Apply is bound to the reviewed inventory hash, coordinates with an exclusive
+retention lock, rechecks candidates and keeps at least one verified backup.
+Documentation covers plan review, paused external writers and interrupted
+cleanup. Container smoke now exercises the runtime CLI against synthetic data.
+Validation pending; milestone estimates remain unchanged until CI passes.
