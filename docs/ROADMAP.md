@@ -10,7 +10,7 @@ Overall: **approximately 91% across the full roadmap** (equal-weight mean of mil
 | Building design | 99% → (from 99%) | Read-only archived cost verification in UI/CLI with independent priced, missing, zero and blocked compatibility files | Broader building workflow and geometry validation |
 | Interiors and furniture | 88% | Cabinet/furniture editing, placement and workshop benches | Verify complete editing workflows |
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
-| Manufacturing | 92% ↑ (from 90%) | Saved fixture rectangles block swept cutter-envelope conflicts in panel and combined NC exports | Face-specific fixture setups and fixture preview |
+| Manufacturing | 94% ↑ (from 92%) | Face-specific fixture selection and lazy stock/path/fixture overlay; clear faces export independently | Independent machine-setup compatibility fixtures and read-only setup reports |
 | Distributed production | 80% | Persistent sheet capacity, due-date reservations and assignment previews | Working calendars and duration estimates |
 | Customer and business tools | 78% | Accepted-quote billing JSON/CSV with exact amounts and provenance | Receiving-system adapters and import receipts |
 | Assisted design | 95% | Complete local producer/review/application/receipt regression with CLI/UI verification and recorded evidence | Confirm browser CI; live external-provider integration remains future work |
@@ -647,3 +647,24 @@ remains unavailable, so current browser CI is pending. Both preceding archived
 cost-verification CI runs passed. Manufacturing rises from 90% to 92%; the rounded
 full-roadmap estimate is approximately 91%.
 Next: face-specific fixture setups and a visible fixture overlay in the CAM view.
+
+### Face-specific fixtures and CAM setup preview
+
+Fixture rectangles optionally target face A or B; absent face selectors preserve
+legacy both-face behavior. Machine diagnostics and individual NC gates now match
+panel/face identity, so a clear face exports independently while aggregate
+exports still reject any included conflict. The setup panel adds face selection
+and a lazy SVG preview of machine travel, stock, applicable fixtures and XY cutter
+paths. Conflict colors use the selected face's diagnostics. Preview paths are
+capped at 2000 segments with an explicit notice; validation always checks all
+segments. Coordinates use the selected machining face without a second mirror.
+
+Validation: 748 Node tests pass, including selector persistence/validation,
+legacy behavior and independent A/B export blocking. Build, bundle and packaged
+recovery checks pass. Entry/initial/total JS are 197.3/885.2/1257.7 kB; total
+allowance rises from 1255 to 1260 kB for the lazy overlay; startup and designer
+limits stay unchanged. Browser coverage adds face switching, SVG filtering and
+conflict color checks; current browser CI remains pending because local Chromium
+is unavailable. Both preceding fixture-keep-out CI runs passed. Manufacturing
+rises from 92% to 94%; overall remains approximately 91%.
+Next: independent machine-setup compatibility fixtures and read-only setup reports.

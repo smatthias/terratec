@@ -147,7 +147,7 @@ function write(design,programs,cam,name) {
   return cam.post==='heidenhain'?heidenhainProgram(design,programs,cam,pgmName(name)):isoProgram(design,programs,cam,cam.post);
 }
 function requireReady(plan,programs) {
-  const blocked=plan.issues.filter(i=>i.severity==='error'&&(!programs||programs.some(p=>p.partId===i.partId)));
+  const blocked=plan.issues.filter(i=>i.severity==='error'&&(!programs||programs.some(p=>p.partId===i.partId&&(!i.face||i.face===p.face))));
   if(blocked.length) throw Error('Resolve CAM errors before exporting: '+blocked[0].message);
 }
 // One panel face.

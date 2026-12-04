@@ -3,7 +3,7 @@ export function machineLimitIssues(programs,input,safeZ) {
   if(!input)return [];
   const m=validateMachineLimits(input),issues=[];
   for(const program of programs) {
-    const codes=new Map(),add=(code,message)=>codes.set(code,{code:'MACHINE_'+code,severity:'error',partId:program.partId,message:program.name+' face '+program.face+': '+message});
+    const codes=new Map(),add=(code,message)=>codes.set(code,{code:'MACHINE_'+code,severity:'error',partId:program.partId,face:program.face,message:program.name+' face '+program.face+': '+message});
     if(program.sheet.lengthMm+m.offsetX>m.travelX||program.sheet.widthMm+m.offsetY>m.travelY)add('STOCK','panel extends beyond machine XY travel');
     let previous=Number.isFinite(safeZ)?{x:0,y:0,z:safeZ}:undefined;
     for(const block of program.blocks) {
@@ -25,8 +25,8 @@ export function machineLimitIssues(programs,input,safeZ) {
         // Straight/rapid swept boxes include the preceding point, not just endpoints.
         // Arc boxes use the full circle; low/high Z transitions are conservative.
         const lowX=Math.min(minX,previous?.x??minX)-r,highX=Math.max(maxX,previous?.x??maxX)+r,lowY=Math.min(minY,previous?.y??minY)-r,highY=Math.max(maxY,previous?.y??maxY)+r;
-        for(const fixture of m.fixtures??[])if(Math.min(move.z,previous?.z??move.z)<=fixture.topZ+1e-7&&lowX<=fixture.x+fixture.width+1e-7&&highX>=fixture.x-1e-7&&lowY<=fixture.y+fixture.height+1e-7&&highY>=fixture.y-1e-7){
-          codes.set('FIXTURE:'+fixture.id,{code:'MACHINE_FIXTURE',severity:'error',partId:program.partId,fixtureId:fixture.id,message:program.name+' face '+program.face+': cutter envelope intersects fixture '+fixture.id});
+        for(const fixture of m.fixtures??[])if((!fixture.face||fixture.face===program.face)&&Math.min(move.z,previous?.z??move.z)<=fixture.topZ+1e-7&&lowX<=fixture.x+fixture.width+1e-7&&highX>=fixture.x-1e-7&&lowY<=fixture.y+fixture.height+1e-7&&highY>=fixture.y-1e-7){
+          codes.set('FIXTURE:'+fixture.id,{code:'MACHINE_FIXTURE',severity:'error',partId:program.partId,face:program.face,fixtureId:fixture.id,message:program.name+' face '+program.face+': cutter envelope intersects fixture '+fixture.id});
         }
         previous=move;
       }

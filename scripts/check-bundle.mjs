@@ -40,10 +40,11 @@ for(let grew=true;grew;) {grew=false;for(const [key,list] of importers) if(!benc
 const benchFiles=new Set([...benchKeys].map(k=>manifest[k].file)),benchBytes=chunks.filter(c=>benchFiles.has(c.file)).reduce((n,c)=>n+c.bytes,0);
 assert.ok(benchBytes<=165000,'Workshop benches exceed 165 kB budget');
 // Initial JavaScript allows 886 kB for persisted fixture validation (885 kB before); entry stays 198 kB.
-// Total allows 1255 kB for fixture setup editing and swept envelope checks (1250 kB before).
+// Total allows 1260 kB for the lazy face-aware fixture preview (1255 kB before).
 // Per-chunk and lazy workspace limits remain unchanged.
 const entryBytes=chunks.find(c=>c.file===entry.file).bytes,initialBytes=chunks.filter(c=>c.initial).reduce((n,c)=>n+c.bytes,0),totalBytes=chunks.reduce((n,c)=>n+c.bytes,0)-designerBytes-historyBytes-benchBytes;
-assert.ok(entryBytes<=198000,'Entry exceeds 198 kB budget');assert.ok(initialBytes<=886000,'Initial JavaScript exceeds 886 kB budget');assert.ok(totalBytes<=1255000,'Total JavaScript exceeds 1255 kB budget');
+assert.ok(entryBytes<=198000,'Entry exceeds 198 kB budget');assert.ok(initialBytes<=886000,'Initial JavaScript exceeds 886 kB budget');assert.ok(totalBytes<=1260000,'Total JavaScript exceeds 1260 kB budget');
+assert.ok(manifest['src/MachineFixturePreview.vue']?.isDynamicEntry&&!initial.has('src/MachineFixturePreview.vue'),'Fixture preview must stay lazy');
 assert.ok(manifest['src/NativeMeasurementComparison.vue']?.isDynamicEntry&&!initial.has('src/NativeMeasurementComparison.vue'),'Native measurement comparison must stay lazy');
 assert.ok(manifest['src/NativeGeometryPreview.vue']?.isDynamicEntry&&!initial.has('src/NativeGeometryPreview.vue'),'Native source preview must stay lazy');
 for(const key of ['src/ManufacturingPanel.vue','src/WorkshopJobs.vue'])assert.ok(manifest[key]?.isDynamicEntry&&!initial.has(key),key+' must stay lazy');

@@ -1983,4 +1983,5 @@ assignments or a solid-volume union. Per-wall overrides provide material/thickne
 **Machine fixture setup.** The furniture designer's **Machine limits** panel now
 saves up to 32 rectangular fixture keep-outs. Swept cutter-envelope checks block
 panel and combined NC export on contact, including rapid moves and conservative
-arc bounds. See [machine setup scope](docs/MACHINE_SETUP.md).
+arc bounds. Fixtures can target face A, face B or both; a lazy CAM overlay shows
+applicable fixtures, panel stock, paths and conflicts for the selected program. See [machine setup scope](docs/MACHINE_SETUP.md).

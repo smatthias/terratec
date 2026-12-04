@@ -12,8 +12,9 @@ export function validateMachineLimits(value) {
     if(!Array.isArray(value.fixtures)||value.fixtures.length>32)throw Error('Machine fixture limit: 32 rectangles');
     const ids=new Set();out.fixtures=value.fixtures.map(f=>{
       const keys=['id','x','y','width','height','topZ'];
-      if(!f||typeof f!=='object'||Array.isArray(f)||Object.keys(f).some(k=>!keys.includes(k))||typeof f.id!=='string'||!f.id.trim()||f.id!==f.id.trim()||f.id.length>64||ids.has(f.id))throw Error('Machine fixture ID or fields invalid');
-      ids.add(f.id);const rect={id:f.id};for(const key of keys.slice(1)){const n=f[key];if(typeof n!=='number'||!Number.isFinite(n)||Math.abs(n)>1000000||(['width','height','topZ'].includes(key)&&n<=0))throw Error('Machine fixture '+key+' invalid');rect[key]=n;}
+      if(!f||typeof f!=='object'||Array.isArray(f)||Object.keys(f).some(k=>!keys.includes(k)&&k!=='face')||typeof f.id!=='string'||!f.id.trim()||f.id!==f.id.trim()||f.id.length>64||ids.has(f.id))throw Error('Machine fixture ID or fields invalid');
+      if(f.face!==undefined&&!['A','B'].includes(f.face))throw Error('Machine fixture face invalid');
+      ids.add(f.id);const rect={id:f.id,...(f.face?{face:f.face}:{})};for(const key of keys.slice(1)){const n=f[key];if(typeof n!=='number'||!Number.isFinite(n)||Math.abs(n)>1000000||(['width','height','topZ'].includes(key)&&n<=0))throw Error('Machine fixture '+key+' invalid');rect[key]=n;}
       if(rect.x+out.offsetX<0||rect.y+out.offsetY<0||rect.x+rect.width+out.offsetX>out.travelX||rect.y+rect.height+out.offsetY>out.travelY)throw Error('Machine fixture outside XY travel');
       return rect;
     });

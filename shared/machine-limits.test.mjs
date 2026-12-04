@@ -48,3 +48,15 @@ test('blocked fixture setup refuses combined and individual NC while clear setup
  const base=design(),blocked=updateCam(base,{machine:setup([{...fixture,x:-5,y:-5,width:10,height:10}])}),plan=camPlan(blocked),issue=plan.issues.find(i=>i.code==='MACHINE_FIXTURE');assert.ok(issue);assert.equal(plan.ready,false);assert.throws(()=>designProgram(blocked),/Resolve CAM errors/);const p=plan.programs.find(p=>p.partId===issue.partId);assert.throws(()=>partProgram(blocked,p.partId,p.face),/Resolve CAM errors/);
  const clear=updateCam(base,{machine:setup([{...fixture,x:2300,y:1100}])});assert.equal(designProgram(clear),designProgram(base));assert.equal(designProgram(updateCam(clear,{machine:null})),designProgram(base));
 });
+test('fixture face selectors persist and legacy fixtures still apply to both faces',()=>{
+ for(const face of ['A','B'])assert.deepEqual(validateMachineLimits(setup([{...fixture,face}])).fixtures,[{...fixture,face}]);
+ for(const face of ['both','C','',null,1])assert.throws(()=>validateMachineLimits(setup([{...fixture,face}])),/fixture face/);
+ const p=program([{g:0,x:25,y:25,z:5}]);for(const face of ['A','B']){const issues=machineLimitIssues([p,{...p,face:'B'}],setup([{...fixture,face}]));assert.equal(issues.length,1);assert.equal(issues[0].face,face);}
+ assert.equal(machineLimitIssues([p,{...p,face:'B'}],setup([fixture])).length,2);
+});
+test('a blocked face does not prevent export of the clear face of the same panel',()=>{
+ const base=design(),both=camPlan(base).programs.find(p=>p.face==='B'),clamp={...fixture,x:-5,y:-5,width:10,height:10,face:'A'};
+ const enabled=updateCam(base,{machine:setup([clamp])});assert.throws(()=>partProgram(enabled,both.partId,'A'),/Resolve CAM errors/);assert.equal(partProgram(enabled,both.partId,'B'),partProgram(base,both.partId,'B'));assert.throws(()=>designProgram(enabled),/Resolve CAM errors/);
+ const bOnly=updateCam(base,{machine:setup([{...clamp,x:0,y:0,width:1500,height:1000,face:'B'}])});assert.throws(()=>partProgram(bOnly,both.partId,'B'),/Resolve CAM errors/);assert.equal(partProgram(bOnly,both.partId,'A'),partProgram(base,both.partId,'A'));
+ assert.equal(validateDesign(JSON.parse(JSON.stringify(enabled))).cam.machine.fixtures[0].face,'A');
+});
