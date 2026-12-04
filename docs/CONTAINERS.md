@@ -291,3 +291,80 @@ Runtime retention passed both Container checks runs `47367365090` and
 `47367348367` for `26cd050`. These runs passed all 820 Node tests and verified
 archive recovery, restart persistence and retention as the runtime's non-root
 user using isolated synthetic backup volumes.
+
+## Repeatable restore drills and saved health reports
+
+Run a drill using the matching application release and a verified archive:
+
+```sh
+mkdir -p reports
+chmod 700 reports
+node server/restore-drill.mjs "backups/$backup_name" reports/drill-20261204.json
+```
+
+Choose a new report filename on each run; existing reports are never overwritten.
+The parent report directory must already exist. The convenience alias is
+`npm run backup:drill -- ARCHIVE REPORT`. Source/package defaults use the native
+core under `build/` and static files under `dist/`; `--core EXECUTABLE` and
+`--static DIRECTORY` override them. The CLI also accepts `TERRATEC_CORE` and
+`TERRATEC_STATIC_DIR`. `TERRATEC_DATA_DIR`, `TERRATEC_HOST` and `PORT` do not select
+the drill's data or listener: it always uses a new private temporary directory
+and an ephemeral loopback port. It does not expose an external service or use
+production data as its restore destination.
+
+The drill verifies and hashes the source archive, restores into the disposable
+copy, checks startup/storage diagnostics, and starts the actual HTTP service.
+It checks health, native geometry, the static entry and linked local assets,
+recognized project/customer/job reads, current customer/job validators, and the
+capacity/allocation/billing endpoints. It then restarts that service, repeats
+health/geometry and collection-count checks, and verifies that the restored
+copy's manifest and source archive bytes remain unchanged. Version histories
+are checked through storage diagnostics. The temporary copy is removed before
+the final report is published.
+
+Reports are private JSON files (mode 0600), published without replacing existing
+files. They identify the archive by its compressed and manifest SHA-256, include
+native-core/static-entry hashes, Node/platform details, collection counts,
+warnings, staged failure messages and cleanup results. A failed drill still
+writes a report when its destination is usable, prints a failure summary and
+exits nonzero. Bad invocation or an existing/unusable report destination also
+exits nonzero and preserves that destination. Corrupt archives fail before a
+temporary restore is created. If cleanup fails, the report identifies the
+isolated workspace for investigation; it is not reported as a passing drill.
+
+For the runtime image, use a report bind mount and writable temporary space.
+The image reference must match the backup's application version. Substitute the
+archive filename and a new report filename:
+
+```sh
+docker run --rm --read-only --network none --cap-drop ALL \
+  --security-opt no-new-privileges:true \
+  --user "$(id -u):$(id -g)" \
+  --tmpfs /tmp:rw,noexec,nosuid,size=256m,mode=1777 \
+  --mount "type=bind,source=$(pwd)/backups,target=/backups,readonly" \
+  --mount "type=bind,source=$(pwd)/reports,target=/reports" \
+  --entrypoint node "$backup_image" server/restore-drill.mjs \
+  "/backups/$backup_name" /reports/drill-20261204.json
+```
+
+The user override matches report-directory ownership; container CI exercises
+the image's non-root default user. Loopback HTTP works inside the isolated
+network namespace. Allow enough memory and temporary filesystem space for the
+restored volume and bounded archive processing. The archive's 128 MiB compressed
+and expanded JSON limits still apply; the job validator also retains its
+existing 16 MiB portable-job limit. A space/runtime failure means the drill
+failed, not necessarily that the source archive is corrupt.
+
+Keep reports outside the backup directory so they do not invalidate retention
+plans. An empty restored data set is explicitly warned about even when runtime
+checks pass. A stale allocation is also a warning. A passing report demonstrates
+these checks against this runtime and archive; it does not certify complete
+business correctness, browser interaction, all assets transitively loaded by
+JavaScript, image provenance, cross-version migration or recovery on another
+host/architecture. Retention does not automatically require a passing drill or
+schedule one. Store a report with its archive hash when recording an operator
+recovery exercise.
+
+Container CI saves `test-results/restore-drill.json` with successful and failed
+synthetic drills. It checks cleanup and confirms that a configured live-data
+sentinel and source archive are preserved in both cases.

@@ -18,4 +18,5 @@ jobs:
           path: |
             test-results/docker-smoke.json
             test-results/volume-backup.ttbackup.gz
+            test-results/restore-drill.json
           if-no-files-found: ignore

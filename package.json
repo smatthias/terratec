@@ -21,6 +21,7 @@
     "test:docker": "node scripts/docker-smoke.mjs",
     "backup:inventory": "node server/backup-retention.mjs list",
     "backup:prune": "node server/backup-retention.mjs prune",
+    "backup:drill": "node server/restore-drill.mjs",
     "test:package": "node scripts/package-smoke.mjs",
     "check:native-render": "node scripts/check-native-render.mjs",
     "check:native-viewer": "node scripts/check-native-viewer.mjs",

@@ -991,3 +991,13 @@ the rounded overall roadmap estimate remains 94%. No user backup directory was
 pruned during implementation; deletion tests use isolated synthetic fixtures.
 
 Next: a repeatable restore-drill command with a saved health report.
+
+### Repeatable restore-drill health reports
+
+Added a restore-drill CLI that verifies an archive, restores into disposable
+storage, runs startup/storage and loopback HTTP/native/static checks, reads
+recognized records with existing validators, tests restart, verifies source/copy
+integrity and cleans up before publishing a private report. Reports bind results
+to archive and runtime-file hashes, preserve failures and never overwrite an
+existing report. Container smoke covers success/failure, temporary cleanup and
+preservation of configured live data. CI validation pending; estimates unchanged.
