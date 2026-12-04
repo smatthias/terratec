@@ -11,7 +11,7 @@ Overall: **approximately 91% across the full roadmap** (equal-weight mean of mil
 | Interiors and furniture | 88% | Cabinet/furniture editing, placement and workshop benches | Verify complete editing workflows |
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
 | Manufacturing | 96% ↑ (from 95%) | Per-panel/face fixture scopes and source-bound printable setup sheets | Controller-specific validation and real-machine dry runs |
-| Distributed production | 80% | Persistent sheet capacity, due-date reservations and assignment previews | Working calendars and duration estimates |
+| Distributed production | 84% ↑ (from 80%) | Saved working calendars, closed-date capacity checks and independent working-day estimates | Shared-capacity allocation across working days |
 | Customer and business tools | 78% | Accepted-quote billing JSON/CSV with exact amounts and provenance | Receiving-system adapters and import receipts |
 | Assisted design | 95% | Complete local producer/review/application/receipt regression with CLI/UI verification and recorded evidence | Confirm browser CI; live external-provider integration remains future work |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
@@ -709,3 +709,26 @@ pending. Entry/initial/total JS are 197.4/885.6/1266.4 kB; total allowance rises
 1265 to 1270 kB for the lazy printable module; startup/designer budgets stay
 unchanged. Manufacturing rises from 95% to 96%; overall remains approximately 91%.
 Next: distributed-production working calendars and duration estimates.
+
+### Workshop working calendars and duration estimates
+
+Capacity records optionally retain validated working weekdays and closure dates
+with existing atomic/revision-controlled persistence. Legacy records without
+calendars retain prior due-date behavior. Explicit closed dates have zero bucket
+capacity; positive reservations are flagged without inventing utilization.
+Separate estimates count full sheet work backwards from due dates using saved
+capacity/calendars, with explicit missing/zero/out-of-horizon states and a 3660
+date bound. Estimates do not allocate shared days or infer labour/machine hours.
+
+Validation: 764 Node tests, production build, bundle checks and all four packaged
+recovery scenarios pass. Calendar tests cover closure/weekend arithmetic, DST,
+partial days, unknown/undated work, bounded search, candidate deduplication and
+revision-safe persistence. Entry/initial/total JS are 197.4/885.6/1271.0 kB; total
+allowance rises from 1270 to 1275 kB; startup/designer budgets stay unchanged.
+Browser coverage adds calendar save/reload and closed-date/duration rows.
+The preceding setup-sheet CI failed on an out-of-scope downloadText helper;
+this revision moves the helper to shared script scope and resolves the download
+page through the button locator. Browser execution remains pending CI because
+local Chromium is unavailable. Distributed production rises from 80% to 84%;
+overall remains approximately 91%.
+Next: shared-capacity job allocation across working days.

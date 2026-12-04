@@ -1996,3 +1996,9 @@ Fixture rectangles can target a specific panel as well as a face. Read-only
 machine reports can also export standalone printable A4 setup sheets with source
 identity, fixture coordinates, machine limits and a fitted (not-to-scale) diagram.
 Panel deletion removes only its assigned fixtures; shared fixtures remain.
+
+**Workshop working calendars.** Capacity planning can save working weekdays and
+closed dates per workshop. Closed due dates are flagged, and a separate table
+estimates working-day start/finish dates from sheet capacity. Existing settings
+without calendars keep their previous behavior. Estimates do not allocate shared
+capacity; see [calendar scope](docs/WORKSHOP_CALENDARS.md).
