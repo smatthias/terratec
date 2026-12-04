@@ -953,3 +953,15 @@ The earlier timeout was intermittent; pacing removes the harness's burst-limit
 exposure while preserving actual browser download assertions.
 
 Next: off-host container backup archives and a restore runbook.
+
+
+### Portable container volume archives
+
+Added a dependency-free offline volume archive CLI for export, verification and
+restore, with bounded expansion, path validation, file/list checksums, empty-target
+protection and staged publication. The runbook covers writer shutdown, private
+archive creation, verification, transfer to an operator-selected host, recovery
+with the matching image and a Compose override, diagnostics and rollback.
+Container CI now restores a host archive after deleting all source volumes and
+checks truncated/nonempty rejection and restart retention. CI validation pending;
+roadmap percentages remain unchanged until recovery passes.

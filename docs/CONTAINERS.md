@@ -91,3 +91,119 @@ protection against host loss.
 Independent volume recovery passed Container checks run `47357232423` for
 `ea06f3b`, including recovery after deleting the original volume and a restart
 of the restored application.
+
+## Portable offline archives and off-host copies
+
+`server/volume-archive.mjs` provides `export DIRECTORY`, `verify` (stdin), and
+`restore EMPTY_DIRECTORY` (stdin). Version 1 is gzip-compressed JSON with binary
+file contents, per-file SHA-256, and an entry-list checksum. It includes every
+regular file and empty directory; links and special files are rejected. This is
+a TerraTec archive, not a tar file. It has a 128 MiB compressed/expanded JSON
+limit and 20,000-entry limit; base64 consumes part of that budget. Export fails
+rather than producing a partial valid archive when these bounds are exceeded.
+Checksums detect corruption; they do not establish authorship or encrypt data.
+Restore uses private permissions owned by the runtime user, not original file
+ownership or modes. Use the same application image version for recovery.
+
+The following Bash/POSIX-shell example assumes the default Compose volume name.
+Confirm the actual name with `docker inspect` before substituting a custom one.
+Stop **every** writer, including other containers sharing the volume. There is
+no live database snapshot or merge in this operation.
+
+```sh
+set -eu
+set -C
+umask 077
+mkdir -p backups
+chmod 700 backups
+backup_name="terratec-$(date -u +%Y%m%dT%H%M%SZ).ttbackup.gz"
+backup_image="$(docker compose images -q terratec)"
+test -n "$backup_image"
+docker compose stop terratec
+docker run --rm --read-only --network none --cap-drop ALL \
+  --security-opt no-new-privileges:true \
+  --mount type=volume,source=terratec_terratec-data,target=/source,readonly \
+  --entrypoint node "$backup_image" server/volume-archive.mjs export /source \
+  > "backups/$backup_name.partial"
+docker run --rm -i --read-only --network none --cap-drop ALL \
+  --entrypoint node "$backup_image" server/volume-archive.mjs verify \
+  < "backups/$backup_name.partial"
+mv "backups/$backup_name.partial" "backups/$backup_name"
+(cd backups && sha256sum "$backup_name" > "$backup_name.sha256")
+docker compose start terratec
+```
+
+A failed command stops the example before publication or restart; investigate
+and restart the original service when appropriate. Keep the matching image ID
+or an immutable image reference alongside the archive. Transfer the verified
+archive and checksum to an independent host using your configured backup
+account, for example (replace the destination):
+
+```sh
+scp "backups/$backup_name" "backups/$backup_name.sha256" \
+  backup-user@backup-host:/private/terratec-backups/
+```
+
+The repository does not configure an off-host account or schedule transfers.
+Preserve permissions and apply your own retention policy on that host. Test a
+retrieved copy; a copy remaining on the Docker host does not cover host loss.
+
+## Restore drill from a retrieved archive
+
+On the recovery host, make the matching runtime image available and set
+`backup_image` to its image ID/reference. Set `backup_name` to the retrieved
+filename, place both files in `backups`, then:
+
+```sh
+(cd backups && sha256sum -c "$backup_name.sha256")
+docker run --rm -i --read-only --network none --cap-drop ALL \
+  --entrypoint node "$backup_image" server/volume-archive.mjs verify \
+  < "backups/$backup_name"
+docker volume create terratec-recovered
+docker run --rm -i --read-only --network none --cap-drop ALL \
+  --security-opt no-new-privileges:true \
+  --mount type=volume,source=terratec-recovered,target=/app/data \
+  --entrypoint node "$backup_image" server/volume-archive.mjs restore /app/data \
+  < "backups/$backup_name"
+```
+
+The new volume receives the image's writable node-user data directory. An
+existing nonempty target is rejected, including a target left by an interrupted
+restore. Do not retry into a partially restored volume; retain it for diagnosis
+and use another fresh volume. Restoration validates the entire archive before
+writing and stages its contents before publication, but does not promise atomic
+recovery across process termination or power failure. Keep the source archive
+and original data intact until the drill succeeds.
+
+To use the recovered volume, create `recovery.compose.yaml`:
+
+```yaml
+services:
+  terratec:
+    image: ${TERRATEC_RECOVERY_IMAGE:?Set the matching backup image}
+    volumes:
+      - recovered-data:/app/data
+volumes:
+  recovered-data:
+    external: true
+    name: terratec-recovered
+```
+
+```sh
+export TERRATEC_RECOVERY_IMAGE="$backup_image"
+docker compose stop terratec
+docker compose -f compose.yaml -f recovery.compose.yaml config
+docker compose -f compose.yaml -f recovery.compose.yaml up --no-build -d terratec
+docker compose -f compose.yaml -f recovery.compose.yaml ps
+docker compose -f compose.yaml -f recovery.compose.yaml exec terratec \
+  node server/storage-check.mjs
+```
+
+Check health, open saved projects/history and review customers, jobs, quotes,
+capacity, allocations and billing. Restart the recovered container and check
+again. Continue using the recovery override for future Compose operations;
+normal Compose commands select the original volume. Keep the original volume
+for rollback. The container smoke test performs the same archive-only recovery
+with synthetic records after deleting every source volume, rejects a truncated
+archive and nonempty destination without mutation, and checks restart retention.
+The archive fixture is emitted under `test-results/volume-backup.ttbackup.gz`.
