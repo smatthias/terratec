@@ -100,4 +100,35 @@ diagnostics report `ALLOCATION_INVALID`; corrupted records are not silently
 replaced. The allocation lives in `workshop-allocation.json` beside capacity
 settings. The packaged recovery smoke verifies it after restart, application
 replacement and offline data-directory backup recovery. It is not part of a
-single-job export. Portable archive export/verification remains a follow-up.
+single-job export. Portable archive export and read-only verification are available below.
+
+## Portable allocation archives
+
+**Export allocation archive** packages the loaded saved plan, revision, reviewer
+and timestamp as `terratec-allocation-archive` v1 with an SHA-256 checksum. The
+runtime stale flag is excluded: freshness depends on the receiving source, not a
+saved claim. Export validates snapshot replay first and uses compact JSON with a
+3 MiB file limit. Old but internally consistent plans can be exported.
+
+**Verify allocation archive** checks strict envelope fields/version, checksum,
+metadata and full allocation replay. It reports consistency separately from
+whether the loaded job register/capacity inputs match. Changed sources are
+**stale**; offline checks without a source are **unchecked**. Verification never
+imports data, replaces the saved plan or changes assignments/capacity. Failure
+clears the previous report; source changes discard stale asynchronous results.
+Reload jobs and capacity before relying on the comparison's freshness. Checksums
+and reviewer metadata do not establish authorship or production feasibility.
+
+```
+npm run check:allocation-archive -- archive.json
+npm run check:allocation-archive -- archive.json --source source.json --require-current
+```
+
+The optional source file contains `{jobs: [...], capacity: {revision, workshops}}`
+using the same job summaries and saved capacity as the planning API. CLI reads
+are bounded to 3 MiB regular files and never modify input files. Exit 0 means
+consistent; with `--require-current`, it also requires a matching supplied source.
+Stale context normally remains a valid, consistent archive; strict current-source
+checks fail with exit 1 and include the report in JSON stderr. Invalid archives
+also return 1, and bad arguments (including strict mode without a source) return
+2. Use `node scripts/check-allocation-archive.mjs` directly for clean JSON stdout.

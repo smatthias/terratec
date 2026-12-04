@@ -11,7 +11,7 @@ Overall: **approximately 92% across the full roadmap** (equal-weight mean of mil
 | Interiors and furniture | 88% | Cabinet/furniture editing, placement and workshop benches | Verify complete editing workflows |
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
 | Manufacturing | 96% ↑ (from 95%) | Per-panel/face fixture scopes and source-bound printable setup sheets | Controller-specific validation and real-machine dry runs |
-| Distributed production | 91% ↑ (from 88%) | Reviewed allocation snapshots with server replay, revision/source checks and stale-plan display | Portable allocation archive export and verification |
+| Distributed production | 93% ↑ (from 91%) | Portable allocation archives with checksum/replay checks and read-only UI/CLI source comparison | Resource-level scheduling and operational validation |
 | Customer and business tools | 78% | Accepted-quote billing JSON/CSV with exact amounts and provenance | Receiving-system adapters and import receipts |
 | Assisted design | 95% | Complete local producer/review/application/receipt regression with CLI/UI verification and recorded evidence | Confirm browser CI; live external-provider integration remains future work |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
@@ -775,3 +775,25 @@ allowance rises from 1280 to 1285 kB for the lazy archive controls; startup and
 designer budgets are unchanged. Distributed production rises from 88% to 91%;
 overall remains approximately 92%.
 Next: portable allocation archive export and verification.
+
+### Portable allocation archive export and verification
+
+A strict v1 envelope packages saved allocation metadata/snapshots with a checksum,
+excluding runtime stale flags. UI and CLI verification validate metadata, hashes
+and complete replay; reports separate consistency from matching/stale/unchecked
+source context. Verification is read-only and failed checks clear old results.
+Files are limited to 3 MiB; CLI input must be regular and remains unchanged.
+Strict current-source mode requires context and rejects stale sources while
+ordinary offline verification can report an internally consistent old plan.
+
+Validation: 780 Node tests, production build, bundle checks and all four packaged
+recovery scenarios pass. New tests cover roundtrip stability, no mutation,
+asynchronous context snapshots, checksum corruption, rehashed false replay,
+unsupported/malformed fields, bounds and CLI source semantics. Both preceding
+saved-plan CI runs passed. Current browser coverage exports and verifies a plan,
+rejects tampering without altering storage and checks stale context after workflow
+changes; browser CI is pending because local Chromium remains unavailable.
+Entry/initial/total JS are 197.4/885.6/1287.3 kB; total allowance rises from 1285 to
+1290 kB for the lazy archive verifier; startup/designer budgets stay unchanged.
+Distributed production rises from 91% to 93%; overall remains approximately 92%.
+Next: customer/business billing import adapters and import receipts.

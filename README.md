@@ -2012,3 +2012,8 @@ preview is read-only and does not change saved assignments or due dates.
 source-bound snapshot after proposed work is assigned. Server recomputation,
 revision checks and stale-source detection protect saved plans. Reloaded plans
 remain separate from the current preview; saving changes no job assignments.
+
+**Portable allocation archives.** Saved plans export as checksummed JSON.
+Read-only UI/CLI verification replays allocations and distinguishes matching,
+stale and unchecked sources. Use `npm run check:allocation-archive -- archive.json`
+or add `--source source.json --require-current` for a strict source comparison.
