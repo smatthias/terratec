@@ -11,7 +11,7 @@ Overall: **approximately 92% across the full roadmap** (equal-weight mean of mil
 | Interiors and furniture | 88% | Cabinet/furniture editing, placement and workshop benches | Verify complete editing workflows |
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
 | Manufacturing | 96% ↑ (from 95%) | Per-panel/face fixture scopes and source-bound printable setup sheets | Controller-specific validation and real-machine dry runs |
-| Distributed production | 88% ↑ (from 84%) | Deterministic shared daily-capacity allocation previews with explicit late/partial states | Save reviewed allocation plans with revision checks |
+| Distributed production | 91% ↑ (from 88%) | Reviewed allocation snapshots with server replay, revision/source checks and stale-plan display | Portable allocation archive export and verification |
 | Customer and business tools | 78% | Accepted-quote billing JSON/CSV with exact amounts and provenance | Receiving-system adapters and import receipts |
 | Assisted design | 95% | Complete local producer/review/application/receipt regression with CLI/UI verification and recorded evidence | Confirm browser CI; live external-provider integration remains future work |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
@@ -753,3 +753,25 @@ Entry/initial/total JS are 197.4/885.6/1275.6 kB; total allowance rises from 127
 to 1280 kB; startup/designer budgets stay unchanged. Distributed production rises
 from 84% to 88%; the rounded full-roadmap estimate rises from 91% to 92%.
 Next: save reviewed allocation plans with revision checks.
+
+### Reviewed allocation persistence and revision checks
+
+A separate saved-plan panel records reviewer-labelled snapshots of existing
+active jobs. The server recomputes all allocation rows, checks the reviewed source
+hash, rejects stale plan revisions/sources and rechecks inputs before atomic
+replacement. Reload flags jobs/capacity changes while preserving the original
+snapshot. Proposed work must first be assigned. Saving never modifies job
+workflow, deadlines or machine reservations. Invalid stored replay/checksum data
+is preserved with HTTP 422 and ALLOCATION_INVALID storage diagnostics.
+
+Validation: 775 Node tests, production build and bundle checks pass. Store tests
+cover competing revisions, source changes, stale detection, replay corruption,
+API guards and changes during publication. All four packaged recovery scenarios
+now verify the allocation snapshot alongside jobs/capacity. Both preceding
+allocation-preview CI runs passed. Current browser coverage adds save/reload and
+stale detection after workflow changes; browser CI remains pending because local
+Chromium is unavailable. Entry/initial/total JS are 197.4/885.6/1280.5 kB; total
+allowance rises from 1280 to 1285 kB for the lazy archive controls; startup and
+designer budgets are unchanged. Distributed production rises from 88% to 91%;
+overall remains approximately 92%.
+Next: portable allocation archive export and verification.

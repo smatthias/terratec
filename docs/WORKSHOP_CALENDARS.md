@@ -69,3 +69,35 @@ This uses full sheet counts, including in-production jobs; it does not infer
 remaining progress, labour hours, operators or machine sequences. It neither
 saves reservations nor changes workflow, assignments or due dates. The legacy
 due-date buckets and independent duration estimates remain separate views.
+
+## Reviewed allocation snapshots
+
+The preview now has a separate **Reviewed allocation snapshot** panel. Assign
+proposed work first, review the active-job preview, enter a reviewer name and
+choose **Save reviewed allocation**. The server independently recomputes the
+plan from its current job register and saved capacity; submitted preview rows
+are never trusted. Saving does not alter jobs, due dates or live machine slots.
+Partial/late plans retain their labelled state in the saved snapshot.
+
+The snapshot stores normalized active job facts (including job revisions and
+update times), capacity revision/settings, the explicit start/horizon, a source
+SHA-256 and the recomputed plan. Reload displays the saved plan independently of
+the current preview. If active jobs or capacity changed, it is marked stale.
+Unrelated inactive jobs do not affect its source identity. The reviewer name is
+user-entered metadata, not authenticated sign-off.
+
+`GET /api/workshops/allocation` returns the last saved record, its revision and
+current stale flag. `PUT` accepts expectedRevision, reviewer, startDate,
+horizonDays and sourceSha256 (4 KiB request bound). Concurrent saves in the same
+server process are serialized. A stale record revision or changed source rejects
+with HTTP 409; invalid input rejects with 400. Saved records are limited to
+2 MiB. Source inputs are rechecked before atomic replacement. Job/capacity files
+are separate: this is not a cross-process lock or a multi-file transaction, and
+reload checks freshness again.
+
+Read/replay failures return HTTP 422 and preserve the original file. Storage
+diagnostics report `ALLOCATION_INVALID`; corrupted records are not silently
+replaced. The allocation lives in `workshop-allocation.json` beside capacity
+settings. The packaged recovery smoke verifies it after restart, application
+replacement and offline data-directory backup recovery. It is not part of a
+single-job export. Portable archive export/verification remains a follow-up.

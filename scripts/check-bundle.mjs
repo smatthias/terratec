@@ -40,11 +40,12 @@ for(let grew=true;grew;) {grew=false;for(const [key,list] of importers) if(!benc
 const benchFiles=new Set([...benchKeys].map(k=>manifest[k].file)),benchBytes=chunks.filter(c=>benchFiles.has(c.file)).reduce((n,c)=>n+c.bytes,0);
 assert.ok(benchBytes<=165000,'Workshop benches exceed 165 kB budget');
 // Initial JavaScript allows 886 kB for persisted fixture validation (885 kB before); entry stays 198 kB.
-// Total allows 1280 kB for shared-capacity working-day allocation (1275 kB before).
+// Total allows 1285 kB for reviewed allocation snapshots and archive controls (1280 kB before).
 // Per-chunk and lazy workspace limits remain unchanged.
 const entryBytes=chunks.find(c=>c.file===entry.file).bytes,initialBytes=chunks.filter(c=>c.initial).reduce((n,c)=>n+c.bytes,0),totalBytes=chunks.reduce((n,c)=>n+c.bytes,0)-designerBytes-historyBytes-benchBytes;
-assert.ok(entryBytes<=198000,'Entry exceeds 198 kB budget');assert.ok(initialBytes<=886000,'Initial JavaScript exceeds 886 kB budget');assert.ok(totalBytes<=1280000,'Total JavaScript exceeds 1280 kB budget');
+assert.ok(entryBytes<=198000,'Entry exceeds 198 kB budget');assert.ok(initialBytes<=886000,'Initial JavaScript exceeds 886 kB budget');assert.ok(totalBytes<=1285000,'Total JavaScript exceeds 1285 kB budget');
 assert.ok(manifest['shared/machine-setup-sheets.mjs']?.isDynamicEntry&&!initial.has('shared/machine-setup-sheets.mjs'),'Printable machine setup sheets must stay lazy');
+assert.ok(manifest['src/WorkshopAllocationArchive.vue']?.isDynamicEntry&&!initial.has('src/WorkshopAllocationArchive.vue'),'Allocation archive must stay lazy');
 assert.ok(manifest['src/MachineSetupReport.vue']?.isDynamicEntry&&!initial.has('src/MachineSetupReport.vue'),'Machine setup report must stay lazy');
 assert.ok(manifest['src/MachineFixturePreview.vue']?.isDynamicEntry&&!initial.has('src/MachineFixturePreview.vue'),'Fixture preview must stay lazy');
 assert.ok(manifest['src/NativeMeasurementComparison.vue']?.isDynamicEntry&&!initial.has('src/NativeMeasurementComparison.vue'),'Native measurement comparison must stay lazy');

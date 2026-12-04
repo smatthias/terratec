@@ -1,3 +1,4 @@
+import {allocationSourceHash} from '../shared/workshop-allocation-snapshot.mjs';
 import assert from 'node:assert/strict';
 import {mkdtemp,rm,readFile,cp,mkdir,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -46,7 +47,7 @@ async function json(path,body,method='POST',expected=200){
 }
 function extract(destination){execFileSync('tar',['-xzf',archive,'-C',destination]);return join(destination,name);}
 const fixture={schemaVersion:1,units:'m',name:'Installed studio',room:{width:6,depth:4,height:2.8}};
-let records,capacityRecord;
+let records,capacityRecord,allocationRecord;
 async function verify(phase){
   const html=await (await fetch(base)).text();assert.match(html,/<div id="app">/);
   for(const asset of [...html.matchAll(/(?:src|href)="(\/assets\/[^" ]+)"/g)])assert.equal((await fetch(base+asset[1])).status,200);
@@ -64,6 +65,7 @@ async function verify(phase){
   assert.deepEqual(await json('/api/project'),compatibility[0].expected);
   assert.equal(await readFile(join(currentStorage,'project.json'),'utf8'),JSON.stringify(compatibility[0].project)+'\n');
   assert.deepEqual(await json('/api/workshops/capacity'),capacityRecord,phase+': workshop capacity changed');
+  assert.deepEqual(await json('/api/workshops/allocation'),allocationRecord,phase+': reviewed allocation changed');
   const storage=await json('/api/storage/check',{});assert.equal(storage.status,'ok');assert.equal(storage.writable,true);assert.equal(storage.counts.projects,compatibility.length+1);
   phases.push(phase);console.log('Extracted release passed: '+phase);
 }
@@ -79,9 +81,11 @@ try{
   const source={...project.project,room:{...project.project.room,furniture:[cabinet]}};
   const job=await json('/api/jobs',{name:'Recovery workshop job',project:source},'POST',201);
   await json(`/api/jobs/${job.id}/review`,{revision:1,expectedRevision:1,reviewer:'Install smoke',note:'Verified before backup'});
+  await json(`/api/jobs/${job.id}/fulfilment`,{revision:1,expectedRevision:1,expectedEvent:0,status:'assigned',workshop:'Recovery workshop',dueDate:'2026-12-10',actor:'Install smoke',note:'Allocation recovery fixture'});
   records={projects:project,customers:customer,jobs:await json('/api/jobs/'+job.id)};
   assert.ok(records.jobs.revisions[0].manifest.summary.panels>0);
-  capacityRecord=await json('/api/workshops/capacity',{expectedRevision:0,workshops:[{name:'Recovery workshop',sheetsPerDay:8}]},'PUT');
+  capacityRecord=await json('/api/workshops/capacity',{expectedRevision:0,workshops:[{name:'Recovery workshop',sheetsPerDay:8,calendar:{workingDays:[1,2,3,4,5],closedDates:[]}}]},'PUT');
+  allocationRecord=await json('/api/workshops/allocation',{expectedRevision:0,reviewer:'Install smoke',startDate:'2026-12-04',sourceSha256:await allocationSourceHash(await json('/api/jobs'),capacityRecord)},'PUT');
   await verify('fresh installation');
   await stop();
   await start(installation,dataDir);

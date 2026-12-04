@@ -2007,3 +2007,8 @@ capacity; see [calendar scope](docs/WORKSHOP_CALENDARS.md).
 working days without exceeding each workshop's daily sheet limit. Existing jobs
 precede proposed work, and incomplete or late allocations are labelled. The
 preview is read-only and does not change saved assignments or due dates.
+
+**Reviewed allocation plans.** Capacity planning can save a reviewer-labelled,
+source-bound snapshot after proposed work is assigned. Server recomputation,
+revision checks and stale-source detection protect saved plans. Reloaded plans
+remain separate from the current preview; saving changes no job assignments.
