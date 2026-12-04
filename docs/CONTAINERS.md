@@ -207,3 +207,7 @@ for rollback. The container smoke test performs the same archive-only recovery
 with synthetic records after deleting every source volume, rejects a truncated
 archive and nonempty destination without mutation, and checks restart retention.
 The archive fixture is emitted under `test-results/volume-backup.ttbackup.gz`.
+
+Archive-only recovery and the recovery Compose override passed both Container
+checks runs `47365509229` and `47365497535` for `84dc0fe`. The image build also
+passed all 812 Node tests, including seven archive tests.

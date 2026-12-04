@@ -963,5 +963,12 @@ protection and staged publication. The runbook covers writer shutdown, private
 archive creation, verification, transfer to an operator-selected host, recovery
 with the matching image and a Compose override, diagnostics and rollback.
 Container CI now restores a host archive after deleting all source volumes and
-checks truncated/nonempty rejection and restart retention. CI validation pending;
-roadmap percentages remain unchanged until recovery passes.
+checks truncated/nonempty rejection and restart retention. Both Container checks
+runs 47365509229 and 47365497535 passed for 84dc0fe, including the recovery Compose
+mount-selection check. All 812 Node tests passed in the image build, including
+seven archive tests. Full browser CI remains in progress; frontend code is
+unchanged by this archive work. Release readiness advances from 92% to 93%; the
+rounded overall roadmap estimate remains 94%. Off-host transfers are manual;
+no destination account or scheduled transfer has been configured.
+
+Next: backup inventory and retention controls.
