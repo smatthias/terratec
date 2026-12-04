@@ -8,7 +8,7 @@ Overall: **approximately 94% across the full roadmap** (equal-weight mean of mil
 | Design workspace | 97% | Room/constraint editing and verified source preview with selection, isolation and camera controls | Complete workflow and platform validation |
 | Parametric geometry | 93% | Locked points, fixed lengths and parallel/perpendicular wall relationships with bounded solving and schema-9 persistence | Topology-changing repair previews and more complex solver cases |
 | Building design | 99% | Read-only archived cost verification in UI/CLI with independent priced, missing, zero and blocked compatibility files | Broader building workflow and geometry validation |
-| Interiors and furniture | 90% ↑ (from 88%) | Packaged-browser verified part/material edits, placement, linked resize, atomic rejection and restart persistence | Multi-room placement and linked-design updates |
+| Interiors and furniture | 91% ↑ (from 90%) | Two-room shared designs: placement counts, linked resize, room-specific rejection and restart persistence | Cross-room furniture copy/move workflow validation |
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
 | Manufacturing | 96% | Per-panel/face fixture scopes and source-bound printable setup sheets | Controller-specific validation and real-machine dry runs |
 | Distributed production | 93% | Portable allocation archives with checksum/replay checks and read-only UI/CLI source comparison | Resource-level scheduling and operational validation |
@@ -1149,4 +1149,11 @@ removing placements room by room. The extracted-package browser workflow now
 places the same design in two rooms, checks the count and deletion guard,
 resizes both copies, rejects a change that only the inactive room cannot fit,
 and checks both rooms again after saving and restarting the server.
-Local Node validation: 855 passing tests. Browser CI pending; percentages unchanged.
+Local Node validation: 855 passing tests. The packaged browser workflow passed
+in Foundation run 47417201320 for 04ccb36. The room selector now has an explicit
+accessible name. Interiors and furniture advances from 90% to 91%; the rounded
+overall roadmap estimate remains 94%. Foundation run 47417201320 also passed
+the full production-browser suite, native checks, all 855 Node tests, bundle
+budgets and extracted-package recovery. Container run 47417201247 passed.
+
+Next: cross-room furniture copy/move workflow validation.
