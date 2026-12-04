@@ -14,7 +14,14 @@ const dataDir = await mkdtemp(join(tmpdir(),'terratec-browser-'));
 const children = [];
 let browser, page;
 const logs = [];
-async function downloadText(region,name){const button=region.getByRole('button',{name,exact:true}),pending=button.page().waitForEvent('download');await button.click();const stream=await (await pending).createReadStream();assert.ok(stream,'Download stream missing');let text='';for await(const chunk of stream)text+=chunk.toString();return text;}
+// Chromium LocalFrame::ShouldThrottleDownload suppresses bursts above ten
+// requests in one second. Snapshot assertions must still exercise real exports;
+// reserve headroom for the direct proposal/receipt exports between assertions.
+const downloadTimes=new WeakMap();
+function trackDownloads(target){if(!downloadTimes.has(target)){const times=[];downloadTimes.set(target,times);target.on('download',()=>times.push(performance.now()));}return downloadTimes.get(target);}
+async function downloadSlot(target){const times=trackDownloads(target);for(;;){const now=performance.now();while(times.length&&now-times[0]>1100)times.shift();if(times.length<5)return;await new Promise(resolve=>setTimeout(resolve,Math.max(1,1101-(now-times[0]))));}}
+async function downloadText(region,name){const button=region.getByRole('button',{name,exact:true}),target=button.page();await downloadSlot(target);const [download]=await Promise.all([target.waitForEvent('download'),button.click()]);const stream=await download.createReadStream();assert.ok(stream,'Download stream missing');let text='';for await(const chunk of stream)text+=chunk.toString();return text;}
+
 
 const start = (args, env = {}) => {
   const child = spawn(process.execPath,args,{env:{...process.env,...env},stdio:['ignore','pipe','pipe']});
@@ -44,7 +51,7 @@ try {
   await mkdir('test-results',{recursive:true});await printPage.pdf({path:'test-results/tiled-building-plan.pdf',preferCSSPageSize:true,printBackground:true});await printPage.close();
   // Full HD: with the editor windows docked at both sides, the canvas keeps about the
   // size it had beside the old sidebar (the canvas clicks below project onto it).
-  page = await browser.newPage({viewport:{width:1920,height:1080}});
+  page = await browser.newPage({viewport:{width:1920,height:1080}});trackDownloads(page);
   const errors = [],assetRequests=[]; page.on('pageerror',error => errors.push(error.message));
   page.on('request',request=>{if(request.url().includes('/assets/'))assetRequests.push(request.url());});
   page.on('response',response=>{if(response.url().includes('/assets/')&&response.status()>=400)errors.push('Asset '+response.status()+': '+response.url());});
@@ -98,7 +105,7 @@ try {
   }
   // Structured command preview is non-destructive; a batch has one undo step.
   {
-    const snapshot=async()=>{const button=page.getByRole('button',{name:'Export JSON',exact:true});try{const [download]=await Promise.all([page.waitForEvent('download'),button.click()]);const stream=await download.createReadStream();assert.ok(stream,'Project download stream missing');let text='';for await(const chunk of stream)text+=chunk.toString();return JSON.parse(text);}catch(error){throw Error('Project export failed: '+JSON.stringify({message:await page.locator('.taskbar-message').textContent(),disabled:await button.isDisabled(),errors}),{cause:error});}};
+    const snapshot=async()=>{const button=page.getByRole('button',{name:'Export JSON',exact:true});try{return JSON.parse(await downloadText(page,'Export JSON'));}catch(error){throw Error('Project export failed: '+JSON.stringify({message:await page.locator('.taskbar-message').textContent(),disabled:await button.isDisabled(),errors}),{cause:error});}};
     const before=await snapshot();await page.getByRole('button',{name:'Assisted design commands',exact:true}).click();const region=page.getByRole('region',{name:'Assisted design commands',exact:true});
     const roomId=await region.getByTestId('command-room-id').textContent();
     await region.getByLabel('Design command JSON',{exact:true}).fill(JSON.stringify({version:1,units:'m',roomId,commands:[{op:'add-cabinet',item:{id:'assisted-browser',name:'Assisted cabinet',width:.6,depth:.4,height:1.2,x:0,z:0}},{op:'move',id:'assisted-browser',x:1,z:0},{op:'rotate',id:'assisted-browser',rotation:90}]}));
