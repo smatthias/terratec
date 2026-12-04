@@ -1069,4 +1069,12 @@ verifies before each tar extraction and proves tampered, missing-checksum and
 wrong-filename inputs leave a target empty. Unit coverage includes streaming,
 malformed records, links and nonblocking rejection of special files. Checksums
 are byte-integrity evidence, not signatures or archive-content safety checks.
-Validation pending; milestone estimates unchanged.
+Both Foundation runs 47400531237 and 47400514696 passed checksum generation,
+standalone verification and package checks for 63ba538. Both Container runs
+47400531548 and 47400514688 passed with all 852 Node tests. Malformed/tampered
+archive inputs were rejected before extraction with the target remaining empty.
+Current full browser jobs remain in progress; frontend source is unchanged.
+Release readiness advances from 98% to 99%; the rounded overall estimate remains
+94%. Checksums remain unsigned byte-agreement evidence.
+
+Next: browser smoke against the extracted package's own server.
