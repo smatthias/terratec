@@ -1037,4 +1037,16 @@ No matching evidence blocks planning/apply. Policy options and the direct-entry
 report-directory snapshot bind the reviewed plan; reports and backups must use
 separate trees. Default retention stays unchanged. Unit/runtime cases cover
 extra-copy preservation, stale report rejection and missing-evidence blocking.
-CI validation pending; milestone estimates unchanged.
+Both Container checks runs 47377858281 and 47377843330 and both Foundation checks
+runs 47377858370 and 47377843338 passed for 2f6c49f, including browser validation.
+All 844 Node tests passed. Release readiness advances from 96% to 97%; overall
+remains approximately 94%. No user backup directory was pruned; validation used
+isolated synthetic fixtures.
+
+
+### Recovery tools in extracted release packages
+
+Release archives now include a standalone RECOVERY.md guide linked from INSTALL.
+Package smoke will invoke the extracted archive/drill/inventory/protected-retention
+CLIs from outside the application directory, without npm installation or a source
+checkout at the install location. Validation pending.

@@ -1,9 +1,10 @@
+import {createHash} from 'node:crypto';
 import {exportBillingStoreBackup} from '../shared/billing-store-backup.mjs';
 import {exportBillingImport} from '../shared/billing-import-adapter.mjs';
 import {quoteCosting} from '../shared/quote.mjs';
 import {allocationSourceHash} from '../shared/workshop-allocation-snapshot.mjs';
 import assert from 'node:assert/strict';
-import {mkdtemp,rm,readFile,cp,mkdir,writeFile} from 'node:fs/promises';
+import {mkdtemp,rm,readFile,cp,mkdir,writeFile,stat} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {resolve,join} from 'node:path';
 import {execFileSync,spawn} from 'node:child_process';
@@ -127,6 +128,18 @@ try{
   await json('/api/projects/'+oldest.id,{...oldest.expected,schemaVersion:13},'PUT',400);
   assert.equal(await readFile(join(restored,'projects',oldest.id+'.json'),'utf8'),upgradedBytes);
   assert.equal(await readFile(join(backupDir,'projects',oldest.id+'.json'),'utf8'),frozenRecords[0].bytes);
-  await mkdir('test-results' ,{recursive:true});
-  await writeFile('test-results/package-recovery.json',JSON.stringify({platform:process.platform,architecture:process.arch,phases,collections:Object.keys(records),projectSchemaVersions:compatibility.map(f=>f.project.schemaVersion),explicitSaveUpgrade:true,scope:'Synthetic project schema 1–12 compatibility, non-destructive reads, explicit schema-6 save and current-archive recovery. Historical release binaries are not tested.'},null,2)+'\n');
+  await stop();
+  await assert.rejects(stat(join(replacement,'node_modules')),{code:'ENOENT'});
+  const recoveryGuide=await readFile(join(replacement,'RECOVERY.md'),'utf8');for(const command of ['volume-archive.mjs','restore-drill.mjs','backup-retention.mjs','--preserve-drilled'])assert.ok(recoveryGuide.includes(command),'Included recovery guide: '+command);assert.match(await readFile(join(replacement,'INSTALL.txt'),'utf8'),/RECOVERY.md/);
+  const recoveryRoot=join(temporary,'packaged-recovery'),packageBackups=join(recoveryRoot,'backups'),packageReports=join(recoveryRoot,'reports'),extraSource=join(recoveryRoot,'untested-source');for(const path of [recoveryRoot,packageBackups,packageReports,extraSource])await mkdir(path);
+  const invoke=(module,args=[],options={})=>execFileSync(process.execPath,[join(replacement,'server',module),...args],{cwd:tmpdir(),env:{...process.env,TERRATEC_CORE:join(replacement,'build/terratec-core'),TERRATEC_STATIC_DIR:join(replacement,'dist')},maxBuffer:16777216,...options});
+  const oldArchive='terratec-20261201T120000Z.ttbackup.gz',packageArchive=join(packageBackups,oldArchive),volumeBytes=invoke('volume-archive.mjs',['export',restored]);await writeFile(packageArchive,volumeBytes);const verifiedArchive=JSON.parse(invoke('volume-archive.mjs',['verify'],{input:volumeBytes,encoding:'utf8'}));assert.equal(verifiedArchive.status,'ok');
+  const packageDrillPath=join(packageReports,'packaged-drill.json'),drillResult=JSON.parse(invoke('restore-drill.mjs',[packageArchive,packageDrillPath],{encoding:'utf8'}));assert.equal(drillResult.status,'passed');const packageDrill=JSON.parse(await readFile(packageDrillPath,'utf8'));assert.equal(packageDrill.cleanup.removed,true);assert.equal(packageDrill.checks.sourceUnchanged,true);assert.equal(packageDrill.checks.copyUnchanged,true);for(const collection of ['projects','jobs','customers'])assert.equal(packageDrill.checks.runtime.collections[collection],offlineReport.counts[collection]);assert.equal(packageDrill.runtime.coreSha256,createHash('sha256').update(await readFile(join(replacement,'build/terratec-core'))).digest('hex'));assert.deepEqual(await readFile(packageArchive),volumeBytes);
+  const packageInventory=JSON.parse(invoke('backup-retention.mjs',['list',packageBackups,'--reports',packageReports],{encoding:'utf8'}));assert.equal(packageInventory.archives[0].restoreDrill.status,'passed');
+  const middleArchive='terratec-20261202T120000Z.ttbackup.gz',newArchive='terratec-20261203T120000Z.ttbackup.gz';for(const name of [middleArchive,newArchive]){await writeFile(join(extraSource,'note.txt'),name);await writeFile(join(packageBackups,name),invoke('volume-archive.mjs',['export',extraSource]));}
+  const policyArgs=['prune',packageBackups,'--keep','1','--preserve-drilled','--reports',packageReports],packagePlan=JSON.parse(invoke('backup-retention.mjs',policyArgs,{encoding:'utf8'}));assert.deepEqual(packagePlan.retained,[newArchive,oldArchive]);assert.deepEqual(packagePlan.remove,[middleArchive]);const packageApplied=JSON.parse(invoke('backup-retention.mjs',[...policyArgs,'--apply','--plan',packagePlan.planSha256],{encoding:'utf8'}));assert.deepEqual(packageApplied.removed,[middleArchive]);assert.deepEqual(await readFile(packageArchive),volumeBytes);
+  phases.push('extracted recovery guide and archive/drill/inventory/protected-retention CLIs');console.log('Packaged recovery tools passed from extracted installation');
+  await mkdir('test-results' ,{recursive:true});await writeFile('test-results/packaged-restore-drill.json',JSON.stringify(packageDrill,null,2)+'\n');
+  const packagedRecoveryTools={guideIncluded:true,archiveVerified:true,drillStatus:packageDrill.status,reportLinked:true,protectedRetained:packagePlan.retained,removed:packageApplied.removed,sourcePreserved:true,scope:'Extracted package CLI invocation with cwd outside the application; no npm installation in the extracted directory.'};
+  await writeFile('test-results/package-recovery.json',JSON.stringify({platform:process.platform,architecture:process.arch,phases,collections:Object.keys(records),projectSchemaVersions:compatibility.map(f=>f.project.schemaVersion),explicitSaveUpgrade:true,packagedRecoveryTools,scope:'Synthetic project schema 1–12 compatibility, non-destructive reads, explicit schema-6 save and current-archive recovery. Historical release binaries are not tested.'},null,2)+'\n');
 }finally{await stop();await rm(temporary,{recursive:true,force:true});}

@@ -119,6 +119,7 @@ chmod 700 backups
 backup_name="terratec-$(date -u +%Y%m%dT%H%M%SZ).ttbackup.gz"
 backup_image="$(docker compose images -q terratec)"
 test -n "$backup_image"
+test ! -e "backups/$backup_name"
 docker compose stop terratec
 docker run --rm --read-only --network none --cap-drop ALL \
   --security-opt no-new-privileges:true \
@@ -128,11 +129,14 @@ docker run --rm --read-only --network none --cap-drop ALL \
 docker run --rm -i --read-only --network none --cap-drop ALL \
   --entrypoint node "$backup_image" server/volume-archive.mjs verify \
   < "backups/$backup_name.partial"
-mv "backups/$backup_name.partial" "backups/$backup_name"
+mv -n "backups/$backup_name.partial" "backups/$backup_name"
+test ! -e "backups/$backup_name.partial"
 (cd backups && sha256sum "$backup_name" > "$backup_name.sha256")
 docker compose start terratec
 ```
 
+Use one archive publisher at a time for this backup directory. Existing final
+archive names are refused, and a skipped move fails the remaining-partial check.
 A failed command stops the example before publication or restart; investigate
 and restart the original service when appropriate. Keep the matching image ID
 or an immutable image reference alongside the archive. Transfer the verified
@@ -250,7 +254,7 @@ directory during planning and apply:
 
 ```sh
 plan_file="$(mktemp)"
-node server/backup-retention.mjs prune backups --keep 7 > "$plan_file"
+node server/backup-retention.mjs prune backups --keep 7 >| "$plan_file"
 cat "$plan_file"
 plan_sha="$(node --input-type=module -e \
   "import {readFileSync} from 'node:fs'; console.log(JSON.parse(readFileSync(process.argv[1],'utf8')).planSha256)" \
@@ -479,7 +483,7 @@ processes; it does not lock external writers.
 ```sh
 policy_plan="$(mktemp)"
 node server/backup-retention.mjs prune backups --keep 7 \
-  --preserve-drilled --reports reports > "$policy_plan"
+  --preserve-drilled --reports reports >| "$policy_plan"
 cat "$policy_plan"
 policy_sha="$(node --input-type=module -e \
   "import {readFileSync} from 'node:fs'; console.log(JSON.parse(readFileSync(process.argv[1],'utf8')).planSha256)" \
