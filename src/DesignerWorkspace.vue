@@ -126,7 +126,7 @@ const placedCount=computed(()=>props.placedDesignIds.filter(id=>id===activeId.va
 function placeActive() {const error=props.placeDesign?.(activeId.value);if(error) say(error);}
 function deleteActive() {
   const name=design.value.name;confirmDelete.value=false;
-  if(placedCount.value) {say(`“${name}” is placed in the room ${placedCount.value===1?'once':placedCount.value+' times'}; remove it from the room before deleting the design`);return;}
+  if(placedCount.value) {say(`“${name}” has ${placedCount.value} placement${placedCount.value===1?'':'s'} across the project; remove all placements before deleting the design`);return;}
   if(replaceDesigns(props.designs.filter(d=>d.id!==activeId.value),'Design “'+name+'” deleted')) activeId.value=props.designs[0]?.id??null;
 }
 function rename(event) {run(d=>D.renameDesign(d,event.target.value),'Design renamed');}
@@ -446,7 +446,8 @@ onBeforeUnmount(()=>{
         <button :disabled="!cabinet" :title="cabinet?'Convert '+cabinet.name:'Select a cabinet in the room first'" @click="fromCabinet">Design from selected cabinet</button>
         <template v-if="design">
           <label>Design name<input :key="formKey+design.id" :value="design.name" maxlength="60" @change="rename"></label>
-          <button v-if="placeDesign" class="place-design" :disabled="!design.parts.length" title="Add this design to the room as furniture at the nearest free spot" @click="placeActive">Place in room{{ placedCount?' ('+placedCount+' placed)':'' }}</button>
+          <button v-if="placeDesign" class="place-design" :disabled="!design.parts.length" title="Add this design to the room as furniture at the nearest free spot" @click="placeActive">Place in room{{ placedCount?' ('+placedCount+' in project)':'' }}</button>
+          <p v-if="placedCount" class="hint">Design edits update every placement across all rooms. An edit is rejected if any placement no longer fits.</p>
           <div class="design-row"><button @click="duplicateActive">Duplicate design</button>
             <button v-if="!confirmDelete" @click="confirmDelete=true">Delete design</button><button v-else class="danger" @click="deleteActive">Confirm delete design</button></div>
           <DesignPieceLibrary @add="addPiece"/>

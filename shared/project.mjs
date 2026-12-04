@@ -57,7 +57,9 @@ export function validateProject(value) {
     if(!entry||typeof entry.id!=='string'||!/^room-[a-z0-9-]{1,64}$/.test(entry.id)||seen.has(entry.id)) throw Error('Room IDs must be unique room- identifiers');
     seen.add(entry.id);
     if(typeof entry.name!=='string'||!entry.name.trim()||entry.name.length>60) throw Error('Room name must contain 1–60 characters');
-    const room=validateSingleProject({...value,schemaVersion:9,room:entry.room}).room;
+    let room;
+    try {room=validateSingleProject({...value,schemaVersion:9,room:entry.room}).room;}
+    catch(error) {throw new Error(`Room “${entry.name.trim()}” (${entry.id}): ${error.message}`,{cause:error});}
     if(value.schemaVersion<11 && entry.placement!==undefined) throw Error('Room placements require schemaVersion 11');
     const placement=validateRoomPlacement(entry.placement);
     return {id:entry.id,name:entry.name.trim(),room,...(placement?{placement}:{})};

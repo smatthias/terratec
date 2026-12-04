@@ -1134,3 +1134,19 @@ Interiors and furniture advances from 88% to 90%; overall remains approximately
 and all remaining checks for 1f99f79.
 
 Next: multi-room placement and linked-design updates.
+
+
+### Multi-room shared furniture designs
+
+The designer now counts placements across all rooms and explains that edits
+update every copy. Deletion feedback covers the whole project. Room validation
+errors identify the affected room and its ID, including an inactive room that
+rejects a shared resize. Shared validation remains atomic.
+
+Three new model regressions cover shared resizing with independent transforms,
+inactive-room rejection without mutation, JSON round trips and deletion after
+removing placements room by room. The extracted-package browser workflow now
+places the same design in two rooms, checks the count and deletion guard,
+resizes both copies, rejects a change that only the inactive room cannot fit,
+and checks both rooms again after saving and restarting the server.
+Local Node validation: 855 passing tests. Browser CI pending; percentages unchanged.
