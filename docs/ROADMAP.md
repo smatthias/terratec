@@ -930,3 +930,14 @@ remains approximately 93%. The earlier browser workflow has an Export JSON
 download timeout in design-proposal verification, so full release validation
 remains open. Next: fix the browser export timeout, then add an off-host backup
 archive and restore runbook.
+
+
+### Browser export burst stability
+
+The smoke harness now tracks actual download events and paces repeated project
+snapshots and shared export helpers, leaving headroom below Chromium's ten
+downloads per second renderer burst limit. Real downloaded JSON remains the
+source for mutation assertions; no export checks were replaced with internal
+state access. Twelve consecutive project exports exercise repeated downloads.
+Failures now include the editor status, button state and page errors, and click
+and download promises are handled together. Browser CI validation is pending.
