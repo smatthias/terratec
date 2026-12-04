@@ -12,7 +12,7 @@ Overall: **approximately 93% across the full roadmap** (equal-weight mean of mil
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
 | Manufacturing | 96% ↑ (from 95%) | Per-panel/face fixture scopes and source-bound printable setup sheets | Controller-specific validation and real-machine dry runs |
 | Distributed production | 93% ↑ (from 91%) | Portable allocation archives with checksum/replay checks and read-only UI/CLI source comparison | Resource-level scheduling and operational validation |
-| Customer and business tools | 87% ↑ (from 85%) | Portable billing-store backups with shared replay validation and read-only UI/CLI comparisons | Safe backup restore and provider-specific mappings |
+| Customer and business tools | 89% ↑ (from 87%) | Verified empty-store billing recovery with revision checks and exclusive publication | Provider-specific mappings and interoperability validation |
 | Assisted design | 95% | Complete local producer/review/application/receipt regression with CLI/UI verification and recorded evidence | Confirm browser CI; live external-provider integration remains future work |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
 | Release readiness | 86% | Native/Node/browser CI, packaged recovery and measured headless rendering | Broader platform validation |
@@ -864,3 +864,25 @@ because local Chromium remains unavailable. Entry/initial/total JS are
 backup verifier; startup/designer budgets stay unchanged. Customer/business rises
 from 85% to 87%; overall remains approximately 93%.
 Next: restore verified billing backups into empty stores with revision checks.
+
+### Verified empty-store billing recovery
+
+The backup panel can restore a verified nonempty backup into a loaded empty
+reference store. The server replays the backup again, checks expected revision,
+shares the import queue and exclusively publishes a complete file without
+replacing an existing path. Populated or changed targets reject with HTTP 409;
+corrupt targets are preserved with 422. Empty backups are API no-ops. Draft IDs,
+source packets, receipt history and source revision are preserved; jobs, quote
+statuses and external billing systems remain untouched.
+
+Validation: 801 Node tests, production build and bundle checks pass. New unit/API
+tests cover successful recovery, post-restore deduplication, competing restore
+publication, stale revisions, bad backups and corrupt-target preservation. The
+packaged smoke passes all four existing recovery scenarios plus a portable
+restore into a fresh directory, restart and non-overwrite rejection. Both preceding
+billing-backup CI runs passed. Current browser coverage uses an isolated empty
+server for restore and checks the original store is unchanged; browser CI remains
+pending because local Chromium is unavailable. Entry/initial/total JS are
+197.4/885.6/1304.2 kB within unchanged budgets. Customer/business rises from
+87% to 89%; overall remains approximately 93%.
+Next: Docker deployment with persistent storage and health checks.

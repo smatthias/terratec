@@ -1,3 +1,4 @@
+import {MAX_BILLING_BACKUP_BYTES} from '../shared/billing-store-backup.mjs';
 import {billingReferenceStore} from './billing-reference-store.mjs';
 import {workshopAllocationStore} from './workshop-allocation-store.mjs';
 import {workshopCapacityStore} from './workshop-capacity-store.mjs';
@@ -31,6 +32,13 @@ export function makeServer({ dataDir = resolve(root, 'data'), corePath = resolve
     const tooLarge=error=>{res.setHeader('Connection','close');res.once('finish',()=>req.socket?.destroy());send(413,{error});};
     try {
       const path = new URL(req.url, 'http://localhost').pathname;
+      if(path==='/api/billing/reference/restore'){
+        if(req.method!=='POST')return send(405,{error:'Method not allowed'});
+        if(!req.headers['content-type']?.toLowerCase().startsWith('application/json'))return send(415,{error:'Use application/json'});
+        const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>MAX_BILLING_BACKUP_BYTES*2+4096)return tooLarge('Billing restore request exceeds its backup envelope limit');chunks.push(chunk);}
+        let input;try{input=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{return send(400,{error:'Invalid billing restore JSON'});}
+        return send(200,await billing.restore(input));
+      }
       if(path==='/api/billing/reference'){
         if(req.method==='GET')return send(200,await billing.read());
         if(req.method!=='PUT')return send(405,{error:'Method not allowed'});

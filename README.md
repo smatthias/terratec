@@ -2029,3 +2029,8 @@ checksummed backup and verify it read-only in the UI or with
 `npm run check:billing-backup -- backup.json`. Optional `--store store.json
 --require-match` checks exact loaded-record agreement. Verification replays the
 whole history and does not restore or replace data.
+
+**Empty-store billing recovery.** Verified reference-billing backups can restore
+into an empty server store. Server replay and revision checks run again before
+exclusive publication; existing data is never overwritten. Jobs and quote status
+remain unchanged. See [restore scope](docs/BILLING_IMPORT.md).

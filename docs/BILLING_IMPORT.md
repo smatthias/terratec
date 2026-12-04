@@ -99,7 +99,7 @@ and revision/history count. Rehashed false ledger or receipt data still fails.
 Reports distinguish **matches**, **different** and **unchecked** loaded-store
 comparisons; a different intact backup remains consistent. Reload the reference
 store for a current comparison. Failed checks clear prior reports; changed inputs
-discard stale asynchronous work. No restore/replacement endpoint is added.
+discard stale asynchronous work. Verification itself never restores data; the separate guarded restore flow is described below.
 
 ```
 npm run check:billing-backup -- backup.json
@@ -115,3 +115,36 @@ returns 1 with JSON stderr; bad arguments, including strict mode without a store
 return 2. Run `node scripts/check-billing-backup.mjs` directly for clean JSON
 stdout. Inputs are never modified. Checksums prove consistency, not external
 provider transactions, and backups are not invoice/payment exports.
+
+## Restore into an empty reference store
+
+Verify a backup in the panel, then choose **Restore verified billing backup into
+empty store**. The button requires a successfully loaded empty target, a valid
+nonempty backup and an unchanged verification result. The server verifies the
+entire backup again; it does not trust a browser success flag. Success reloads
+saved drafts/receipt history into the panel. Existing job/quote records are not
+modified, and no external invoice or payment transaction is performed.
+
+`POST /api/billing/reference/restore` accepts `expectedRevision` and `backupText`
+with a bounded JSON envelope (twice the 17 MiB backup limit plus 4 KiB for string
+escaping). It requires the current store revision and an empty reference store.
+Invalid backups/payloads reject with 400, stale or populated targets with 409,
+and corrupt existing store files with 422. There is no overwrite, clear or merge
+option. The saved source revision and receipt history are preserved exactly as
+normalized by replay. Repeating restore into the populated target rejects;
+reload and compare instead. An empty backup is a no-op at the API and creates
+no empty store file; the UI has no restore action for empty backup content.
+
+Restores share the import queue. The fully written temporary file is published
+using an exclusive hard link, then its temporary name is removed. If another
+restore creates the target meanwhile, publication fails without replacing it.
+This requires hard-link support within the configured data directory. As with
+normal imports, run one server writer per data directory; it is not a global
+multi-process transaction with other writers.
+
+Unit/API tests exercise receipt preservation, post-restore deduplication,
+competing restores, stale revisions, corrupt backups/targets and unchanged target
+bytes. The packaged smoke restores into a fresh application data directory,
+restarts it and rejects a second restore without changing the saved record.
+Browser coverage uses an isolated empty test server and verifies that the
+original reference store stays unchanged.

@@ -1,3 +1,4 @@
+import {exportBillingStoreBackup} from '../shared/billing-store-backup.mjs';
 import {exportBillingImport} from '../shared/billing-import-adapter.mjs';
 import {quoteCosting} from '../shared/quote.mjs';
 import {allocationSourceHash} from '../shared/workshop-allocation-snapshot.mjs';
@@ -113,6 +114,7 @@ try{
   const restored=join(temporary,'restored-data');await cp(backupDir,restored,{recursive:true});
   await start(replacement,restored);
   await verify('offline backup recovery');
+  const portableBillingBackup=await exportBillingStoreBackup(billingRecord),restoreStoreDir=join(temporary,'portable-billing-restore');await stop();await start(replacement,restoreStoreDir);await json('/api/billing/reference/restore',{expectedRevision:0,backupText:portableBillingBackup});assert.deepEqual(await json('/api/billing/reference'),billingRecord);await stop();await start(replacement,restoreStoreDir);assert.deepEqual(await json('/api/billing/reference'),billingRecord);await json('/api/billing/reference/restore',{expectedRevision:billingRecord.revision,backupText:portableBillingBackup},'POST',409);assert.deepEqual(await json('/api/billing/reference'),billingRecord);await stop();await start(replacement,restored);
   const offlineReport=JSON.parse(execFileSync(process.execPath,[join(replacement,'server/storage-check.mjs')],{cwd:tmpdir(),env:{...process.env,TERRATEC_DATA_DIR:restored},encoding:'utf8'}));assert.equal(offlineReport.status,'ok');
   for(const [collection,record] of Object.entries(records))assert.deepEqual(JSON.parse(await readFile(join(restored,collection,record.id+'.json'),'utf8')),record);
   // Reading is non-destructive; only an explicit save upgrades the stored project.
