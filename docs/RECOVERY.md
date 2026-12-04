@@ -156,3 +156,7 @@ and a JSON report are CI evidence. The test harness itself uses Playwright from
 the development checkout; it is not an end-user runtime dependency. This focused
 check supplements the broader production-source browser suite and does not
 certify every UI workflow or browser/architecture.
+
+DM Sans font files are bundled with the frontend; normal packaged editing does
+not need Google Fonts. The font's notice and OFL are included at
+`dist/fonts/DM-Sans-OFL.txt` and served under `/fonts/DM-Sans-OFL.txt`.

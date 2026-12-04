@@ -1090,3 +1090,13 @@ External HTTP origins and browser/asset errors fail the test. Foundation CI runs
 this focused check after browser installation, alongside the broader existing
 production-source suite. Evidence is in package-browser.json and screenshots.
 The local workspace lacks Chromium; runtime browser validation uses CI.
+
+The first packaged-browser run exercised the UI successfully but rejected an
+external Google Fonts stylesheet. DM Sans is now pinned as a build dependency
+and bundled as local WOFF2 assets; its OFL notice ships in dist/fonts. The browser
+check requires a packaged font request and retains its external-origin block.
+
+Font packaging exposed a bundle-report issue: non-JavaScript manifest assets had
+been counted as JavaScript. The report now separates asset types, preserves all
+existing JS limits and applies a 60 kB local-font allowance (55.2 kB measured).
+Production static serving includes WOFF2 MIME and readable license text.

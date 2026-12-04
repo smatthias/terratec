@@ -70,7 +70,7 @@ export function makeServer({ dataDir = resolve(root, 'data'), corePath = resolve
         if (!target.startsWith(base + sep)) return send(404, {error:'File not found'});
         try {
           const body = await readFile(target);
-          const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon'};
+          const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8'};
           res.writeHead(200, {'Content-Type':types[extname(target)] || 'application/octet-stream','Cache-Control': target.includes(sep+'assets'+sep) ? 'public, max-age=31536000, immutable' : 'no-cache'});
           return res.end(req.method === 'HEAD' ? undefined : body);
         } catch (error) { if (error.code === 'ENOENT' || error.code === 'EISDIR') return send(404,{error:'File not found'}); throw error; }

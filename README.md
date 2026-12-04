@@ -1745,6 +1745,8 @@ The native executable targets the build machine's OS/architecture and runtime li
 
 `npm run test:browser:package` verifies the checksum, extracts the release into temporary storage, and launches only its packaged `start.mjs` server on an ephemeral loopback port. Playwright exercises same-origin geometry/save/load calls, lazy furniture-designer creation, JSON export and clean-context persistence after a process restart. It captures desktop/mobile screenshots and rejects external HTTP origins and failed built assets. Build/package first and install the browser with `npm run test:browser:install`; the target application needs no npm install. Evidence is written to `test-results/package-browser.json`. This focused single-origin check supplements the broader `test:browser:production` suite, which uses the source API and Vite preview.
 
+DM Sans is pinned through Fontsource and served from local WOFF2 assets. Its OFL notice ships at `dist/fonts/DM-Sans-OFL.txt`. The build report separates a 60 kB font allowance from the existing JavaScript budgets.
+
 ### Restart, replacement and recovery
 
 Use an external `TERRATEC_DATA_DIR` for data that must survive application replacement. For example, run `TERRATEC_DATA_DIR=/path/to/terratec-data node /path/to/terratec-linux-x64/start.mjs`. Use the same absolute directory every time. Browser-local pricing presets and unsaved edits are separate from the server data directory; export their backups separately.

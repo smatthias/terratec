@@ -7,6 +7,7 @@ RUN npm ci
 COPY CMakeLists.txt index.html vite.config.mjs LICENSE README.md ./
 COPY core ./core
 COPY src ./src
+COPY public ./public
 COPY server ./server
 COPY shared ./shared
 COPY scripts ./scripts

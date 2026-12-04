@@ -139,6 +139,7 @@ try{
   assert.equal(await readFile(join(backupDir,'projects',oldest.id+'.json'),'utf8'),frozenRecords[0].bytes);
   await stop();
   await assert.rejects(stat(join(replacement,'node_modules')),{code:'ENOENT'});
+  assert.match(await readFile(join(replacement,'dist/fonts/DM-Sans-OFL.txt'),'utf8'),/SIL OPEN FONT LICENSE/);
   const recoveryGuide=await readFile(join(replacement,'RECOVERY.md'),'utf8');for(const command of ['volume-archive.mjs','restore-drill.mjs','backup-retention.mjs','--preserve-drilled'])assert.ok(recoveryGuide.includes(command),'Included recovery guide: '+command);assert.match(await readFile(join(replacement,'INSTALL.txt'),'utf8'),/RECOVERY.md/);
   const recoveryRoot=join(temporary,'packaged-recovery'),packageBackups=join(recoveryRoot,'backups'),packageReports=join(recoveryRoot,'reports'),extraSource=join(recoveryRoot,'untested-source');for(const path of [recoveryRoot,packageBackups,packageReports,extraSource])await mkdir(path);
   const invoke=(module,args=[],options={})=>execFileSync(process.execPath,[join(replacement,'server',module),...args],{cwd:tmpdir(),env:{...process.env,TERRATEC_CORE:join(replacement,'build/terratec-core'),TERRATEC_STATIC_DIR:join(replacement,'dist')},maxBuffer:16777216,...options});
