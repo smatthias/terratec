@@ -87,3 +87,7 @@ restored container. Evidence includes the complete file manifest. This checks
 offline volume copies; off-host archive transfer and scheduled backups remain
 separate operational work. Keep backup volumes on independent storage for
 protection against host loss.
+
+Independent volume recovery passed Container checks run `47357232423` for
+`ea06f3b`, including recovery after deleting the original volume and a restart
+of the restored application.

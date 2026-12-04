@@ -923,5 +923,10 @@ The container smoke test now freezes writers and copies the full data volume to
 a separate backup volume with byte-level SHA-256 manifest comparison. It deletes
 the original, restores into an empty new volume, rejects nonempty destinations
 without mutation, checks saved records and restarts the restored application.
-Container CI validation is pending for this change; milestone estimates remain
-unchanged until it passes. Next: off-host backup archive and restore runbook.
+Container checks run 47357232423 passed for ea06f3b, including independent
+restore after original-volume deletion and restored-container restart. All 805
+local Node tests pass. Release readiness advances from 90% to 91%; overall
+remains approximately 93%. The earlier browser workflow has an Export JSON
+download timeout in design-proposal verification, so full release validation
+remains open. Next: fix the browser export timeout, then add an off-host backup
+archive and restore runbook.
