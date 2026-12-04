@@ -915,3 +915,13 @@ allocation/billing records survived restart and container replacement using the
 same named volume. Compose configuration validation also passed in CI. Docker
 remains unavailable locally; these are remote Linux-runner results.
 Next: container volume backup and restore validation.
+
+
+### Independent container volume recovery
+
+The container smoke test now freezes writers and copies the full data volume to
+a separate backup volume with byte-level SHA-256 manifest comparison. It deletes
+the original, restores into an empty new volume, rejects nonempty destinations
+without mutation, checks saved records and restarts the restored application.
+Container CI validation is pending for this change; milestone estimates remain
+unchanged until it passes. Next: off-host backup archive and restore runbook.

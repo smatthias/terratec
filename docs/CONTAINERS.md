@@ -79,5 +79,11 @@ other architectures/engines require their own run.
 The initial implementation was exercised successfully by both Container checks
 runs for `4e7c075`: image build, Compose configuration, health, non-root/read-only
 execution, native geometry and all persisted records passed through restart and
-container replacement. Full-volume backup/restore testing remains a follow-up;
-the named-volume test proves retention, not an independent backup.
+container replacement. The smoke harness also stops all writers, copies every stored file to a separate
+backup volume, compares file sizes and SHA-256 hashes, deletes the original
+volume, and restores into a fresh volume. It rejects a nonempty restore target
+without changing it, verifies all records through the API, and restarts the
+restored container. Evidence includes the complete file manifest. This checks
+offline volume copies; off-host archive transfer and scheduled backups remain
+separate operational work. Keep backup volumes on independent storage for
+protection against host loss.
