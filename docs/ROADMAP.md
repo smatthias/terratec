@@ -1059,3 +1059,14 @@ included guide, archive verification, saved drill report, inventory link and
 reviewed protected deletion of only a synthetic middle archive.
 
 Next: release archive checksums verified before extraction.
+
+
+### Release archive checksums before extraction
+
+Release packaging generates a SHA-256 companion, independent Node verifier and
+pre-extraction VERIFY.txt, all included in CI release artifacts. Package smoke
+verifies before each tar extraction and proves tampered, missing-checksum and
+wrong-filename inputs leave a target empty. Unit coverage includes streaming,
+malformed records, links and nonblocking rejection of special files. Checksums
+are byte-integrity evidence, not signatures or archive-content safety checks.
+Validation pending; milestone estimates unchanged.

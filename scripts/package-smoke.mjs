@@ -1,10 +1,11 @@
+import {verifyReleaseArchive} from '../server/release-checksum.mjs';
 import {createHash} from 'node:crypto';
 import {exportBillingStoreBackup} from '../shared/billing-store-backup.mjs';
 import {exportBillingImport} from '../shared/billing-import-adapter.mjs';
 import {quoteCosting} from '../shared/quote.mjs';
 import {allocationSourceHash} from '../shared/workshop-allocation-snapshot.mjs';
 import assert from 'node:assert/strict';
-import {mkdtemp,rm,readFile,cp,mkdir,writeFile,stat} from 'node:fs/promises';
+import {mkdtemp,rm,readFile,cp,mkdir,writeFile,stat,readdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {resolve,join} from 'node:path';
 import {execFileSync,spawn} from 'node:child_process';
@@ -49,7 +50,7 @@ async function json(path,body,method='POST',expected=200){
   const response=await fetch(base+path,body===undefined?{}:{method,headers:{'content-type':'application/json'},body:JSON.stringify(body)});
   assert.equal(response.status,expected,await response.clone().text());return response.json();
 }
-function extract(destination){execFileSync('tar',['-xzf',archive,'-C',destination]);return join(destination,name);}
+async function extract(destination,sourceArchive=archive){await verifyReleaseArchive(sourceArchive);execFileSync('tar',['-xzf',sourceArchive,'-C',destination]);return join(destination,name);}
 const fixture={schemaVersion:1,units:'m',name:'Installed studio',room:{width:6,depth:4,height:2.8}};
 let records,capacityRecord,allocationRecord,billingRecord;
 async function verify(phase){
@@ -75,7 +76,15 @@ async function verify(phase){
   phases.push(phase);console.log('Extracted release passed: '+phase);
 }
 try{
-  const installation=extract(temporary);
+  const releaseIntegrity=await verifyReleaseArchive(archive),download=join(temporary,'download'),rejected=join(temporary,'rejected');await mkdir(download);await mkdir(rejected);
+  const downloadedArchive=join(download,name+'.tar.gz');for(const file of [name+'.tar.gz',name+'.tar.gz.sha256','verify-release.mjs','VERIFY.txt'])await cp(resolve('release',file),join(download,file));
+  const standalone=JSON.parse(execFileSync(process.execPath,[join(download,'verify-release.mjs'),downloadedArchive],{cwd:tmpdir(),encoding:'utf8'}));assert.equal(standalone.sha256,releaseIntegrity.sha256);assert.match(await readFile(join(download,'VERIFY.txt'),'utf8'),/before extracting/);
+  const tampered=await readFile(downloadedArchive);tampered[4]^=1;await writeFile(downloadedArchive,tampered);await assert.rejects(extract(rejected,downloadedArchive),/checksum mismatch/);assert.deepEqual(await readdir(rejected),[]);
+  await rm(downloadedArchive+'.sha256');await assert.rejects(extract(rejected,downloadedArchive),{code:'ENOENT'});assert.deepEqual(await readdir(rejected),[]);
+  await writeFile(downloadedArchive+'.sha256',releaseIntegrity.sha256+'  other.tar.gz\n');await assert.rejects(extract(rejected,downloadedArchive),/supplied archive basename/);assert.deepEqual(await readdir(rejected),[]);
+  const checksumVerification={sha256:releaseIntegrity.sha256,bytes:releaseIntegrity.bytes,standaloneVerifier:true,tamperedRejectedBeforeExtraction:true,missingRejectedBeforeExtraction:true,wrongFilenameRejectedBeforeExtraction:true};
+  phases.push('release checksum verification before extraction');console.log('Release checksums passed: standalone verifier and pre-extraction rejection checks');
+  const installation=await extract(temporary);
   await mkdir(join(dataDir,'projects'),{recursive:true});
   for(const {fixture,bytes} of frozenRecords)await writeFile(join(dataDir,'projects',fixture.id+'.json'),bytes);
   await writeFile(join(dataDir,'project.json'),JSON.stringify(compatibility[0].project)+'\n');
@@ -106,7 +115,7 @@ try{
   // Reinstall the current archive into a new directory, remove the old application,
   // then reuse external data. This is installation replacement, not schema migration.
   const replacementRoot=join(temporary,'replacement');await mkdir(replacementRoot);
-  const replacement=extract(replacementRoot);await rm(installation,{recursive:true});
+  const replacement=await extract(replacementRoot);await rm(installation,{recursive:true});
   await start(replacement,dataDir);
   await verify('replacement installation with external data');
   await stop();
@@ -141,5 +150,5 @@ try{
   phases.push('extracted recovery guide and archive/drill/inventory/protected-retention CLIs');console.log('Packaged recovery tools passed from extracted installation');
   await mkdir('test-results' ,{recursive:true});await writeFile('test-results/packaged-restore-drill.json',JSON.stringify(packageDrill,null,2)+'\n');
   const packagedRecoveryTools={guideIncluded:true,archiveVerified:true,drillStatus:packageDrill.status,reportLinked:true,protectedRetained:packagePlan.retained,removed:packageApplied.removed,sourcePreserved:true,scope:'Extracted package CLI invocation with cwd outside the application; no npm installation in the extracted directory.'};
-  await writeFile('test-results/package-recovery.json',JSON.stringify({platform:process.platform,architecture:process.arch,phases,collections:Object.keys(records),projectSchemaVersions:compatibility.map(f=>f.project.schemaVersion),explicitSaveUpgrade:true,packagedRecoveryTools,scope:'Synthetic project schema 1–12 compatibility, non-destructive reads, explicit schema-6 save and current-archive recovery. Historical release binaries are not tested.'},null,2)+'\n');
+  await writeFile('test-results/package-recovery.json',JSON.stringify({platform:process.platform,architecture:process.arch,phases,collections:Object.keys(records),projectSchemaVersions:compatibility.map(f=>f.project.schemaVersion),explicitSaveUpgrade:true,packagedRecoveryTools,checksumVerification,scope:'Synthetic project schema 1–12 compatibility, non-destructive reads, explicit schema-6 save and current-archive recovery. Historical release binaries are not tested.'},null,2)+'\n');
 }finally{await stop();await rm(temporary,{recursive:true,force:true});}

@@ -21,7 +21,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: terratec-linux-release
-          path: release/*.tar.gz
+          path: |
+            release/*.tar.gz
+            release/*.tar.gz.sha256
+            release/verify-release.mjs
+            release/VERIFY.txt
       # Playwright's Chromium, cached per lockfile (a new Playwright version downloads its
       # own build); the install step still adds the system libraries it needs.
       - uses: actions/cache@v4

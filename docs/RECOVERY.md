@@ -1,5 +1,11 @@
 # Recovery from an extracted TerraTec release
 
+Before extracting a downloaded release, follow the adjacent `VERIFY.txt` and
+verify the `.tar.gz` against its matching `.tar.gz.sha256`. Linux/macOS checksum
+tools or the separately supplied `verify-release.mjs` work before installation.
+Stop on failure and keep the archive unchanged until extraction. Checksums do
+not authenticate the publisher or validate archive paths/content safety.
+
 This guide ships with the release. All commands below use the included `server/`
 modules and Node.js >=22.12; no npm install, source checkout, Vite or compiler is
 needed. Use a package built for your operating system/architecture and retain
