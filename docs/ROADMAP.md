@@ -1018,4 +1018,12 @@ latest result, last passing result, runtime fingerprints and ignored/unmatched
 reports. Later failures remain visible; incomplete passing claims are ignored.
 Matching is read-only and does not change retention. Container smoke indexes
 actual passing/failed drill reports and rejects an incomplete claim.
-CI validation pending; milestone estimates unchanged.
+Both Container checks runs 47374066232 and 47374049448 passed for b00448d,
+including real passing/failed report matching, incomplete-claim rejection,
+restore drills, archive recovery and retention. All 836 Node tests passed
+locally and in the image build, including eight report-index tests. Current
+full browser CI remains in progress; frontend code is unchanged. Release
+readiness advances from 95% to 96%; the rounded overall roadmap estimate remains
+94%. Report claims remain unsigned and do not change retention behavior.
+
+Next: optional retention protection for a backup with a matching passed drill.

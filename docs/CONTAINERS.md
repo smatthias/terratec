@@ -433,3 +433,8 @@ hash, and prune/apply options remain unchanged. Reports do not automatically
 protect an archive from pruning. Keep report files outside the backup directory;
 adding files inside the backup directory can still invalidate an ordinary
 retention plan through the existing inventory-change checks.
+
+Report-index integration passed both Container checks runs `47374066232` and
+`47374049448` for `b00448d`. These runs passed all 836 Node tests and linked
+actual successful/failed runtime drills by content while rejecting an incomplete
+passing claim. Archive bytes and retention behavior remained unchanged.
