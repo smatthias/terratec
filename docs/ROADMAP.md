@@ -12,7 +12,7 @@ Overall: **approximately 92% across the full roadmap** (equal-weight mean of mil
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
 | Manufacturing | 96% ↑ (from 95%) | Per-panel/face fixture scopes and source-bound printable setup sheets | Controller-specific validation and real-machine dry runs |
 | Distributed production | 93% ↑ (from 91%) | Portable allocation archives with checksum/replay checks and read-only UI/CLI source comparison | Resource-level scheduling and operational validation |
-| Customer and business tools | 78% | Accepted-quote billing JSON/CSV with exact amounts and provenance | Receiving-system adapters and import receipts |
+| Customer and business tools | 82% ↑ (from 78%) | Source-backed reference billing adapter, quote-key deduplication and packet-bound import receipts | Durable reference billing drafts/receipts and provider-specific mappings |
 | Assisted design | 95% | Complete local producer/review/application/receipt regression with CLI/UI verification and recorded evidence | Confirm browser CI; live external-provider integration remains future work |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
 | Release readiness | 86% | Native/Node/browser CI, packaged recovery and measured headless rendering | Broader platform validation |
@@ -797,3 +797,27 @@ Entry/initial/total JS are 197.4/885.6/1287.3 kB; total allowance rises from 128
 1290 kB for the lazy archive verifier; startup/designer budgets stay unchanged.
 Distributed production rises from 91% to 93%; overall remains approximately 92%.
 Next: customer/business billing import adapters and import receipts.
+
+### Reference billing import adapter and receipts
+
+The existing accepted-quote exchange now exports a checksummed packet containing
+the selected saved quote and source manifest. A local reference receiver replays
+the source, preserves integer amounts and rate denominators, and deduplicates the
+stable quote key across re-export timestamps/restored job IDs. Conflicting reuse
+of that key rejects without changing the prior ledger. Receipts bind target,
+packet, draft and full source provenance and can be verified read-only. This is
+a session-local reference receiver, not an external billing integration; it
+creates no invoice number, tax calculation or payment entry. Existing billing
+JSON/CSV contracts remain unchanged.
+
+Validation: 786 Node tests, production build, bundle checks and all four packaged
+recovery scenarios pass. New tests cover exact cents, 701 mm at 101 cents/metre
+retaining its saved 71-cent amount, idempotency, restored IDs, conflicts,
+rehashed false replay, receipts and bounds. Both preceding allocation-archive
+CI runs passed. Current browser coverage adds packet import, duplicate handling,
+receipt verification and failed-import isolation; browser CI is pending because
+local Chromium remains unavailable. Entry/initial/total JS are
+197.4/885.6/1295.5 kB; total allowance rises from 1290 to 1300 kB for the lazy
+receiver; startup/designer budgets stay unchanged. Customer/business rises from
+78% to 82%; overall remains approximately 92%.
+Next: persist reference billing drafts and receipts with revision checks.

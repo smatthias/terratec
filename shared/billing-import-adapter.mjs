@@ -1,0 +1,29 @@
+import {billingExchange} from './billing-exchange.mjs';
+export const BILLING_IMPORT_TARGET='terratec-reference-billing-v1',MAX_BILLING_IMPORT_BYTES=2097152,MAX_BILLING_RECEIPT_BYTES=16384;
+const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
+const equal=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
+async function hash(v){const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(canonical(v))));return [...new Uint8Array(bytes)].map(b=>b.toString(16).padStart(2,'0')).join('');}
+function fields(v,keys){if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).length!==keys.length||keys.some(k=>!Object.hasOwn(v,k)))throw Error('Invalid billing adapter fields');}
+function parse(text,limit,label){if(typeof text!=='string'||new TextEncoder().encode(text).length>limit)throw Error(label+' exceeds '+limit+' bytes');try{return JSON.parse(text);}catch{throw Error('Enter valid '+label+' JSON');}}
+async function seal(payload,key){return {...payload,[key]:await hash(payload)};}
+async function checksum(file,key){const {[key]:digest,...payload}=file;if(typeof digest!=='string'||! /^[a-f0-9]{64}$/.test(digest)||await hash(payload)!==digest)throw Error('Billing '+key+' checksum failed');}
+export async function exportBillingImport(input,generatedAt=new Date().toISOString()){
+ const snapshot=JSON.parse(JSON.stringify(input)),exchange=await billingExchange(snapshot,generatedAt),context={jobId:snapshot.jobId,jobName:snapshot.jobName,updatedAt:snapshot.updatedAt,revision:{number:snapshot.revision.number,manifest:snapshot.revision.manifest,quotes:[snapshot.quote]},quote:snapshot.quote};
+ const text=JSON.stringify(await seal({format:'terratec-billing-import',version:1,target:BILLING_IMPORT_TARGET,context,exchange},'packetSha256'))+'\n';if(new TextEncoder().encode(text).length>MAX_BILLING_IMPORT_BYTES)throw Error('Billing import exceeds 2 MiB');return text;
+}
+export async function verifyBillingImport(text){
+ const file=parse(text,MAX_BILLING_IMPORT_BYTES,'billing import');fields(file,['format','version','target','context','exchange','packetSha256']);if(file.format!=='terratec-billing-import'||file.version!==1||file.target!==BILLING_IMPORT_TARGET)throw Error('Unsupported billing import target or version');await checksum(file,'packetSha256');
+ fields(file.context,['jobId','jobName','updatedAt','revision','quote']);fields(file.context.revision,['number','manifest','quotes']);if(!Array.isArray(file.context.revision.quotes)||file.context.revision.quotes.length!==1)throw Error('Billing adapter needs one saved quote');
+ const exchange=await billingExchange(file.context,file.exchange?.generatedAt);if(!equal(exchange,file.exchange))throw Error('Billing adapter replay does not match the saved quote');return file;
+}
+function documentFor(e){return {format:'terratec-reference-billing-draft',version:1,documentId:'reference:'+e.source.quoteId,deduplicationKey:e.exportKey,currency:e.currency,source:{quoteId:e.source.quoteId,revision:e.source.revision,quoteCreatedAt:e.source.quoteCreatedAt,acceptedAt:e.source.acceptedAt,sourceSha256:e.source.sourceSha256},customer:e.customer,lines:e.lines,subtotalCents:e.subtotalCents,markupCents:e.markupCents,netCents:e.netCents,tax:e.tax,invoiceNumber:null};}
+function receiptPayload(packet,documentSha256,status){return {format:'terratec-billing-import-receipt',version:1,target:BILLING_IMPORT_TARGET,status,exportKey:packet.exchange.exportKey,packetSha256:packet.packetSha256,documentId:'reference:'+packet.exchange.source.quoteId,documentSha256,source:packet.exchange.source};}
+export async function importBillingPacket(text,inputLedger=[]){
+ const ledger=JSON.parse(JSON.stringify(inputLedger));if(!Array.isArray(ledger)||ledger.length>100)throw Error('Reference billing ledger supports at most 100 drafts');const keys=new Set();for(const row of ledger){fields(row,['exportKey','document','documentSha256']);if(keys.has(row.exportKey)||row.document?.format!=='terratec-reference-billing-draft'||row.document.version!==1||row.document.deduplicationKey!==row.exportKey||await hash(row.document)!==row.documentSha256)throw Error('Reference billing ledger integrity failed');keys.add(row.exportKey);}
+ const packet=await verifyBillingImport(text),document=documentFor(packet.exchange),documentSha256=await hash(document),existing=ledger.find(d=>d.exportKey===packet.exchange.exportKey);
+ if(existing&&existing.documentSha256!==documentSha256)throw Error('Billing import conflicts with the existing quote key');if(!existing&&ledger.length===100)throw Error('Reference billing ledger supports at most 100 drafts');
+ if(!existing)ledger.push({exportKey:packet.exchange.exportKey,document,documentSha256});const receipt=await seal(receiptPayload(packet,documentSha256,existing?'duplicate':'imported'),'receiptSha256');return {ledger,document,receipt};
+}
+export async function verifyBillingImportReceipt(packetText,receiptText){
+ const packet=await verifyBillingImport(packetText),receipt=parse(receiptText,MAX_BILLING_RECEIPT_BYTES,'billing receipt');fields(receipt,['format','version','target','status','exportKey','packetSha256','documentId','documentSha256','source','receiptSha256']);await checksum(receipt,'receiptSha256');if(!['imported','duplicate'].includes(receipt.status))throw Error('Unsupported billing receipt status');const {receiptSha256,...payload}=receipt,expected=receiptPayload(packet,await hash(documentFor(packet.exchange)),receipt.status);if(!equal(payload,expected))throw Error('Billing receipt does not match its packet or draft');return {format:'terratec-billing-receipt-verification',version:1,status:'consistent',importStatus:receipt.status,exportKey:receipt.exportKey,packetSha256:packet.packetSha256,documentSha256:receipt.documentSha256,netCents:packet.exchange.netCents,currency:packet.exchange.currency};
+}

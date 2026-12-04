@@ -2017,3 +2017,9 @@ remain separate from the current preview; saving changes no job assignments.
 Read-only UI/CLI verification replays allocations and distinguishes matching,
 stale and unchecked sources. Use `npm run check:allocation-archive -- archive.json`
 or add `--source source.json --require-current` for a strict source comparison.
+
+**Reference billing import.** Accepted saved quotes can export a source-backed
+import packet for a local reference receiver. It preserves exact minor-unit
+amounts, deduplicates quote keys, rejects conflicts and exports packet-bound
+receipts with read-only verification. Drafts are session-local; see
+[reference billing scope](docs/BILLING_IMPORT.md).
