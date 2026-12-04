@@ -15,7 +15,7 @@ Overall: **approximately 93% across the full roadmap** (equal-weight mean of mil
 | Customer and business tools | 89% ↑ (from 87%) | Verified empty-store billing recovery with revision checks and exclusive publication | Provider-specific mappings and interoperability validation |
 | Assisted design | 95% | Complete local producer/review/application/receipt regression with CLI/UI verification and recorded evidence | Confirm browser CI; live external-provider integration remains future work |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
-| Release readiness | 86% | Native/Node/browser CI, packaged recovery and measured headless rendering | Broader platform validation |
+| Release readiness | 90% ↑ (from 86%) | Multi-stage Docker/Compose packaging, explicit container binding, health probe and persistent-volume smoke CI | Container CI confirmation and broader deployment/platform validation |
 
 The dated entries below record historical increments; their pending checks and measurements describe those revisions, not the current head. Current native/browser validation is summarized in the latest increments.
 
@@ -886,3 +886,24 @@ pending because local Chromium is unavailable. Entry/initial/total JS are
 197.4/885.6/1304.2 kB within unchanged budgets. Customer/business rises from
 87% to 89%; overall remains approximately 93%.
 Next: Docker deployment with persistent storage and health checks.
+
+### Docker packaging, persistent volumes and health checks
+
+A multi-stage image builds/tests the native core and frontend, then runs the
+production server as node with a read-only root and persistent /app/data volume.
+Compose publishes on host loopback; explicit TERRATEC_HOST=0.0.0.0 enables the
+container listener while source/archive startup retains its loopback default.
+The health probe checks HTTP success/status with a bounded timeout. A dedicated
+container CI harness exercises health, non-root/read-only execution, real native
+API calls and full synthetic data retention after restart/container replacement.
+Only uniquely named test resources are cleaned up; no image registry push occurs.
+
+Validation: 805 Node tests, production build, unchanged bundle checks and all
+packaged recovery scenarios pass. New health tests cover success, failed HTTP,
+invalid responses, timeout and bind configuration. Compose YAML parses locally.
+Docker/Podman and a daemon are unavailable in this execution environment, so
+actual image and Compose validation are delegated to the new Container checks
+workflow and are not claimed as locally passed. Both preceding billing-restore
+CI runs passed. Entry/initial/total JS remain 197.4/885.6/1304.2 kB. Release readiness
+rises from 86% to 90%; overall remains approximately 93%.
+Next: confirm container CI and document operational deployment/recovery validation.

@@ -2034,3 +2034,9 @@ whole history and does not restore or replace data.
 into an empty server store. Server replay and revision checks run again before
 exclusive publication; existing data is never overwritten. Jobs and quote status
 remain unchanged. See [restore scope](docs/BILLING_IMPORT.md).
+
+**Docker deployment.** Run `docker compose up --build -d`, then open
+`http://127.0.0.1:3001`. The runtime uses a non-root user, a read-only root filesystem,
+a persistent named data volume and a health probe. See
+[container setup and recovery](docs/CONTAINERS.md). Actual image build/restart
+verification runs through `npm run test:docker` and the Container checks workflow.

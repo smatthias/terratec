@@ -161,8 +161,8 @@ export async function startConfiguredServer(options={}) {
   for(const issue of report.issues)console.error(`Startup ${issue.code}: ${issue.message}`);
   if(report.status==='error')throw Error('Startup checks failed. Correct the configuration before restarting.');
   const server=makeServer(config);
-  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(config.port,'127.0.0.1',resolve);});
-  console.log(`${options.production?'TerraTec':'TerraTec API'}: http://127.0.0.1:${config.port}`);return server;
+  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(config.port,config.host,resolve);});
+  console.log(`${options.production?'TerraTec':'TerraTec API'}: http://${config.host}:${config.port}`);return server;
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try{await startConfiguredServer();}catch(error){console.error(error.code==='EADDRINUSE'?'Startup: PORT is already in use. Stop the other service or choose another PORT.':error.message);process.exitCode=1;}

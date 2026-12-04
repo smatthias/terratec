@@ -8,11 +8,13 @@ const run=promisify(execFile),root=fileURLToPath(new URL('../',import.meta.url))
 export function startupConfig(env=process.env,{production=false}={}) {
   const value=env.PORT??'3001';
   if(!/^\d+$/.test(value)||Number(value)<1||Number(value)>65535)throw Error('PORT must be an integer from 1 to 65535');
+  const host=env.TERRATEC_HOST??'127.0.0.1';
+  if(!['127.0.0.1','0.0.0.0'].includes(host))throw Error('TERRATEC_HOST must be 127.0.0.1 or 0.0.0.0');
   const path=(key,fallback)=>{
     if(env[key]!==undefined&&(!env[key].trim()||env[key].includes('\0')))throw Error(key+' must be a non-empty filesystem path');
     return resolve(env[key]??fallback);
   };
-  return {port:Number(value),dataDir:path('TERRATEC_DATA_DIR',resolve(root,'data')),corePath:path('TERRATEC_CORE',resolve(root,'build/terratec-core')),staticDir:env.TERRATEC_STATIC_DIR!==undefined||production?path('TERRATEC_STATIC_DIR',resolve(root,'dist')):undefined};
+  return {port:Number(value),host,dataDir:path('TERRATEC_DATA_DIR',resolve(root,'data')),corePath:path('TERRATEC_CORE',resolve(root,'build/terratec-core')),staticDir:env.TERRATEC_STATIC_DIR!==undefined||production?path('TERRATEC_STATIC_DIR',resolve(root,'dist')):undefined};
 }
 export async function checkStartup(config) {
   const issues=[];

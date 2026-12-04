@@ -18,6 +18,7 @@
     "test:browser:production": "node scripts/browser-smoke.mjs --production",
     "test:release": "npm run build && npm run check:bundle && npm run test:browser:production",
     "package:release": "node scripts/package-release.mjs",
+    "test:docker": "node scripts/docker-smoke.mjs",
     "test:package": "node scripts/package-smoke.mjs",
     "check:native-render": "node scripts/check-native-render.mjs",
     "check:native-viewer": "node scripts/check-native-viewer.mjs",

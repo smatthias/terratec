@@ -24,3 +24,5 @@ test('corrupt existing records warn without blocking recovery or overwriting rec
  const dir=await setup(t);await mkdir(join(dir,'projects'));const file=join(dir,'projects','00000000-0000-4000-8000-000000000001.json');await writeFile(file,'{broken');
  const report=await checkStartup(startupConfig({TERRATEC_DATA_DIR:dir}));assert.equal(report.status,'attention');assert.ok(report.issues.every(i=>!i.fatal));assert.equal(await readFile(file,'utf8'),'{broken');
 });
+
+test('container binding is explicit while local startup stays on loopback',()=>{assert.equal(startupConfig({}).host,'127.0.0.1');assert.equal(startupConfig({TERRATEC_HOST:'0.0.0.0'}).host,'0.0.0.0');for(const TERRATEC_HOST of ['', 'localhost','::','https://example.test',' 0.0.0.0'])assert.throws(()=>startupConfig({TERRATEC_HOST}),/TERRATEC_HOST/);});
