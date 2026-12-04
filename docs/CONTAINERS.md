@@ -368,3 +368,13 @@ recovery exercise.
 Container CI saves `test-results/restore-drill.json` with successful and failed
 synthetic drills. It checks cleanup and confirms that a configured live-data
 sentinel and source archive are preserved in both cases.
+
+Normal completion and handled errors perform cleanup before report publication.
+Abrupt termination or power loss can leave a private temporary workspace/report
+file without a completed report. Confirm the process has stopped before inspecting
+and removing its abandoned temporary files; an absent/incomplete report is not a
+passing drill.
+
+Restore-drill runtime checks passed both Container checks runs `47369709628` and
+`47369695023` for `59ec898`, including success/failure reports, temporary cleanup
+and source/live-data preservation. The image build passed all 828 Node tests.

@@ -1000,4 +1000,12 @@ recognized records with existing validators, tests restart, verifies source/copy
 integrity and cleans up before publishing a private report. Reports bind results
 to archive and runtime-file hashes, preserve failures and never overwrite an
 existing report. Container smoke covers success/failure, temporary cleanup and
-preservation of configured live data. CI validation pending; estimates unchanged.
+preservation of configured live data. Both Container checks runs 47369709628 and
+47369695023 passed for 59ec898, including passing/failed drill reports, cleanup,
+source/live-data preservation, archive recovery and retention. All 828 Node tests
+passed locally and in the image build, including eight restore-drill tests.
+Current full browser CI remains in progress; frontend code is unchanged. Release
+readiness advances from 94% to 95%; the rounded overall roadmap estimate remains
+94%. These are planning estimates, not coverage or recovery certification.
+
+Next: link restore-drill reports to backup inventory.
