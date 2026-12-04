@@ -142,3 +142,17 @@ inventory and confirm no retention process is active before removing a stale
 `.terratec-retention.lock` and replanning. Omit both protection/report options for
 ordinary count retention; a reviewed plan cannot be reused with different flags.
 No off-host destination, backup schedule or cleanup schedule is installed.
+
+
+## Release browser verification scope
+
+The repository's `test:browser:package` CI check verifies the tar checksum and
+uses a fresh extraction with no node_modules or source checkout at the install
+location. It starts the packaged server alone, exercises browser geometry,
+project save/load, lazy furniture-design creation and JSON export, then reloads
+the saved project from a fresh browser context after a server restart. Built
+assets and API requests must use that server's origin. Desktop/mobile screenshots
+and a JSON report are CI evidence. The test harness itself uses Playwright from
+the development checkout; it is not an end-user runtime dependency. This focused
+check supplements the broader production-source browser suite and does not
+certify every UI workflow or browser/architecture.

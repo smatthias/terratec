@@ -33,6 +33,7 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-ubuntu-22.04-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
       - run: npm run test:browser:install
+      - run: npm run test:browser:package
       - run: npm run test:browser:production
       - uses: actions/upload-artifact@v4
         if: always()

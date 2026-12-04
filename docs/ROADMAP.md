@@ -1078,3 +1078,15 @@ Release readiness advances from 98% to 99%; the rounded overall estimate remains
 94%. Checksums remain unsigned byte-agreement evidence.
 
 Next: browser smoke against the extracted package's own server.
+
+
+### Browser smoke against the extracted release server
+
+Added a checksum-verified extracted-package browser test with a single packaged
+server, external temporary data and fresh browser contexts. It checks native
+geometry, project save/load, lazy furniture-design creation, JSON export,
+persistence after process restart, local built assets and responsive screenshots.
+External HTTP origins and browser/asset errors fail the test. Foundation CI runs
+this focused check after browser installation, alongside the broader existing
+production-source suite. Evidence is in package-browser.json and screenshots.
+The local workspace lacks Chromium; runtime browser validation uses CI.
