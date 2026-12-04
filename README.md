@@ -1991,3 +1991,8 @@ source identity and per-face diagnostics. Standalone design JSON also supports
 `npm run check:machine-setup -- design.json --require-clear`. Disabled checks,
 empty plans and blocked CAM never qualify as clear. Details and compatibility
 fixture scope are in [machine setup](docs/MACHINE_SETUP.md).
+
+Fixture rectangles can target a specific panel as well as a face. Read-only
+machine reports can also export standalone printable A4 setup sheets with source
+identity, fixture coordinates, machine limits and a fitted (not-to-scale) diagram.
+Panel deletion removes only its assigned fixtures; shared fixtures remain.

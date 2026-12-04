@@ -1,10 +1,11 @@
 <script setup>
+import {fixtureApplies} from '../shared/machine-limits.mjs';
 import {ref,computed,watch} from 'vue';
 const props=defineProps({machine:{type:Object,required:true},programs:{type:Array,required:true},issues:{type:Array,default:()=>[]}});
 const selection=ref(''),key=p=>JSON.stringify([p.partId,p.face]);
 watch(()=>props.programs.map(key).join('|'),()=>{if(!props.programs.some(p=>key(p)===selection.value))selection.value=props.programs[0]?key(props.programs[0]):'';},{immediate:true});
 const program=computed(()=>props.programs.find(p=>key(p)===selection.value)??props.programs[0]);
-const fixtures=computed(()=>(props.machine.fixtures??[]).filter(f=>!f.face||f.face===program.value?.face));
+const fixtures=computed(()=>(props.machine.fixtures??[]).filter(f=>program.value&&fixtureApplies(f,program.value)));
 const blocked=f=>props.issues.some(i=>i.code==='MACHINE_FIXTURE'&&i.fixtureId===f.id&&i.partId===program.value?.partId&&i.face===program.value?.face);
 const paths=computed(()=>{const result=[];let previous={x:0,y:0};for(const b of program.value?.blocks??[]){for(const m of b.moves){if(result.length===2000)return {items:result,truncated:true};if((m.g===2||m.g===3)&&previous)result.push({cx:previous.x+m.i,cy:previous.y+m.j,r:Math.hypot(m.i,m.j)+b.tool.diameter/2});else if(previous)result.push({x1:previous.x,y1:previous.y,x2:m.x,y2:m.y,width:b.tool.diameter});previous=m;}}return {items:result,truncated:false};});
 </script>

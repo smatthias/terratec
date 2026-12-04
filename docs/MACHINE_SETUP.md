@@ -86,3 +86,25 @@ crossings, vertical clearance, radius contact/clearance, A/B selection, legacy
 both-face behavior, arc interior bounds, stock size and work-offset envelopes.
 Tests pin fixture bytes and expected diagnostics separately from the CAM
 exporter. The hand-specified design fixture adds per-face report and CLI checks.
+
+## Per-panel assignments and printable sheets
+
+The fixture's **Panel** selector defaults to **All panels**. Choosing a panel
+saves its stable `partId`; face filtering still applies within that panel.
+Validation rejects assignments to missing or non-panel parts. Removing a panel
+also removes its specifically assigned fixtures and preserves shared fixtures.
+Duplicating a panel keeps existing assignments on the original; set up the copy
+explicitly. Preview filtering, CAM checks and report counts share the same scope
+rule. Unassigned fixtures retain their existing all-panel behavior.
+
+After **Check machine setup**, **Export printable machine setup sheets** downloads
+a standalone A4 HTML document with a separate section per panel-face program.
+It contains the source hash, overall report status, per-face errors, stock size,
+machine limits, applicable fixture coordinates/heights and a fitted plan diagram.
+The diagram is explicitly not to physical scale. Table headers repeat if long
+fixture lists span pages; the section count is not a guaranteed printed page
+count. Blocked and disabled setups are clearly labelled, and empty designs
+produce an explicit no-program notice. HTML escapes user text and requires no
+external assets. Open the downloaded HTML and print it; it does not certify
+machine/controller suitability. Source edits invalidate the report and prevent
+stale asynchronous sheet exports.

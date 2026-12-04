@@ -167,10 +167,14 @@ export function updateParts(design,partIds,changes) {
   for(const id of pick(design,partIds).map(p=>p.id)) next=updatePart(next,id,changes);
   return next;
 }
+function removeFixtureParts(design,gone){
+ const fixtures=design.cam?.machine?.fixtures,next=fixtures?{...design,cam:{...design.cam,machine:{...design.cam.machine,fixtures:fixtures.filter(f=>!gone.has(f.partId))}}}:design;
+ return withParts(next,design.parts.filter(p=>!gone.has(p.id)));
+}
 export function removeParts(design,partIds) {
   const parts=pick(design,partIds);assertEditable(design,...parts.map(p=>p.layer));
   const gone=new Set(partIds);
-  return withParts(design,design.parts.filter(p=>!gone.has(p.id)));
+  return removeFixtureParts(design,gone);
 }
 // Copies pieces as a group 50 mm to the right of the group, keeping their
 // relative positions (and so their joints).
@@ -183,7 +187,7 @@ export function duplicateParts(design,partIds,makeId) {
 }
 export function removePart(design,partId) {
   assertEditable(design,findPart(design,partId).layer);
-  return withParts(design,design.parts.filter(p=>p.id!==partId));
+  return removeFixtureParts(design,new Set([partId]));
 }
 export function duplicatePart(design,partId,makeId) {
   const part=findPart(design,partId),size=partSize(part);

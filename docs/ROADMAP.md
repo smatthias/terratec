@@ -10,7 +10,7 @@ Overall: **approximately 91% across the full roadmap** (equal-weight mean of mil
 | Building design | 99% → (from 99%) | Read-only archived cost verification in UI/CLI with independent priced, missing, zero and blocked compatibility files | Broader building workflow and geometry validation |
 | Interiors and furniture | 88% | Cabinet/furniture editing, placement and workshop benches | Verify complete editing workflows |
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
-| Manufacturing | 95% ↑ (from 94%) | Independent machine compatibility vectors and source-bound read-only setup reports in UI/CLI | Per-panel fixture assignments and printable setup sheets |
+| Manufacturing | 96% ↑ (from 95%) | Per-panel/face fixture scopes and source-bound printable setup sheets | Controller-specific validation and real-machine dry runs |
 | Distributed production | 80% | Persistent sheet capacity, due-date reservations and assignment previews | Working calendars and duration estimates |
 | Customer and business tools | 78% | Accepted-quote billing JSON/CSV with exact amounts and provenance | Receiving-system adapters and import receipts |
 | Assisted design | 95% | Complete local producer/review/application/receipt regression with CLI/UI verification and recorded evidence | Confirm browser CI; live external-provider integration remains future work |
@@ -688,3 +688,24 @@ source invalidation and unchanged fixture inputs. Local Chromium remains
 unavailable; current and preceding face-preview browser CI are still pending.
 Manufacturing rises from 94% to 95%; overall remains approximately 91%.
 Next: per-panel fixture assignments and printable setup sheets.
+
+### Per-panel fixture assignments and printable setup sheets
+
+Optional fixture `partId` assignments apply alongside face selectors. A shared
+applicability rule drives CAM checks, previews and report counts. Missing/non-panel
+references reject; panel deletion cleans scoped fixtures while preserving shared
+ones. Duplicating a panel leaves its setup on the original. The report panel
+exports source-bound A4 HTML setup sheets with stock, limits, fixture tables,
+per-face diagnostics and fitted diagrams explicitly labelled not to scale.
+User strings are escaped; print headers repeat on long tables. Source edits
+invalidate report availability and discard stale sheet exports.
+
+Validation: 758 Node tests, production build, bundle checks and all four packaged
+recovery scenarios pass. New tests cover scoped exports, persistence, invalid
+references, deletion/duplication, print source identity, escaping and source
+snapshotting. Browser coverage adds per-panel selection, report counts, HTML
+export and PDF rendering; local Chromium remains unavailable and browser CI is
+pending. Entry/initial/total JS are 197.4/885.6/1266.4 kB; total allowance rises from
+1265 to 1270 kB for the lazy printable module; startup/designer budgets stay
+unchanged. Manufacturing rises from 95% to 96%; overall remains approximately 91%.
+Next: distributed-production working calendars and duration estimates.

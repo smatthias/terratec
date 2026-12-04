@@ -58,7 +58,7 @@ const ready=computed(()=>props.plan.ready&&!!props.cam?.ready);
         </div>
         <p class="hint">When the design is placed in the room, its panels are nested on these sheets with cabinet panels of the same material, thickness and stock, and its bars, rods and tubes are listed as a profile cut list. Both feed workshop jobs and quotes.</p>
       </details>
-      <MachineLimitsPanel :settings="settings" :programs="cam?.programs??[]" :issues="issues" @update="emit('update-cam',$event)"/>
+      <MachineLimitsPanel :settings="settings" :panels="design.parts.filter(p=>p.shape==='panel')" :programs="cam?.programs??[]" :issues="issues" @update="emit('update-cam',$event)"/>
       <MachineSetupReport :design="design"/>
       <div class="design-row">
         <button v-if="cam?.programs.length" class="primary" title="Run the NC programs on the CNC machine, with its tool rack and a simulated cut" @click="emit('machine',cam.programs[0].partId,cam.programs[0].face)">Run on the CNC machine</button>
