@@ -940,4 +940,16 @@ downloads per second renderer burst limit. Real downloaded JSON remains the
 source for mutation assertions; no export checks were replaced with internal
 state access. Twelve consecutive project exports exercise repeated downloads.
 Failures now include the editor status, button state and page errors, and click
-and download promises are handled together. Browser CI validation is pending.
+and download promises are handled together. Both Foundation checks runs
+47363057373 and 47363043776 passed for f58cee1, including the complete production
+browser workflow and twelve-export regression. Container checks run 47363057413
+also passed. Release readiness advances from 91% to 92%; the equal-weight rounded
+roadmap estimate advances from 93% to 94%. These are planning estimates, not test
+coverage or a public deployment readiness guarantee.
+
+Chromium reference: `LocalFrame::ShouldThrottleDownload` in
+https://github.com/chromium/chromium/blob/main/third_party/blink/renderer/core/frame/local_frame.cc.
+The earlier timeout was intermittent; pacing removes the harness's burst-limit
+exposure while preserving actual browser download assertions.
+
+Next: off-host container backup archives and a restore runbook.
