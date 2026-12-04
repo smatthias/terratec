@@ -1,3 +1,5 @@
+import {exportBillingImport} from '../shared/billing-import-adapter.mjs';
+import {quoteCosting} from '../shared/quote.mjs';
 import {allocationSourceHash} from '../shared/workshop-allocation-snapshot.mjs';
 import assert from 'node:assert/strict';
 import {mkdtemp,rm,readFile,cp,mkdir,writeFile} from 'node:fs/promises';
@@ -47,7 +49,7 @@ async function json(path,body,method='POST',expected=200){
 }
 function extract(destination){execFileSync('tar',['-xzf',archive,'-C',destination]);return join(destination,name);}
 const fixture={schemaVersion:1,units:'m',name:'Installed studio',room:{width:6,depth:4,height:2.8}};
-let records,capacityRecord,allocationRecord;
+let records,capacityRecord,allocationRecord,billingRecord;
 async function verify(phase){
   const html=await (await fetch(base)).text();assert.match(html,/<div id="app">/);
   for(const asset of [...html.matchAll(/(?:src|href)="(\/assets\/[^" ]+)"/g)])assert.equal((await fetch(base+asset[1])).status,200);
@@ -66,6 +68,7 @@ async function verify(phase){
   assert.equal(await readFile(join(currentStorage,'project.json'),'utf8'),JSON.stringify(compatibility[0].project)+'\n');
   assert.deepEqual(await json('/api/workshops/capacity'),capacityRecord,phase+': workshop capacity changed');
   assert.deepEqual(await json('/api/workshops/allocation'),allocationRecord,phase+': reviewed allocation changed');
+  assert.deepEqual(await json('/api/billing/reference'),billingRecord,phase+': reference billing changed');
   const storage=await json('/api/storage/check',{});assert.equal(storage.status,'ok');assert.equal(storage.writable,true);assert.equal(storage.counts.projects,compatibility.length+1);
   phases.push(phase);console.log('Extracted release passed: '+phase);
 }
@@ -86,6 +89,8 @@ try{
   assert.ok(records.jobs.revisions[0].manifest.summary.panels>0);
   capacityRecord=await json('/api/workshops/capacity',{expectedRevision:0,workshops:[{name:'Recovery workshop',sheetsPerDay:8,calendar:{workingDays:[1,2,3,4,5],closedDates:[]}}]},'PUT');
   allocationRecord=await json('/api/workshops/allocation',{expectedRevision:0,reviewer:'Install smoke',startDate:'2026-12-04',sourceSha256:await allocationSourceHash(await json('/api/jobs'),capacityRecord)},'PUT');
+  const billingAt=records.jobs.updatedAt,billingQuote={id:'00000000-0000-4000-8000-000000000022',createdAt:billingAt,details:{customer:'Recovery customer'},costing:quoteCosting(records.jobs.revisions[0].manifest,1,{currency:'EUR',sheetRates:{oak:10000,birch:20000,white:30000},handleUnitCents:250,labourHourlyCents:6000,labourMinutesPerPanel:5,markupBps:1000}),lifecycle:{status:'accepted',events:[{number:1,status:'sent',actor:'Install smoke',note:'Synthetic receipt fixture',at:billingAt},{number:2,status:'accepted',actor:'Install smoke',note:'Synthetic receipt fixture',at:billingAt}]}},billingPacket=await exportBillingImport({jobId:job.id,jobName:records.jobs.name,updatedAt:billingAt,revision:{...records.jobs.revisions[0],quotes:[billingQuote]},quote:billingQuote},billingAt);
+  await json('/api/billing/reference',{expectedRevision:0,packetText:billingPacket},'PUT');billingRecord=await json('/api/billing/reference');assert.equal(billingRecord.ledger[0].document.netCents,billingQuote.costing.totalCents);
   await verify('fresh installation');
   await stop();
   await start(installation,dataDir);

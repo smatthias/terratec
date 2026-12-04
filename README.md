@@ -2021,5 +2021,5 @@ or add `--source source.json --require-current` for a strict source comparison.
 **Reference billing import.** Accepted saved quotes can export a source-backed
 import packet for a local reference receiver. It preserves exact minor-unit
 amounts, deduplicates quote keys, rejects conflicts and exports packet-bound
-receipts with read-only verification. Drafts are session-local; see
+receipts with read-only verification. Drafts and receipt history persist locally with revision checks; see
 [reference billing scope](docs/BILLING_IMPORT.md).

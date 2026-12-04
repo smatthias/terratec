@@ -1,3 +1,4 @@
+import {billingReferenceStore} from './billing-reference-store.mjs';
 import {workshopAllocationStore} from './workshop-allocation-store.mjs';
 import {workshopCapacityStore} from './workshop-capacity-store.mjs';
 import {startupConfig,checkStartup} from './startup-check.mjs';
@@ -18,7 +19,7 @@ import { validateProject } from './project.mjs';
 const run = promisify(execFile);
 const root = fileURLToPath(new URL('../', import.meta.url));
 export function makeServer({ dataDir = resolve(root, 'data'), corePath = resolve(root, 'build/terratec-core'), staticDir }  = {}) {
-  const capacity=workshopCapacityStore(dataDir);
+  const capacity=workshopCapacityStore(dataDir),billing=billingReferenceStore(dataDir);
   const projects=projectStore(dataDir),jobs=jobStore(dataDir),customers=customerStore(dataDir);
   const allocations=workshopAllocationStore(dataDir,async()=>({jobs:await jobs.list(),capacity:await capacity.read()}));
   return createServer(async (req, res) => {
@@ -30,6 +31,14 @@ export function makeServer({ dataDir = resolve(root, 'data'), corePath = resolve
     const tooLarge=error=>{res.setHeader('Connection','close');res.once('finish',()=>req.socket?.destroy());send(413,{error});};
     try {
       const path = new URL(req.url, 'http://localhost').pathname;
+      if(path==='/api/billing/reference'){
+        if(req.method==='GET')return send(200,await billing.read());
+        if(req.method!=='PUT')return send(405,{error:'Method not allowed'});
+        if(!req.headers['content-type']?.toLowerCase().startsWith('application/json'))return send(415,{error:'Use application/json'});
+        const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>4198400)return tooLarge('Reference billing request exceeds 4 MiB plus envelope');chunks.push(chunk);}
+        let input;try{input=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{return send(400,{error:'Invalid reference billing JSON'});}
+        return send(200,await billing.import(input));
+      }
       if(path==='/api/workshops/allocation'){
         if(req.method==='GET')return send(200,await allocations.current());
         if(req.method!=='PUT')return send(405,{error:'Method not allowed'});

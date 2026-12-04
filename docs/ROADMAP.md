@@ -1,6 +1,6 @@
 # TerraTec progress
 
-Overall: **approximately 92% across the full roadmap** (equal-weight mean of milestone estimates, rounded). These percentages are planning estimates, not test coverage or production readiness. The wider roadmap includes future assisted design and TerraFlux work.
+Overall: **approximately 93% across the full roadmap** (equal-weight mean of milestone estimates, rounded). These percentages are planning estimates, not test coverage or production readiness. The wider roadmap includes future assisted design and TerraFlux work.
 
 | Milestone | Done | Current capability / improvement | Next step |
 | --- | ---: | --- | --- |
@@ -12,7 +12,7 @@ Overall: **approximately 92% across the full roadmap** (equal-weight mean of mil
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
 | Manufacturing | 96% ↑ (from 95%) | Per-panel/face fixture scopes and source-bound printable setup sheets | Controller-specific validation and real-machine dry runs |
 | Distributed production | 93% ↑ (from 91%) | Portable allocation archives with checksum/replay checks and read-only UI/CLI source comparison | Resource-level scheduling and operational validation |
-| Customer and business tools | 82% ↑ (from 78%) | Source-backed reference billing adapter, quote-key deduplication and packet-bound import receipts | Durable reference billing drafts/receipts and provider-specific mappings |
+| Customer and business tools | 85% ↑ (from 82%) | Durable reference billing ledger and replay-verified receipt history with revision checks | Portable billing-store backups and provider-specific mappings |
 | Assisted design | 95% | Complete local producer/review/application/receipt regression with CLI/UI verification and recorded evidence | Confirm browser CI; live external-provider integration remains future work |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
 | Release readiness | 86% | Native/Node/browser CI, packaged recovery and measured headless rendering | Broader platform validation |
@@ -821,3 +821,24 @@ local Chromium remains unavailable. Entry/initial/total JS are
 receiver; startup/designer budgets stay unchanged. Customer/business rises from
 78% to 82%; overall remains approximately 92%.
 Next: persist reference billing drafts and receipts with revision checks.
+
+### Durable reference billing drafts and receipts
+
+Reference imports now run on the server and persist drafts, source packets and
+receipt history through atomic replacement. Expected revisions prevent lost
+updates within the server process, same-key conflicts remain blocked and repeated
+identical duplicate receipts do not grow history. Reads replay imports/receipts
+and compare the complete ledger; corruption remains untouched with HTTP 422 and
+BILLING_REFERENCE_INVALID diagnostics. The UI reloads durable state and selects
+prior receipts; no job, quote status, invoice number or payment entry is changed.
+
+Validation: 791 Node tests, production build and bundle checks pass. Store tests
+cover restart reads, idempotency, concurrent revisions, unchanged failure bytes,
+corrupt draft/receipt/revision data and API boundaries. All four packaged recovery
+scenarios now verify billing drafts/receipts alongside jobs, capacity and saved
+allocations. Both preceding billing-adapter CI runs passed. Current browser
+coverage adds reload, saved receipt selection and panel reopen persistence;
+browser CI remains pending because local Chromium is unavailable. Entry/initial/
+total JS are 197.4/885.6/1295.8 kB within unchanged bundle budgets. Customer/business
+rises from 82% to 85%; rounded overall progress rises from 92% to 93%.
+Next: portable reference billing-store backup export and verification.

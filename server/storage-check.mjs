@@ -1,3 +1,4 @@
+import {billingReferenceStore} from './billing-reference-store.mjs';
 import {workshopAllocationStore} from './workshop-allocation-store.mjs';
 import {workshopCapacityStore} from './workshop-capacity-store.mjs';
 import {mkdir,readFile,readdir,writeFile,rename,rm} from 'node:fs/promises';
@@ -39,6 +40,7 @@ export async function checkStorage(dataDir){
   try{parseStoredProject(await readFile(join(dataDir,'project.json'),'utf8'),'Legacy project');}catch(error){if(error.code!=='ENOENT')issues.push({code:error.code||'PROJECT_INVALID',collection:'legacy-project',message:storageError(error).message});}
   try{await workshopCapacityStore(dataDir).read();}catch(error){issues.push({code:'CAPACITY_INVALID',collection:'workshop-capacity',message:storageError(error).message});}
   try{await workshopAllocationStore(dataDir).read();}catch(error){issues.push({code:'ALLOCATION_INVALID',collection:'workshop-allocation',message:storageError(error).message});}
+  try{await billingReferenceStore(dataDir).read();}catch(error){issues.push({code:'BILLING_REFERENCE_INVALID',collection:'billing-reference',message:storageError(error).message});}
   return {status:issues.length?'attention':'ok',writable,counts,issues,scope:'Write/rename/delete probe and JSON readability; project schema and version-history validation. Not a full job/customer integrity audit.'};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){

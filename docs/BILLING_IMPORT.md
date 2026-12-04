@@ -3,8 +3,8 @@
 The accepted-quote billing exchange now feeds a local reference receiver named
 `terratec-reference-billing-v1`. It establishes an adapter contract, draft mapping
 and import receipts. It is not connected to an external billing provider.
-Reference drafts live only in the open panel's session; closing/reloading it
-clears that ledger. No invoice number, tax calculation or payment entry is made.
+Reference drafts and receipts persist on the local TerraTec server and can be
+reloaded after closing the panel or restarting the application. No invoice number, tax calculation or payment entry is made.
 
 ## Packet and replay
 
@@ -47,5 +47,38 @@ results.
 
 These are consistency receipts from the reference receiver. Checksums do not
 prove an external service transaction, authenticated acceptance or tax validity.
-Provider-specific mappings, remote transactions and durable draft/receipt
-storage are separate follow-ups. Existing billing JSON/CSV contracts are unchanged.
+Provider-specific mappings and remote transactions remain separate follow-ups.
+Durable local storage is described below. Existing billing JSON/CSV contracts are unchanged.
+
+## Durable reference store
+
+`GET /api/billing/reference` loads the saved ledger and receipt history. `PUT`
+accepts `expectedRevision` and `packetText`; the server verifies and imports the
+packet, rather than trusting a client-generated draft or receipt. Single-process
+imports are serialized and written through an exclusive temporary file followed
+by atomic rename. A stale revision or same-key conflict returns HTTP 409; reload
+before retrying a stale revision. Invalid packets return 400, invalid persisted
+replay data returns 422, and unsupported methods/media types return 405/415.
+
+Each unique imported/duplicate receipt is retained alongside its packet. Repeating
+an already stored duplicate receipt returns the existing result without changing
+bytes or incrementing the revision. The first repeated packet adds a duplicate
+receipt; subsequent identical retries do not add more copies. Draft count stays
+one per economic quote key. The panel reloads the durable ledger and lets users
+select/download prior receipts, including after closing and reopening it.
+
+The store supports at most 100 drafts, 200 distinct import receipts and 16 MiB
+of persisted JSON. Packet input remains bounded to 2 MiB; the HTTP request allows
+4 MiB plus envelope overhead to account for JSON string escaping. Limits reject
+new work without evicting old records. The version-1 revision equals receipt
+history length; read verification replays every import in order and compares the
+entire derived ledger and receipt history.
+
+Corrupted or unsupported `billing-reference.json` is preserved, and storage
+checks report `BILLING_REFERENCE_INVALID`. No reset/overwrite shortcut is exposed.
+The packaged recovery smoke verifies drafts and receipts after restart,
+installation replacement and offline data-directory backup recovery. Like the
+other local stores, revision serialization applies within one server process;
+it is not a cross-process file lock. Jobs and quote lifecycle records are never
+changed by reference imports. This remains a local reference draft store, not an
+external invoice or payment system.
