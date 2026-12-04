@@ -1,6 +1,6 @@
 import {constants} from 'node:fs';
-import {open,lstat,readdir,unlink} from 'node:fs/promises';
-import {resolve,join} from 'node:path';
+import {open,lstat,readdir,unlink,realpath} from 'node:fs/promises';
+import {resolve,join,relative,isAbsolute,sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {verifyVolumeArchive} from './volume-archive.mjs';
@@ -58,19 +58,34 @@ export async function backupInventory(directory,{reportsDir}={}){
  const inventory={root,rootIdentity:{dev:String(rootStat.dev),ino:String(rootStat.ino)},archives,protectedEntries,summary:{verified:archives.filter(e=>e.status==='verified').length,protected:archives.filter(e=>e.status!=='verified').length+protectedEntries.length}};
  return reportsDir===undefined?inventory:attachDrillReports(inventory,reportsDir);
 }
-export async function planBackupRetention(directory,keep){
- if(!Number.isSafeInteger(keep)||keep<1)throw Error('Keep must be a positive integer; at least one verified backup is retained');
- const inventory=await backupInventory(directory),verified=inventory.archives.filter(entry=>entry.status==='verified').sort((a,b)=>b.createdAt.localeCompare(a.createdAt)),retained=verified.slice(0,keep).map(entry=>entry.name),remove=verified.slice(keep).flatMap(entry=>[entry.name,...(entry.companion?[entry.companion.name]:[])]);
- const sizes=new Map(inventory.archives.flatMap(entry=>[[entry.name,Number(entry.identity.size)],...(entry.companion?[[entry.companion.name,Number(entry.companion.identity.size)]]:[])])),reclaimBytes=remove.reduce((total,name)=>total+sizes.get(name),0);
- const state={inventory,keep,retained,remove,reclaimBytes};return {...state,mode:'dry-run',planSha256:sha(JSON.stringify(state))};
+function retentionOptions(options){
+ const {preserveDrilled=false,reportsDir}=options;
+ if(typeof preserveDrilled!=='boolean')throw Error('preserveDrilled must be boolean');
+ if(preserveDrilled?(typeof reportsDir!=='string'||!reportsDir.trim()):reportsDir!==undefined)throw Error('Use --preserve-drilled together with --reports DIRECTORY');
+ return {preserveDrilled,reportsDir};
 }
-export async function applyBackupRetention(directory,keep,expectedPlan){
+async function separateDirectories(backups,reports){
+ const a=await realpath(backups),b=await realpath(reports),inside=(parent,child)=>{const path=relative(parent,child);return !path||(!isAbsolute(path)&&path!=='..'&&!path.startsWith('..'+sep));};
+ if(inside(a,b)||inside(b,a))throw Error('Backup and report directories must be separate, non-overlapping trees');
+}
+export async function planBackupRetention(directory,keep,options={}){
+ if(!Number.isSafeInteger(keep)||keep<1)throw Error('Keep must be a positive integer; at least one verified backup is retained');
+ const {preserveDrilled,reportsDir}=retentionOptions(options);if(preserveDrilled)await separateDirectories(directory,reportsDir);
+ const inventory=await backupInventory(directory,preserveDrilled?{reportsDir}:{}),verified=inventory.archives.filter(entry=>entry.status==='verified').sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+ const protectedArchive=preserveDrilled?verified.find(entry=>entry.restoreDrill.lastPassed):null;
+ if(preserveDrilled&&!protectedArchive)throw Error('No verified backup has a matching passed drill; retention is blocked');
+ const selected=new Set(verified.slice(0,keep).map(entry=>entry.name));if(protectedArchive)selected.add(protectedArchive.name);
+ const retained=verified.filter(entry=>selected.has(entry.name)).map(entry=>entry.name),remove=verified.filter(entry=>!selected.has(entry.name)).flatMap(entry=>[entry.name,...(entry.companion?[entry.companion.name]:[])]);
+ const sizes=new Map(inventory.archives.flatMap(entry=>[[entry.name,Number(entry.identity.size)],...(entry.companion?[[entry.companion.name,Number(entry.companion.identity.size)]]:[])])),reclaimBytes=remove.reduce((total,name)=>total+sizes.get(name),0);
+ const state={inventory,keep,retained,remove,reclaimBytes,...(preserveDrilled?{protection:{policy:'preserve-drilled',archive:protectedArchive.name,report:protectedArchive.restoreDrill.lastPassed.name,reportSha256:protectedArchive.restoreDrill.lastPassed.reportSha256,reportsDirectory:inventory.drillReports.directory,reportsSnapshotSha256:inventory.drillReports.snapshotSha256}}:{})};return {...state,mode:'dry-run',planSha256:sha(JSON.stringify(state))};
+}
+export async function applyBackupRetention(directory,keep,expectedPlan,options={}){
  if(typeof expectedPlan!=='string'||!/[a-f0-9]{64}/.test(expectedPlan)||expectedPlan.length!==64)throw Error('Apply requires the reviewed plan SHA-256');
- const root=resolve(directory);if(!(await lstat(root)).isDirectory())throw Error('Backup directory must be a real directory');
+ retentionOptions(options);const root=resolve(directory);if(!(await lstat(root)).isDirectory())throw Error('Backup directory must be a real directory');
  const lockPath=join(root,LOCK),lock=await open(lockPath,'wx',0o600),lockIdentity=identity(await lock.stat({bigint:true})),removed=[];
  try{
   await lock.writeFile(expectedPlan+'\n');
-  const plan=await planBackupRetention(root,keep);if(plan.planSha256!==expectedPlan)throw Error('Backup inventory changed; review a fresh dry-run plan');
+  const plan=await planBackupRetention(root,keep,options);if(plan.planSha256!==expectedPlan)throw Error('Backup inventory changed; review a fresh dry-run plan');
   const expected=new Map();for(const entry of plan.inventory.archives){expected.set(entry.name,entry.identity);if(entry.companion)expected.set(entry.companion.name,entry.companion.identity);}
   // Recheck every candidate before deleting the first file. External backup
   // writers must stay paused; this lock coordinates only this retention tool.
@@ -82,14 +97,15 @@ export async function applyBackupRetention(directory,keep,expectedPlan){
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
  try{
-  const [command,directory,...args]=process.argv.slice(2);if(!directory||!['list','prune'].includes(command))throw Error('Usage: backup-retention.mjs list DIRECTORY [--reports DIRECTORY] | prune DIRECTORY --keep N [--apply --plan SHA256]');
+  const [command,directory,...args]=process.argv.slice(2);if(!directory||!['list','prune'].includes(command))throw Error('Usage: backup-retention.mjs list DIRECTORY [--reports DIRECTORY] | prune DIRECTORY --keep N [--preserve-drilled --reports DIRECTORY] [--apply --plan SHA256]');
   let result;
   if(command==='list'){if(args.length&&!(args.length===2&&args[0]==='--reports'&&args[1]))throw Error('List accepts only a directory and optional --reports DIRECTORY');result=await backupInventory(directory,{reportsDir:args[1]});}
   else{
-   const options=new Map();for(let i=0;i<args.length;i++){const flag=args[i];if(options.has(flag)||!['--keep','--apply','--plan'].includes(flag))throw Error('Unknown or duplicate retention option');if(flag==='--apply')options.set(flag,true);else{const value=args[++i];if(!value||value.startsWith('--'))throw Error('Missing retention option value');options.set(flag,value);}}
+   const options=new Map();for(let i=0;i<args.length;i++){const flag=args[i];if(options.has(flag)||!['--keep','--apply','--plan','--preserve-drilled','--reports'].includes(flag))throw Error('Unknown or duplicate retention option');if(['--apply','--preserve-drilled'].includes(flag))options.set(flag,true);else{const value=args[++i];if(!value||value.startsWith('--'))throw Error('Missing retention option value');options.set(flag,value);}}
    const keepText=options.get('--keep');if(!keepText||!/^\d+$/.test(keepText))throw Error('Specify --keep N with a positive integer');
    if(options.has('--plan')&&!options.has('--apply'))throw Error('--plan requires --apply');
-   result=options.has('--apply')?await applyBackupRetention(directory,Number(keepText),options.get('--plan')):await planBackupRetention(directory,Number(keepText));
+   const policy={preserveDrilled:options.has('--preserve-drilled'),reportsDir:options.get('--reports')};
+   result=options.has('--apply')?await applyBackupRetention(directory,Number(keepText),options.get('--plan'),policy):await planBackupRetention(directory,Number(keepText),policy);
   }
   process.stdout.write(JSON.stringify(result,null,2)+'\n');
  }catch(error){console.error(error.message);process.exitCode=1;}

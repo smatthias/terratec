@@ -27,10 +27,10 @@ export function summarizeDrillReport(report){
  }else requireCheck(report.issues.length>0,'Failed report lacks failure diagnostics');
  return {status:report.status,startedAt:report.startedAt,finishedAt:new Date(finished).toISOString(),durationMs:report.durationMs,archive:{sha256:report.archive.sha256,manifestSha256:report.archive.manifestSha256,fileCount:report.archive.fileCount,totalBytes:report.archive.totalBytes},runtime:{node:report.runtime.node,platform:report.runtime.platform,arch:report.runtime.arch,coreSha256:report.runtime.coreSha256,staticEntrySha256:report.runtime.staticEntrySha256},cleanupRemoved:report.cleanup.removed,warningCount:report.warnings.length,issues:report.issues.map(({stage,message})=>({stage,message}))};
 }
-async function readReport(path){
+async function readReport(path,expected){
  const handle=await open(path,constants.O_RDONLY|constants.O_NOFOLLOW);
  try{
-  const before=await handle.stat({bigint:true});requireCheck(before.isFile()&&before.size<=BigInt(LIMIT),'Report must be a regular file within 1 MiB');
+  const before=await handle.stat({bigint:true});for(const key of ['dev','ino','size','mtimeNs','ctimeNs'])requireCheck(before[key]===expected[key],'Report changed before reading');requireCheck(before.isFile()&&before.size<=BigInt(LIMIT),'Report must be a regular file within 1 MiB');
   const chunks=[];let total=0;
   for(;;){const buffer=Buffer.alloc(Math.min(65536,LIMIT+1-total)),{bytesRead}=await handle.read(buffer,0,buffer.length,null);if(!bytesRead)break;total+=bytesRead;requireCheck(total<=LIMIT,'Report exceeds 1 MiB');chunks.push(buffer.subarray(0,bytesRead));}
   const after=await handle.stat({bigint:true});for(const key of ['dev','ino','size','mtimeNs','ctimeNs'])requireCheck(before[key]===after[key],'Report changed while reading');
@@ -38,11 +38,12 @@ async function readReport(path){
  }finally{await handle.close();}
 }
 export async function attachDrillReports(inventory,directory){
- const root=resolve(directory);requireCheck((await lstat(root)).isDirectory(),'Reports directory must be a real directory');
- const reports=[],ignored=[];
+ const root=resolve(directory),rootStat=await lstat(root,{bigint:true});requireCheck(rootStat.isDirectory(),'Reports directory must be a real directory');
+ const rootIdentity={dev:String(rootStat.dev),ino:String(rootStat.ino)},reports=[],ignored=[],observed=[];
  for(const name of (await readdir(root)).sort()){
+  const stat=await lstat(join(root,name),{bigint:true}),entry={name,type:stat.isFile()?'file':stat.isDirectory()?'directory':'other',identity:Object.fromEntries(['dev','ino','size','mtimeNs','ctimeNs'].map(key=>[key,String(stat[key])]))};observed.push(entry);
   if(!name.endsWith('.json')){ignored.push({name,reason:'Not a JSON report'});continue;}
-  try{const stat=await lstat(join(root,name));requireCheck(stat.isFile(),'Report is a link or non-regular file');reports.push({name,...await readReport(join(root,name))});}catch(error){ignored.push({name,reason:error.message});}
+  try{requireCheck(stat.isFile(),'Report is a link or non-regular file');const report=await readReport(join(root,name),stat);entry.sha256=report.reportSha256;reports.push({name,...report});}catch(error){ignored.push({name,reason:error.message});}
  }
  // Timestamp order is a local report claim. Prefer failure on equal timestamps
  // so a simultaneous passing claim cannot mask a reported failure.
@@ -53,5 +54,5 @@ export async function attachDrillReports(inventory,directory){
   for(const report of matching)used.add(report.name);
   return {...entry,restoreDrill:{status:matching[0]?.status??'missing',latest:matching[0]??null,lastPassed:matching.find(report=>report.status==='passed')??null,matchingReports:matching.length}};
  });
- return {...inventory,archives,drillReports:{directory:root,scope:'Unsigned local report claims checked for consistency and matched by compressed/archive-manifest hashes and totals. No rerun, authenticity, trusted-clock, current-runtime or freshness guarantee. Retention policy is unchanged.',validReports:reports.length,ignored,unmatched:reports.filter(report=>!used.has(report.name)).map(report=>({name:report.name,status:report.status,archiveSha256:report.archive.sha256??null}))}};
+ return {...inventory,archives,drillReports:{directory:root,rootIdentity,snapshotSha256:createHash('sha256').update(JSON.stringify({rootIdentity,observed})).digest('hex'),scope:'Unsigned local report claims checked for consistency and matched by compressed/archive-manifest hashes and totals. No rerun, authenticity, trusted-clock, current-runtime or freshness guarantee. Report lookup alone does not alter retention.',validReports:reports.length,ignored,unmatched:reports.filter(report=>!used.has(report.name)).map(report=>({name:report.name,status:report.status,archiveSha256:report.archive.sha256??null}))}};
 }

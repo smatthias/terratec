@@ -361,8 +361,9 @@ checks pass. A stale allocation is also a warning. A passing report demonstrates
 these checks against this runtime and archive; it does not certify complete
 business correctness, browser interaction, all assets transitively loaded by
 JavaScript, image provenance, cross-version migration or recovery on another
-host/architecture. Retention does not automatically require a passing drill or
-schedule one. Store a report with its archive hash when recording an operator
+host/architecture. Default retention does not require a passing drill, and no drill schedule is
+installed. The optional protection rule below can preserve reported recovery
+evidence. Store a report with its archive hash when recording an operator
 recovery exercise.
 
 Container CI saves `test-results/restore-drill.json` with successful and failed
@@ -428,9 +429,10 @@ assessing recovery evidence. The index omits project/customer/job payloads and
 original report path settings, but failure messages can contain operational
 details; handle reports and inventory output accordingly.
 
-`--reports` is an inventory option only. Count-based retention, its reviewed plan
-hash, and prune/apply options remain unchanged. Reports do not automatically
-protect an archive from pruning. Keep report files outside the backup directory;
+`list --reports` alone does not change count-based retention or protect an
+archive from pruning. Prune/apply can opt into the protection rule below using
+paired `--preserve-drilled --reports DIRECTORY` options. Default retention and
+its reviewed plan hash remain unchanged when that policy is omitted. Keep report files outside the backup directory;
 adding files inside the backup directory can still invalidate an ordinary
 retention plan through the existing inventory-change checks.
 
@@ -438,3 +440,65 @@ Report-index integration passed both Container checks runs `47374066232` and
 `47374049448` for `b00448d`. These runs passed all 836 Node tests and linked
 actual successful/failed runtime drills by content while rejecting an incomplete
 passing claim. Archive bytes and retention behavior remained unchanged.
+
+
+## Optional protection for a reported recovery backup
+
+Preview the newest seven verified archives while preserving one with a matching
+historical passing drill:
+
+```sh
+node server/backup-retention.mjs prune backups --keep 7 \
+  --preserve-drilled --reports reports
+```
+
+The rule retains the normal newest `--keep` set plus the newest verified archive
+(by UTC backup filename) that has a matching `lastPassed` report. Its matching
+checksum companion is retained too. If that archive is already in the normal
+keep set, no additional archive is needed; otherwise the retained count can be
+`keep + 1`. The plan's `protection` field identifies the extra protection, its
+selected report/hash and the reports snapshot. It never expands the ordinary
+count-based deletion set.
+
+A later matching failed drill does not erase the historical pass. Its latest
+failure remains visible in inventory, while the historical passing claim still
+protects one copy. This is conservative preservation of reported evidence, not
+a claim that a later failure is resolved. If multiple differently named backups
+have identical bytes, the same report can match them; one newest matching copy
+is sufficient for this rule. No verified archive with a matching passing claim
+means protected planning/apply fails before any archive deletion. Invalid or
+missing evidence cannot silently fall back to ordinary count-only cleanup.
+
+Both options are required together for prune/apply. Backup and report directory
+trees must be separate and non-overlapping, including after resolving aliases.
+The roots themselves must remain real directories. Keep plan files outside both
+trees and pause backup/transfer writers **and report publishers** while reviewing
+and applying a plan. The retention lock coordinates this tool's own apply
+processes; it does not lock external writers.
+
+```sh
+policy_plan="$(mktemp)"
+node server/backup-retention.mjs prune backups --keep 7 \
+  --preserve-drilled --reports reports > "$policy_plan"
+cat "$policy_plan"
+policy_sha="$(node --input-type=module -e \
+  "import {readFileSync} from 'node:fs'; console.log(JSON.parse(readFileSync(process.argv[1],'utf8')).planSha256)" \
+  "$policy_plan")"
+node server/backup-retention.mjs prune backups --keep 7 \
+  --preserve-drilled --reports reports --apply --plan "$policy_sha"
+rm "$policy_plan"
+```
+
+Apply requires the same keep count, policy options and report-directory route.
+The reviewed hash also binds report-root identity, direct-entry metadata and
+validated report byte hashes. Added, removed or changed report entries, changed
+backup data, a different report root or a changed policy require a fresh dry
+run. The report snapshot covers direct entries only; nested directories are not
+searched for reports. As with ordinary retention, deletion is not an atomic
+transaction and external writers must remain paused during apply.
+
+Reports remain unsigned operator-controlled claims; the rule does not rerun
+recovery, establish authenticity, compare current runtime fingerprints or enforce
+report freshness. Its effect is to keep an additional copy when needed. Omit
+the policy options for the existing count-based behavior; a policy plan cannot
+be reused as an ordinary plan or vice versa.

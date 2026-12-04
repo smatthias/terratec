@@ -1027,3 +1027,14 @@ readiness advances from 95% to 96%; the rounded overall roadmap estimate remains
 94%. Report claims remain unsigned and do not change retention behavior.
 
 Next: optional retention protection for a backup with a matching passed drill.
+
+
+### Optional drill-protected retention
+
+Added explicit preserve-drilled retention that keeps the normal newest-count
+set plus the newest verified archive with a matching historical pass, if needed.
+No matching evidence blocks planning/apply. Policy options and the direct-entry
+report-directory snapshot bind the reviewed plan; reports and backups must use
+separate trees. Default retention stays unchanged. Unit/runtime cases cover
+extra-copy preservation, stale report rejection and missing-evidence blocking.
+CI validation pending; milestone estimates unchanged.
