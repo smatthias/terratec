@@ -98,7 +98,7 @@ try {
   }
   // Structured command preview is non-destructive; a batch has one undo step.
   {
-    const snapshot=async()=>{const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Export JSON',exact:true}).click();const stream=await (await pending).createReadStream();let text='';for await(const chunk of stream)text+=chunk.toString();return JSON.parse(text);};
+    const snapshot=async()=>{const button=page.getByRole('button',{name:'Export JSON',exact:true});try{const [download]=await Promise.all([page.waitForEvent('download'),button.click()]);const stream=await download.createReadStream();assert.ok(stream,'Project download stream missing');let text='';for await(const chunk of stream)text+=chunk.toString();return JSON.parse(text);}catch(error){throw Error('Project export failed: '+JSON.stringify({message:await page.locator('.taskbar-message').textContent(),disabled:await button.isDisabled(),errors}),{cause:error});}};
     const before=await snapshot();await page.getByRole('button',{name:'Assisted design commands',exact:true}).click();const region=page.getByRole('region',{name:'Assisted design commands',exact:true});
     const roomId=await region.getByTestId('command-room-id').textContent();
     await region.getByLabel('Design command JSON',{exact:true}).fill(JSON.stringify({version:1,units:'m',roomId,commands:[{op:'add-cabinet',item:{id:'assisted-browser',name:'Assisted cabinet',width:.6,depth:.4,height:1.2,x:0,z:0}},{op:'move',id:'assisted-browser',x:1,z:0},{op:'rotate',id:'assisted-browser',rotation:90}]}));
