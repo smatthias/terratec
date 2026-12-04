@@ -1116,3 +1116,13 @@ local Linux delivery scope; overall remains approximately 94%. Additional
 platforms and the other product milestones remain independently scoped.
 
 Next: complete furniture editing → room placement → save/reload verification.
+
+
+### Furniture editing and placement workflow
+
+The packaged browser check now edits a carcass part/name/material, places the
+design, applies room transforms, verifies atomic rejection of an invalid move,
+resizes a linked design and rejects an out-of-room design edit. It then checks
+the entire saved project through JSON export and a fresh-context reload after
+server restart. Placed-design apply feedback names the actual item type.
+Validation pending; milestone estimates unchanged.

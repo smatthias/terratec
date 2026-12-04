@@ -586,7 +586,7 @@ function setCabinetColumns(value){
 function applyCabinet() {
   try {
     const next={...furnitureDraft.value},position=snapPoint(next,gridSpacing.value,snapEnabled.value);next.x=position.x;next.z=position.z;
-    applyRoom({...project.value.room,furniture:project.value.room.furniture.map(item=>item.id===next.id?next:item)});message.value='Cabinet updated';
+    applyRoom({...project.value.room,furniture:project.value.room.furniture.map(item=>item.id===next.id?next:item)});message.value=next.type==='design'?'Placed design updated':'Cabinet updated';
   } catch(error) {message.value=error.message;}
 }
 function saveWorkshop(name) {
