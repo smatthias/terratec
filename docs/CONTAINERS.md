@@ -75,3 +75,9 @@ runs that smoke test. Local environments without Docker can run Node/health,
 build, bundle and package tests, but cannot establish container runtime behavior.
 Container platform verification currently targets the Linux GitHub runner;
 other architectures/engines require their own run.
+
+The initial implementation was exercised successfully by both Container checks
+runs for `4e7c075`: image build, Compose configuration, health, non-root/read-only
+execution, native geometry and all persisted records passed through restart and
+container replacement. Full-volume backup/restore testing remains a follow-up;
+the named-volume test proves retention, not an independent backup.

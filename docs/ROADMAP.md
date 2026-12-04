@@ -15,7 +15,7 @@ Overall: **approximately 93% across the full roadmap** (equal-weight mean of mil
 | Customer and business tools | 89% ↑ (from 87%) | Verified empty-store billing recovery with revision checks and exclusive publication | Provider-specific mappings and interoperability validation |
 | Assisted design | 95% | Complete local producer/review/application/receipt regression with CLI/UI verification and recorded evidence | Confirm browser CI; live external-provider integration remains future work |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
-| Release readiness | 90% ↑ (from 86%) | Multi-stage Docker/Compose packaging, explicit container binding, health probe and persistent-volume smoke CI | Container CI confirmation and broader deployment/platform validation |
+| Release readiness | 90% ↑ (from 86%) | Docker/Compose packaging with passing container build, health and named-volume recovery CI | Container volume backup/restore validation |
 
 The dated entries below record historical increments; their pending checks and measurements describe those revisions, not the current head. Current native/browser validation is summarized in the latest increments.
 
@@ -907,3 +907,11 @@ workflow and are not claimed as locally passed. Both preceding billing-restore
 CI runs passed. Entry/initial/total JS remain 197.4/885.6/1304.2 kB. Release readiness
 rises from 86% to 90%; overall remains approximately 93%.
 Next: confirm container CI and document operational deployment/recovery validation.
+
+Container validation follow-up: both Container checks runs for implementation
+commit `4e7c075` passed. The real image built successfully and ran with the node
+user/read-only root; native API and saved project/customer/job/quote/calendar/
+allocation/billing records survived restart and container replacement using the
+same named volume. Compose configuration validation also passed in CI. Docker
+remains unavailable locally; these are remote Linux-runner results.
+Next: container volume backup and restore validation.
