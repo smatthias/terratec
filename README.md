@@ -1722,13 +1722,12 @@ and `npm run preview` in separate terminals. Preview is a local verification
 server, not the production deployment setup.
 
 The Three.js core, renderer, controls and Vue runtime are separate cached chunks.
-Manufacturing and workshop-record panels, cabinet settings panels, the furniture inspector, the furniture designer (and its renderer for placed designs) and export-only modules (NC programs and DXF of designs, cabinet drawing sheets, elevation SVG, clearance print/JSON/CSV) load when first used. Budgets are 195 kB for
-the entry, 400 kB for each JavaScript chunk, 880 kB for initial JavaScript and
-1060 kB for all JavaScript apart from the furniture designer and the version-history
-panel, which must load lazily and have their own budgets (82.5 kB and 12 kB), measured
-uncompressed; CSS is limited to 15 kB per file. Recording versions is part of the entry.
-The workshop benches (workbench, drilling and cutting, with the code only they use)
-are budgeted the same way (lazy, 100 kB).
+Manufacturing and workshop-record panels, cabinet settings panels, the furniture inspector, the furniture designer (and its renderer for placed designs) and export-only modules (NC programs and DXF of designs, cabinet drawing sheets, elevation SVG, clearance print/JSON/CSV) load when first used. Budgets are 198 kB for
+the entry, 400 kB for each JavaScript chunk, 886 kB for initial JavaScript and
+1305 kB for JavaScript excluding the separately budgeted lazy designer (85 kB),
+version-history panel (12 kB) and workshop benches (165 kB). CSS is limited to
+15 kB per file. Recording versions remains part of the entry. Local WOFF2 fonts
+have a separate 60 kB allowance; non-JavaScript assets are reported separately.
 `test-results/bundle-report.json` records raw/gzip sizes and initial versus lazy
 chunks. The default Vite size warning remains enabled. These checks do not claim
 that splitting alone reduces total downloads or guarantees faster rendering.

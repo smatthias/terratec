@@ -1,21 +1,23 @@
 # TerraTec progress
 
-Overall: **approximately 93% across the full roadmap** (equal-weight mean of milestone estimates, rounded). These percentages are planning estimates, not test coverage or production readiness. The wider roadmap includes future assisted design and TerraFlux work.
+Overall: **approximately 94% across the full roadmap** (equal-weight mean of milestone estimates, rounded). These percentages are planning estimates, not test coverage or production readiness. The wider roadmap includes future assisted design and TerraFlux work.
 
 | Milestone | Done | Current capability / improvement | Next step |
 | --- | ---: | --- | --- |
 | Project foundation | 97% | Shared startup configuration, native-core and storage diagnostics | Broader platform validation |
 | Design workspace | 97% | Room/constraint editing and verified source preview with selection, isolation and camera controls | Complete workflow and platform validation |
 | Parametric geometry | 93% | Locked points, fixed lengths and parallel/perpendicular wall relationships with bounded solving and schema-9 persistence | Topology-changing repair previews and more complex solver cases |
-| Building design | 99% → (from 99%) | Read-only archived cost verification in UI/CLI with independent priced, missing, zero and blocked compatibility files | Broader building workflow and geometry validation |
+| Building design | 99% | Read-only archived cost verification in UI/CLI with independent priced, missing, zero and blocked compatibility files | Broader building workflow and geometry validation |
 | Interiors and furniture | 88% | Cabinet/furniture editing, placement and workshop benches | Verify complete editing workflows |
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
-| Manufacturing | 96% ↑ (from 95%) | Per-panel/face fixture scopes and source-bound printable setup sheets | Controller-specific validation and real-machine dry runs |
-| Distributed production | 93% ↑ (from 91%) | Portable allocation archives with checksum/replay checks and read-only UI/CLI source comparison | Resource-level scheduling and operational validation |
-| Customer and business tools | 89% ↑ (from 87%) | Verified empty-store billing recovery with revision checks and exclusive publication | Provider-specific mappings and interoperability validation |
+| Manufacturing | 96% | Per-panel/face fixture scopes and source-bound printable setup sheets | Controller-specific validation and real-machine dry runs |
+| Distributed production | 93% | Portable allocation archives with checksum/replay checks and read-only UI/CLI source comparison | Resource-level scheduling and operational validation |
+| Customer and business tools | 89% | Verified empty-store billing recovery with revision checks and exclusive publication | Provider-specific mappings and interoperability validation |
 | Assisted design | 95% | Complete local producer/review/application/receipt regression with CLI/UI verification and recorded evidence | Confirm browser CI; live external-provider integration remains future work |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
-| Release readiness | 90% ↑ (from 86%) | Docker/Compose packaging with passing container build, health and named-volume recovery CI | Container volume backup/restore validation |
+| Release readiness | 100% ↑ (from 99%) | Planned local Linux delivery scope verified: checksum/archive recovery, single-origin packaged UI, full production-browser suite and containers | Maintain release regression checks; wider platform coverage remains separate |
+
+Release readiness tracks the planned local Linux archive/container verification scope. Wider product work and additional platforms remain under their respective milestones.
 
 The dated entries below record historical increments; their pending checks and measurements describe those revisions, not the current head. Current native/browser validation is summarized in the latest increments.
 
@@ -1100,3 +1102,17 @@ Font packaging exposed a bundle-report issue: non-JavaScript manifest assets had
 been counted as JavaScript. The report now separates asset types, preserves all
 existing JS limits and applies a 60 kB local-font allowance (55.2 kB measured).
 Production static serving includes WOFF2 MIME and readable license text.
+
+
+Packaged-browser and local-font completion: both Foundation runs 47408452245 and
+47408440395 passed for 65252f5, including packaged and full production-browser
+suites, 852 Node tests, native checks, build budgets, checksums and extracted
+recovery. Both Container runs 47408452220 and 47408440471 passed. The new browser
+case exercised real geometry/save/load, lazy furniture creation, JSON export and
+fresh-context persistence after restart, with local WOFF2 loading and zero
+external HTTP origins. Desktop/mobile screenshots and package-browser.json are
+in CI artifacts. Release readiness advances from 99% to 100% for the planned
+local Linux delivery scope; overall remains approximately 94%. Additional
+platforms and the other product milestones remain independently scoped.
+
+Next: complete furniture editing → room placement → save/reload verification.
