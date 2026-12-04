@@ -506,3 +506,9 @@ recovery, establish authenticity, compare current runtime fingerprints or enforc
 report freshness. Its effect is to keep an additional copy when needed. Omit
 the policy options for the existing count-based behavior; a policy plan cannot
 be reused as an ordinary plan or vice versa.
+
+Extracted-package recovery tools and the shipped standalone `RECOVERY.md` guide
+passed Foundation package checks in runs `47396759365` and `47396744512` for
+`420ec25`. Container checks `47396759413` and `47396744616` also passed. The
+extracted commands ran from outside the application without a node_modules
+directory, preserving the reported recovery archive during protected retention.

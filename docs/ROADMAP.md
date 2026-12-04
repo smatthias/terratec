@@ -1049,4 +1049,13 @@ isolated synthetic fixtures.
 Release archives now include a standalone RECOVERY.md guide linked from INSTALL.
 Package smoke will invoke the extracted archive/drill/inventory/protected-retention
 CLIs from outside the application directory, without npm installation or a source
-checkout at the install location. Validation pending.
+checkout at the install location. Both Foundation runs 47396759365 and
+47396744512 passed the extracted-package checks for 420ec25, and both Container
+runs 47396759413 and 47396744616 passed runtime recovery/protection checks. All
+844 Node tests passed in CI. Current full browser jobs remain in progress;
+frontend source is unchanged. Release readiness advances from 97% to 98%; the
+rounded overall roadmap estimate remains 94%. Package evidence includes the
+included guide, archive verification, saved drill report, inventory link and
+reviewed protected deletion of only a synthetic middle archive.
+
+Next: release archive checksums verified before extraction.
