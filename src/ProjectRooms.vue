@@ -18,7 +18,7 @@ function add() {
 </script>
 <template>
   <fieldset class="project-rooms" :disabled="disabled" aria-label="Project rooms"><legend>Rooms · {{ rooms.length }}/{{ MAX_ROOMS }}</legend>
-    <label>Active room<select :value="active" @change="edit(()=>switchProjectRoom(project,$event.target.value),'Room switched')"><option v-for="room in rooms" :key="room.id" :value="room.id">{{ room.name }}</option></select></label>
+    <label>Active room<select aria-label="Active room" :value="active" @change="edit(()=>switchProjectRoom(project,$event.target.value),'Room switched')"><option v-for="room in rooms" :key="room.id" :value="room.id">{{ room.name }}</option></select></label>
     <label>Room name<input v-model="rename" maxlength="60"></label><button @click="edit(()=>renameProjectRoom(project,active,rename),'Room renamed')">Rename room</button>
     <label>New room name<input v-model="name" maxlength="60" placeholder="Next room"></label><button :disabled="rooms.length>=MAX_ROOMS" @click="add">Add room</button>
     <fieldset><legend>Floor-plan placement</legend><label v-for="axis in ['x','z','rotation']" :key="axis">Room {{ axis==='rotation'?'rotation (degrees)':axis.toUpperCase()+' (m)' }}<input v-model.number="placement[axis]" type="number" :min="axis==='rotation'?-3600:-1000" :max="axis==='rotation'?3600:1000" :step="axis==='rotation'?15:.1"></label>
