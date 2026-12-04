@@ -8,14 +8,14 @@ Overall: **approximately 94% across the full roadmap** (equal-weight mean of mil
 | Design workspace | 97% | Room/constraint editing and verified source preview with selection, isolation and camera controls | Complete workflow and platform validation |
 | Parametric geometry | 93% | Locked points, fixed lengths and parallel/perpendicular wall relationships with bounded solving and schema-9 persistence | Topology-changing repair previews and more complex solver cases |
 | Building design | 99% | Read-only archived cost verification in UI/CLI with independent priced, missing, zero and blocked compatibility files | Broader building workflow and geometry validation |
-| Interiors and furniture | 88% | Cabinet/furniture editing, placement and workshop benches | Verify complete editing workflows |
+| Interiors and furniture | 90% ↑ (from 88%) | Packaged-browser verified part/material edits, placement, linked resize, atomic rejection and restart persistence | Multi-room placement and linked-design updates |
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
 | Manufacturing | 96% | Per-panel/face fixture scopes and source-bound printable setup sheets | Controller-specific validation and real-machine dry runs |
 | Distributed production | 93% | Portable allocation archives with checksum/replay checks and read-only UI/CLI source comparison | Resource-level scheduling and operational validation |
 | Customer and business tools | 89% | Verified empty-store billing recovery with revision checks and exclusive publication | Provider-specific mappings and interoperability validation |
 | Assisted design | 95% | Complete local producer/review/application/receipt regression with CLI/UI verification and recorded evidence | Confirm browser CI; live external-provider integration remains future work |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
-| Release readiness | 100% ↑ (from 99%) | Planned local Linux delivery scope verified: checksum/archive recovery, single-origin packaged UI, full production-browser suite and containers | Maintain release regression checks; wider platform coverage remains separate |
+| Release readiness | 100% | Planned local Linux delivery scope verified: checksum/archive recovery, single-origin packaged UI, full production-browser suite and containers | Maintain release regression checks; wider platform coverage remains separate |
 
 Release readiness tracks the planned local Linux archive/container verification scope. Wider product work and additional platforms remain under their respective milestones.
 
@@ -1125,4 +1125,12 @@ design, applies room transforms, verifies atomic rejection of an invalid move,
 resizes a linked design and rejects an out-of-room design edit. It then checks
 the entire saved project through JSON export and a fresh-context reload after
 server restart. Placed-design apply feedback names the actual item type.
-Validation pending; milestone estimates unchanged.
+Packaged-browser verification passed for 1f99f79 in Foundation run 47414596519.
+The initial part selector also matched machining features; the corrected selector
+targets part headers. All 852 Node tests, native checks, build budgets and extracted
+package recovery passed. Both Container runs 47414596484 and 47414579023 passed.
+Interiors and furniture advances from 88% to 90%; overall remains approximately
+94%. Foundation run 47414596519 passed the full production-browser regression
+and all remaining checks for 1f99f79.
+
+Next: multi-room placement and linked-design updates.
