@@ -1,0 +1,9 @@
+{
+  "application": "LibreCAD",
+  "version": "2.2.1.5",
+  "platform": "linux-x86_64",
+  "release": "https://github.com/LibreCAD/LibreCAD/releases/tag/v2.2.1.5",
+  "url": "https://github.com/LibreCAD/LibreCAD/releases/download/v2.2.1.5/LibreCAD-v2.2.1.5-x86_64.AppImage",
+  "sha256": "0889296c62cd852df5ae6f559b840ec94a10b4e8514f0cbb04115e19fe74561f",
+  "bytes": 41607480
+}

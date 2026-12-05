@@ -1,0 +1,14 @@
+.git
+.codex
+node_modules
+build
+build-*
+cmake-build-*
+data
+dist
+release
+test-results
+.env
+.env.*
+*.log
+backups

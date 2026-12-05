@@ -235,6 +235,7 @@ export function validateDesign(design) {
   const parts=design.parts.map(part=>validatePart(part,layerIds));
   for(const feature of parts.flatMap(part=>part.features??[])) {if(featureIds.has(feature.id)) throw Error('Feature IDs must be unique');featureIds.add(feature.id);}
   const cam=design.cam===undefined?undefined:validateCam(design.cam);
+  for(const f of cam?.machine?.fixtures??[])if(f.partId&&!parts.some(p=>p.id===f.partId&&p.shape==='panel'))throw Error('Machine fixture references a missing panel');
   // Optional sheet stock for nesting the design's panels (defaults as for cabinets).
   if(design.stock!==undefined&&(!design.stock||typeof design.stock!=='object'||Array.isArray(design.stock))) throw Error('Design sheet stock is invalid');
   const stock=design.stock===undefined?undefined:validateStock(design.stock);

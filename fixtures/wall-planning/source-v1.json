@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 11,
+  "presets": [],
+  "workshopProfiles": [],
+  "units": "m",
+  "name": "Frozen wall planning",
+  "room": {
+    "width": 6,
+    "depth": 4,
+    "height": 2.5,
+    "outline": [
+      {
+        "x": -3,
+        "z": -2
+      },
+      {
+        "x": 3,
+        "z": -2
+      },
+      {
+        "x": 3,
+        "z": 2
+      },
+      {
+        "x": -3,
+        "z": 2
+      }
+    ],
+    "openings": [],
+    "furniture": []
+  },
+  "rooms": [
+    {
+      "id": "room-1",
+      "name": "Room 1",
+      "room": {
+        "width": 6,
+        "depth": 4,
+        "height": 2.5,
+        "outline": [
+          {
+            "x": -3,
+            "z": -2
+          },
+          {
+            "x": 3,
+            "z": -2
+          },
+          {
+            "x": 3,
+            "z": 2
+          },
+          {
+            "x": -3,
+            "z": 2
+          }
+        ],
+        "openings": [],
+        "furniture": []
+      }
+    },
+    {
+      "id": "room-next",
+      "name": "Next",
+      "room": {
+        "width": 6,
+        "depth": 4,
+        "height": 2.5,
+        "outline": [
+          {
+            "x": -3,
+            "z": -2
+          },
+          {
+            "x": 3,
+            "z": -2
+          },
+          {
+            "x": 3,
+            "z": 2
+          },
+          {
+            "x": -3,
+            "z": 2
+          }
+        ],
+        "openings": [],
+        "furniture": []
+      },
+      "placement": {
+        "x": 6,
+        "z": 0,
+        "rotation": 0
+      }
+    }
+  ],
+  "activeRoomId": "room-next"
+}

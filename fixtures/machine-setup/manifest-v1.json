@@ -1,0 +1,9 @@
+{
+  "format": "terratec-machine-setup-fixtures",
+  "version": 1,
+  "provenance": "Hand-specified geometry and expected issue identities. Python JSON/SHA-256; no TerraTec CAM generator used to derive expected vectors.",
+  "files": {
+    "vectors-v1.json": "c05cec96527d3603df3e8e696e13d3262fdd4e978c23e5af0551d7a556623dcc",
+    "design-v1.json": "93c005f6062bc5e198cf21092647d50df57296eca5e6650df54f8b5dff3316ca"
+  }
+}

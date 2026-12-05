@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 6,
+  "presets": [],
+  "workshopProfiles": [],
+  "units": "m",
+  "name": "Adapter interoperability",
+  "room": {
+    "width": 6,
+    "depth": 4,
+    "height": 3,
+    "outline": [
+      {
+        "x": -3,
+        "z": -2
+      },
+      {
+        "x": 3,
+        "z": -2
+      },
+      {
+        "x": 3,
+        "z": 2
+      },
+      {
+        "x": -3,
+        "z": 2
+      }
+    ],
+    "openings": [],
+    "furniture": []
+  }
+}

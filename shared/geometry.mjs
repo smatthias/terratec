@@ -15,10 +15,13 @@ export function validateOutline(outline) {
     [p.x,p.z].every(v => typeof v === 'number' && Number.isFinite(v) && Math.abs(v)<=1000)))
     throw Error(`Room needs ${MIN_WALLS}–${MAX_WALLS} corners with finite coordinates between -1000 and 1000 m`);
   const b=bounds(outline),n=outline.length;
-  if (b.width<.1 || b.depth<.1 || b.width>1000 || b.depth>1000) throw Error('Room span must be between 0.1 and 1000 m');
+  if ([b.width,b.depth].some(span=>span<.1-1e-9 || span>1000+1e-9)) throw Error('Room span must be between 0.1 and 1000 m');
   for(let i=0;i<n;i++) {
-    const a=outline[i], b=outline[(i+1)%n], c=outline[(i+2)%n];
-    if(Math.hypot(b.x-a.x,b.z-a.z)<.1-1e-9 || (b.x-a.x)*(c.z-b.z)-(b.z-a.z)*(c.x-b.x)<=1e-8)
+    const a=outline[i], b=outline[(i+1)%n],dx=b.x-a.x,dz=b.z-a.z;
+    // Local turns alone admit multiply wound stars; require every vertex
+    // to remain on the interior side of every edge as well.
+    if(Math.hypot(dx,dz)<.1-1e-9 ||
+      outline.some((p,j)=>j!==i&&j!==(i+1)%n&&dx*(p.z-a.z)-dz*(p.x-a.x)<=1e-8))
       throw Error('Corners must form a convex room in clockwise plan order, with walls at least 0.1 m long');
   }
   return outline.map(({x,z})=>({x,z}));

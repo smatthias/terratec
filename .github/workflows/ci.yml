@@ -21,7 +21,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: terratec-linux-release
-          path: release/*.tar.gz
+          path: |
+            release/*.tar.gz
+            release/*.tar.gz.sha256
+            release/verify-release.mjs
+            release/VERIFY.txt
       # Playwright's Chromium, cached per lockfile (a new Playwright version downloads its
       # own build); the install step still adds the system libraries it needs.
       - uses: actions/cache@v4
@@ -29,6 +33,14 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-ubuntu-22.04-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
       - run: npm run test:browser:install
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install ezdxf==1.4.5
+      - run: sudo apt-get install -y poppler-utils xvfb xauth
+      - run: python tools/prepare_librecad.py "$RUNNER_TEMP/terratec-librecad"
+      - run: npm run test:browser:package
+      - run: xvfb-run -a node scripts/check-building-dxf.mjs --input test-results/r05-ui-building.dxf --python python
       - run: npm run test:browser:production
       - uses: actions/upload-artifact@v4
         if: always()

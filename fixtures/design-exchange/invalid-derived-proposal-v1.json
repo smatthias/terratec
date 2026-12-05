@@ -1,0 +1,43 @@
+{
+  "format": "terratec-design-proposal",
+  "version": 1,
+  "source": {
+    "projectSha256": "1e60028f16efb1187ad6bb984c85d1d5cca26c3adc0fcafe32dbe536a0b131c2",
+    "roomId": "room-1"
+  },
+  "request": {
+    "version": 1,
+    "units": "m",
+    "roomId": "room-1",
+    "commands": [
+      {
+        "op": "move-wall",
+        "wall": "north",
+        "distance": 0.5
+      },
+      {
+        "op": "add-opening",
+        "opening": {
+          "id": "fixture-door",
+          "type": "door",
+          "wall": "north",
+          "offset": 1,
+          "width": 0.9,
+          "height": 2,
+          "sill": 0
+        }
+      },
+      {
+        "op": "lock-point",
+        "corner": "south-west"
+      },
+      {
+        "op": "set-length",
+        "wall": "south",
+        "length": 6
+      }
+    ]
+  },
+  "resultSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "proposalSha256": "e11b153052c5a83cb655008d90ba4ee70867889dd1b233f7f9a95bc5fdd13cf4"
+}

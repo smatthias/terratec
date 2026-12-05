@@ -1,0 +1,22 @@
+name: Container checks
+on: [push, pull_request]
+jobs:
+  docker:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: docker compose config --quiet
+      - run: npm run test:docker
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: container-smoke-evidence
+          path: |
+            test-results/docker-smoke.json
+            test-results/volume-backup.ttbackup.gz
+            test-results/restore-drill.json
+          if-no-files-found: ignore

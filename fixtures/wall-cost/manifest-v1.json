@@ -1,0 +1,92 @@
+{
+  "format": "terratec-wall-cost-fixtures",
+  "version": 1,
+  "provenance": "Hand-specified 80 m² Block / 10 m² Brick, volumes 10 / 2.5 m³, purchase 11 / 3 m³, line amounts 1100 / 600 AUD cents. Python standard-library JSON/SHA-256; no TerraTec exporter used.",
+  "source": "../wall-planning/source-v1.json",
+  "files": {
+    "priced-settings-v1.json": "43cb7c2ce329bd79ce0a8f583756a97125c5f38b26b6ce2b7ff8de09438a43e1",
+    "missing-settings-v1.json": "3b41d36f2723af7a37f2a72c9435088e7ad20e907a27db3f560133d6757858a6",
+    "zero-settings-v1.json": "d0b3c7b9dd25c9958bc6942eb65c86830df942b99e4cefcd8cdf5489b7eef0c7",
+    "conflict-settings-v1.json": "fb2c2f47c2a469cc2bddfcd435b7bfbb906a9d25ed9b82a2e2398d4571e889b9",
+    "invalid-checksum-v1.json": "53150df4d808cb7467ff775349d78202235c076d72e57668385281b43a937edb",
+    "invalid-estimate-v1.json": "773fc8176ecbdcb01175d3d00eb628135b0a816f0eb1b67d7c505df320af1108"
+  },
+  "cases": [
+    {
+      "name": "priced",
+      "file": "priced-settings-v1.json",
+      "report": {
+        "format": "terratec-wall-cost-verification",
+        "version": 1,
+        "status": "consistent",
+        "sourceSha256": "0138e036e89484ac8f88de7e9031e4eb2e90c256390a416d51b9f8a92557ed40",
+        "planningSha256": "9f89894fc9e212e0ee0b468105a1d499866a1890762f915d93292fd5ba520663",
+        "settingsSha256": "5de0861c1b15f4a24ccfa03250d01284e315cdba0fa4b52e23aa2e1643780546",
+        "currency": "AUD",
+        "estimateStatus": "available",
+        "quantityStatus": "available",
+        "assignmentCount": 2,
+        "rateCount": 2,
+        "missingRateGroups": 0,
+        "totalCents": 1700
+      }
+    },
+    {
+      "name": "missing",
+      "file": "missing-settings-v1.json",
+      "report": {
+        "format": "terratec-wall-cost-verification",
+        "version": 1,
+        "status": "consistent",
+        "sourceSha256": "0138e036e89484ac8f88de7e9031e4eb2e90c256390a416d51b9f8a92557ed40",
+        "planningSha256": "9f89894fc9e212e0ee0b468105a1d499866a1890762f915d93292fd5ba520663",
+        "settingsSha256": "a1ccec2a6fe2468d1bb8a9b85d15ab124356a3148cf293f22a5c33b679bbfda0",
+        "currency": "AUD",
+        "estimateStatus": "incomplete-rates",
+        "quantityStatus": "available",
+        "assignmentCount": 2,
+        "rateCount": 1,
+        "missingRateGroups": 1,
+        "totalCents": null
+      }
+    },
+    {
+      "name": "zero",
+      "file": "zero-settings-v1.json",
+      "report": {
+        "format": "terratec-wall-cost-verification",
+        "version": 1,
+        "status": "consistent",
+        "sourceSha256": "0138e036e89484ac8f88de7e9031e4eb2e90c256390a416d51b9f8a92557ed40",
+        "planningSha256": "9f89894fc9e212e0ee0b468105a1d499866a1890762f915d93292fd5ba520663",
+        "settingsSha256": "33b2407e026f941115ed6b2b701df5c7c852930cb6a4a1b6229b61aa25ce9cb0",
+        "currency": "AUD",
+        "estimateStatus": "available",
+        "quantityStatus": "available",
+        "assignmentCount": 2,
+        "rateCount": 2,
+        "missingRateGroups": 0,
+        "totalCents": 0
+      }
+    },
+    {
+      "name": "conflict",
+      "file": "conflict-settings-v1.json",
+      "report": {
+        "format": "terratec-wall-cost-verification",
+        "version": 1,
+        "status": "consistent",
+        "sourceSha256": "0138e036e89484ac8f88de7e9031e4eb2e90c256390a416d51b9f8a92557ed40",
+        "planningSha256": "db30454518432e0be79fa829ccfca1892b188777500fe07cf3388696bf5e0168",
+        "settingsSha256": "9df8ad6da6ffbdc3c9fd3ff697abb4601ef6d0dcaf5570fa16053e49ff37e116",
+        "currency": "AUD",
+        "estimateStatus": "withheld-quantities",
+        "quantityStatus": "conflicting-shared-profiles",
+        "assignmentCount": 1,
+        "rateCount": 2,
+        "missingRateGroups": 0,
+        "totalCents": null
+      }
+    }
+  ]
+}

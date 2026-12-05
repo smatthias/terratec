@@ -1,4 +1,4 @@
-import {validateConstraints} from './room-constraints.mjs';
+import {validateConstraints,constraintDiagnostics,CONSTRAINT_TOLERANCE} from './room-constraints.mjs';
 // Builds rooms from their walls. Each wall is an infinite line with a stable ID;
 // corner i is where wall i-1 meets wall i. Moving, exchanging or removing a
 // wall therefore redefines the neighbouring corners automatically, while every
@@ -65,10 +65,15 @@ function rebuild(room,lines,hosts,action) {
     const stored=validateWalls(walls,walls.length),geometry={outline,walls:stored};
     const {walls:_previous,...rest}=room;
     const openings=validateOpenings(rehostOpenings(room,geometry,hosts),geometry,room.height);
-    validateConstraints(room.constraints,geometry);
+    try {validateConstraints(room.constraints,geometry);} catch(error) {
+      // Retired identities cannot have a geometric residual in the new ring.
+      // Keep source wall references for inspection and mark them unbounded.
+      if(!error.constraintDiagnostic){const rows=(room.constraints??[]).flatMap(constraint=>{let row;try{[row]=constraintDiagnostics({...geometry,constraints:[constraint]});}catch{[row]=constraintDiagnostics({...room,constraints:[constraint]});row={...row,residual:Infinity,satisfied:false};}return !row.satisfied||constraint.type==='point'?[row]:[];});error.constraintDiagnostic={code:'construction-topology-conflict',iterations:0,tolerance:CONSTRAINT_TOLERANCE,rows,affectedWalls:[...new Set(rows.flatMap(r=>r.walls))],pinnedCorners:[]};}
+      throw error;
+    }
     const furniture=validateFurniture(room.furniture??[],outline,room.height);
     return {...rest,width,depth,outline,...(stored?{walls:stored}:{}),openings,furniture};
-  } catch(error) { throw Error(`Cannot ${action}: ${error.message}`); }
+  } catch(error) {const wrapped=new Error(`Cannot ${action}: ${error.message}`);if(error.constraintDiagnostic)wrapped.constraintDiagnostic=error.constraintDiagnostic;throw wrapped;}
 }
 function lineIndex(lines,wall) {
   const index=lines.findIndex(line=>line.id===wall);

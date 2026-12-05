@@ -1,0 +1,11 @@
+{
+  "format": "terratec-wall-profile-plan",
+  "version": 1,
+  "sourceSha256": "0138e036e89484ac8f88de7e9031e4eb2e90c256390a416d51b9f8a92557ed40",
+  "defaultProfile": {
+    "material": "Block",
+    "thicknessM": 0.125
+  },
+  "assignments": [],
+  "planSha256": "725fba8e5016ab9bf713ba73de4f44095aca59403b0e7e97b453dcfeb5d058a8"
+}

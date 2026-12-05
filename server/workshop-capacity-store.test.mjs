@@ -26,3 +26,6 @@ test('capacity API validates payloads, methods, media types and save revisions',
  assert.equal((await put({expectedRevision:0,workshops:[{name:'Berlin',sheetsPerDay:8}]})).status,200);assert.equal((await put({expectedRevision:0,workshops:[]})).status,409);
  assert.equal((await fetch(url,{method:'PUT',headers:{'Content-Type':'application/json'},body:'['+' '.repeat(17000)})).status,413);
 });
+test('working calendars persist with revision checks and invalid calendar saves leave bytes unchanged',async t=>{
+ const dir=await setup(t),store=workshopCapacityStore(dir),calendar={workingDays:[5,1],closedDates:['2026-12-25']};await store.save({expectedRevision:0,workshops:[{name:'Berlin',sheetsPerDay:4,calendar}]});const record=await workshopCapacityStore(dir).read();assert.deepEqual(record.workshops[0].calendar,{workingDays:[1,5],closedDates:['2026-12-25']});const file=join(dir,'workshop-capacity.json'),before=await readFile(file,'utf8');await assert.rejects(()=>store.save({expectedRevision:1,workshops:[{name:'Berlin',sheetsPerDay:4,calendar:{workingDays:[],closedDates:[]}}]}),e=>e.status===400);await assert.rejects(()=>store.save({expectedRevision:0,workshops:record.workshops}),e=>e.status===409);assert.equal(await readFile(file,'utf8'),before);
+});
