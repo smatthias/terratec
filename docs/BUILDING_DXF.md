@@ -75,8 +75,9 @@ that arbitrary CAD geometry can reconstruct a TerraTec project.
 Independent fixture: [independent-roundtrip-v1.dxf](../fixtures/building-dxf/independent-roundtrip-v1.dxf)
 was read/audited/resaved by ezdxf 1.4.5 from the exported
 [three-room source](../fixtures/building-acceptance/source-v1.json), not rewritten
-by the TerraTec verifier. Compatibility is still pending the actual CI consumer
-run and full regression; R05 is not accepted yet.
+by the TerraTec verifier. Compatibility passed the actual CI consumer and full regression at `1faf092`.
+R05 is accepted for the scoped working target; see [R05_ACCEPTANCE.md](R05_ACCEPTANCE.md).
+R01 product confirmation remains open.
 
 ## Primary format/consumer references
 
