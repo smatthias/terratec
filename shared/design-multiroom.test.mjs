@@ -68,3 +68,24 @@ test('cross-room cut and paste have independent undo/redo and preserve design li
  p=switchProjectRoom(redone.project,'room-1');const restored=travelRoomHistory(p,cutHistory,'undo');assert.deepEqual(restored.project.room,sourceBefore);assert.equal(restored.project.rooms[1].room.furniture.length,2);
  const recut=travelRoomHistory(restored.project,restored.history,'redo');assert.equal(recut.project.room.furniture.length,0);assert.deepEqual(parseProjectJson(serializeProjectJson(recut.project)),recut.project);
 });
+
+test('mixed cabinet/design Plan paste preserves rigid spacing, rotation and current links',()=>{
+ const p=fixture(),design=p.furnitureDesigns[0],cabinet={id:'cabinet',type:'cabinet',name:'Cabinet',width:.8,depth:.5,height:.9,thickness:.018,shelves:1,x:-1,z:.25,rotation:90};
+ const source={...p.room,furniture:[...p.room.furniture,cabinet]},clipboard=copyFurniture(source,['studio-copy','cabinet']),before=structuredClone(clipboard);
+ const destination=addProjectRoom(p,{id:'room-empty',name:'Empty'}).room;let n=0;
+ const result=pasteFurniture(destination,clipboard,{makeId:()=>`mixed-${++n}`,designs:p.furnitureDesigns,point:{x:.13,z:.13},spacing:.25});
+ const [placed,cab]=result.room.furniture;assert.equal(placed.designId,design.id);assert.equal(cab.type,'cabinet');assert.equal(cab.rotation,90);
+ assert.equal(placed.x-cab.x,2);assert.equal(placed.z-cab.z,-.25);assert.equal(placed.name,'Shared cabinet (copy)');assert.equal(cab.name,'Cabinet (copy)');
+ assert.deepEqual(clipboard,before);assert.equal(destination.furniture.length,0);
+ const invalid=()=>pasteFurniture(destination,clipboard,{makeId:()=>`invalid-${++n}`,designs:p.furnitureDesigns,point:{x:3,z:0}});
+ assert.throws(invalid,/Cannot paste here/);assert.equal(destination.furniture.length,0);assert.deepEqual(clipboard,before);
+});
+
+test('a stale mixed group that now overlaps is rejected before any item can be pasted',()=>{
+ const p=fixture(),design=p.furnitureDesigns[0];
+ const placed={...p.room.furniture[0],x:0,z:0},cabinet={id:'cabinet',type:'cabinet',name:'Neighbour',width:.8,depth:.5,height:.9,thickness:.018,shelves:1,x:0,z:.7,rotation:0};
+ const clipboard=copyFurniture({...p.room,furniture:[placed,cabinet]},['studio-copy','cabinet']),before=structuredClone(clipboard);
+ const expanded=updatePart(design,design.parts[0].id,{length:1200}),destination=addProjectRoom(p,{id:'room-empty',name:'Empty'}).room;
+ assert.throws(()=>pasteFurniture(destination,clipboard,{makeId:(()=>{let n=0;return ()=>`overlap-${++n}`;})(),designs:[expanded],point:{x:0,z:0}}),/overlap/);
+ assert.equal(destination.furniture.length,0);assert.deepEqual(clipboard,before);
+});

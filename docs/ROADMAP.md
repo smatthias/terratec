@@ -1182,3 +1182,17 @@ browser suite, native checks, all 857 Node tests, bundle budgets and extracted-
 package recovery. Container run 47508474251 passed.
 
 Next: mixed cabinet/design group transfers and Plan placement.
+
+
+### Mixed furniture groups and Plan placement
+
+New model regressions verify cabinet/design group translation, rotations, names
+and design links at a snapped Plan point, boundary rejection and an internally
+overlapping mixed group after a linked design grows. Inputs remain unchanged.
+
+The packaged browser check adds a cabinet through a real Plan click, copies the
+mixed three-item group into another room, rejects an out-of-room click, cancels
+with Escape, retries successfully, verifies rigid offsets and per-room undo/redo,
+and checks the entire group after save/restart. No application behavior change
+was needed for these cases. Local and browser validation pending; percentages
+remain unchanged until the new workflow passes.
