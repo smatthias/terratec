@@ -5,7 +5,7 @@ import {placedDesignItem} from './design-placement.mjs';
 import {validateProject} from './project.mjs';
 import {addProjectRoom,switchProjectRoom,withActiveRoom} from './project-rooms.mjs';
 import {copyFurniture,cutFurniture,pasteFurniture,rotateFurniture} from './furniture-clipboard.mjs';
-import {createHistory,commitHistory} from './history.mjs';
+import {createHistory,commitHistory,undoHistory,redoHistory} from './history.mjs';
 import {travelRoomHistory} from './room-history.mjs';
 import {serializeProjectJson,parseProjectJson} from './project-json.mjs';
 
@@ -112,4 +112,28 @@ test('mixed quarter turns reject walls and inverse turns preserve links and dist
  for(let i=0;i<2;i++){assert.equal(restored.furniture[i].rotation,room.furniture[i].rotation);assert.equal(restored.furniture[i].designId,room.furniture[i].designId);}
  assert.deepEqual(restored.furniture,validateProject(withActiveRoom(p,room)).room.furniture);
  assert.ok(Math.abs(Math.hypot(...['x','z'].map(axis=>turned.furniture[0][axis]-turned.furniture[1][axis]))-2)<1e-8);
+});
+
+test('design history updates every placement and rejected redo leaves its cursor reusable',()=>{
+ let p=fixture();const original=p.furnitureDesigns[0],larger=updatePart(original,original.parts[0].id,{width:900});
+ let history=commitHistory(createHistory(original),larger);p=validateProject({...p,furnitureDesigns:[larger]});
+ assert.ok(p.rooms.every(entry=>entry.room.furniture[0].height===.9));
+ const undone=undoHistory(history);p=validateProject({...p,furnitureDesigns:[undone.present]});history=undone;
+ p=switchProjectRoom(p,'room-kitchen');p=validateProject(withActiveRoom(p,{...p.room,height:.8}));p=switchProjectRoom(p,'room-1');
+ const before=structuredClone(p),cursor=structuredClone(history),candidate=redoHistory(history);
+ assert.throws(()=>validateProject({...p,furnitureDesigns:[candidate.present]}),/Room “Kitchen” .*taller than the room/);assert.deepEqual(p,before);assert.deepEqual(history,cursor);
+ p=switchProjectRoom(p,'room-kitchen');p=validateProject(withActiveRoom(p,{...p.room,height:1}));
+ const retry=redoHistory(history);p=validateProject({...p,furnitureDesigns:[retry.present]});history=retry;
+ assert.equal(history.future.length,0);assert.ok(p.rooms.every(entry=>entry.room.furniture[0].height===.9));assert.deepEqual(parseProjectJson(serializeProjectJson(p)),p);
+});
+
+test('design undo can be blocked by another room without modifying its placements or cursor',()=>{
+ let p=fixture();const original=p.furnitureDesigns[0],larger=updatePart(original,original.parts[0].id,{width:900});
+ let history=commitHistory(createHistory(larger),original);p=validateProject({...p,furnitureDesigns:[original]});
+ p=switchProjectRoom(p,'room-kitchen');p=validateProject(withActiveRoom(p,{...p.room,height:.8}));p=switchProjectRoom(p,'room-1');
+ const before=structuredClone(p),cursor=structuredClone(history),candidate=undoHistory(history);
+ assert.throws(()=>validateProject({...p,furnitureDesigns:[candidate.present]}),/Room “Kitchen” .*taller than the room/);assert.deepEqual(p,before);assert.deepEqual(history,cursor);
+ p=switchProjectRoom(p,'room-kitchen');p=validateProject(withActiveRoom(p,{...p.room,height:1}));
+ const retry=undoHistory(history);p=validateProject({...p,furnitureDesigns:[retry.present]});history=retry;
+ assert.ok(p.rooms.every(entry=>entry.room.furniture[0].height===.9));assert.deepEqual(history.present,larger);assert.equal(history.future.length,1);
 });

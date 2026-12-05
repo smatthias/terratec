@@ -1227,3 +1227,18 @@ advances from 93% to 94%; overall remains approximately 95%. Foundation run
 47510218693 passed.
 
 Next: shared-design edit undo/redo across rooms.
+
+
+### Shared-design history across rooms
+
+New model regressions exercise undo and redo with linked placements in multiple
+rooms. Either direction can be rejected by an inactive room; project data and
+the history cursor stay unchanged so the exact step remains available after
+repairing that room.
+
+The packaged browser workflow edits a shared design, checks every placement,
+travels history after room switches, blocks both undo and redo through another
+room's height, repairs the room and retries the same step. It verifies complete
+snapshot equality after retry and save/restart, and confirms that fresh-session
+designer history starts empty. History remains session-only. No application
+behavior change was required. Validation pending; percentages unchanged.
