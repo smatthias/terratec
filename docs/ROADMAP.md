@@ -1203,3 +1203,18 @@ checks, build budgets and extracted-package recovery passed. Foundation run
 estimate remains 95%.
 
 Next: mixed-group rotation and collision recovery.
+
+
+### Mixed-group rotation and collision recovery
+
+Two new model regressions cover mixed cabinet/design quarter turns, obstacle and
+wall rejection, inverse turns, design-link preservation, history recovery and
+JSON persistence. A rejected rotation does not mutate its room or create a
+history entry.
+
+The packaged browser workflow adds a real obstacle, excludes it with a Plan
+Ctrl-click, rejects a rotation into it, verifies that undo removes the obstacle
+rather than a phantom rotation, exercises obstacle redo/undo, retries the mixed
+group rotation, checks the quarter-turn coordinates and retained IDs/links, then
+checks rotation undo/redo and the rotated room after save/restart. Application
+behavior is unchanged; validation pending and milestone estimates unchanged.

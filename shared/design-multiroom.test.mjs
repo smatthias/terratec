@@ -4,7 +4,7 @@ import {createDesign,updatePart} from './furniture-design-edit.mjs';
 import {placedDesignItem} from './design-placement.mjs';
 import {validateProject} from './project.mjs';
 import {addProjectRoom,switchProjectRoom,withActiveRoom} from './project-rooms.mjs';
-import {copyFurniture,cutFurniture,pasteFurniture} from './furniture-clipboard.mjs';
+import {copyFurniture,cutFurniture,pasteFurniture,rotateFurniture} from './furniture-clipboard.mjs';
 import {createHistory,commitHistory} from './history.mjs';
 import {travelRoomHistory} from './room-history.mjs';
 import {serializeProjectJson,parseProjectJson} from './project-json.mjs';
@@ -88,4 +88,28 @@ test('a stale mixed group that now overlaps is rejected before any item can be p
  const expanded=updatePart(design,design.parts[0].id,{length:1200}),destination=addProjectRoom(p,{id:'room-empty',name:'Empty'}).room;
  assert.throws(()=>pasteFurniture(destination,clipboard,{makeId:(()=>{let n=0;return ()=>`overlap-${++n}`;})(),designs:[expanded],point:{x:0,z:0}}),/overlap/);
  assert.equal(destination.furniture.length,0);assert.deepEqual(clipboard,before);
+});
+
+test('mixed rotation rejects a collision without consuming history; removing the obstacle allows retry',()=>{
+ const p=fixture(),placed={...p.room.furniture[0],x:1,z:0},cabinet={id:'rot-cab',type:'cabinet',name:'Rotating cabinet',width:1.2,depth:.5,height:.9,thickness:.018,shelves:1,x:-1,z:0,rotation:0};
+ const clean={...p.room,furniture:[placed,cabinet]},blocker={...cabinet,id:'blocker',name:'Obstacle',width:.3,depth:.3,x:-.15,z:-1.15};
+ const blocked={...clean,furniture:[...clean.furniture,blocker]},before=structuredClone(blocked),history=commitHistory(createHistory(clean),blocked);
+ assert.throws(()=>rotateFurniture(blocked,['studio-copy','rot-cab'],90),/overlap/);assert.deepEqual(blocked,before);
+ const project=validateProject(withActiveRoom(p,blocked)),recovered=travelRoomHistory(project,history,'undo');assert.deepEqual(recovered.project.room,validateProject(withActiveRoom(p,clean)).room);
+ const rotated=rotateFurniture(recovered.project.room,['studio-copy','rot-cab'],90);const [designItem,cab]=rotated.furniture;
+ assert.deepEqual([designItem.x,designItem.z,designItem.rotation],[-.15,-1.15,90]);assert.deepEqual([cab.x,cab.z,cab.rotation],[-.15,.85,90]);assert.equal(designItem.designId,placed.designId);
+ const applied=validateProject(withActiveRoom(recovered.project,rotated)),rotHistory=commitHistory(recovered.history,applied.room);
+ const undone=travelRoomHistory(applied,rotHistory,'undo');assert.deepEqual(undone.project,recovered.project);const redone=travelRoomHistory(undone.project,undone.history,'redo');assert.deepEqual(redone.project,applied);assert.deepEqual(parseProjectJson(serializeProjectJson(applied)),applied);
+});
+
+test('mixed quarter turns reject walls and inverse turns preserve links and distances',()=>{
+ const p=fixture(),placed={...p.room.furniture[0],x:1,z:0},cabinet={id:'rot-cab',type:'cabinet',name:'Cabinet',width:1.2,depth:.5,height:.9,thickness:.018,shelves:1,x:-1,z:0,rotation:0};
+ const room={...p.room,furniture:[placed,cabinet]},narrow={...room,depth:2,outline:[{x:-3,z:-1},{x:3,z:-1},{x:3,z:1},{x:-3,z:1}]},before=structuredClone(narrow);
+ assert.throws(()=>rotateFurniture(narrow,['studio-copy','rot-cab'],90),/fit inside the room/);assert.deepEqual(narrow,before);
+ const turned=rotateFurniture(room,['studio-copy','rot-cab'],90),restored=rotateFurniture(turned,['studio-copy','rot-cab'],-90);
+ // Quarter turns preserve the bounding-box pivot; the inverse restores the
+ // complete normalized furniture, including dimensions, names and links.
+ for(let i=0;i<2;i++){assert.equal(restored.furniture[i].rotation,room.furniture[i].rotation);assert.equal(restored.furniture[i].designId,room.furniture[i].designId);}
+ assert.deepEqual(restored.furniture,validateProject(withActiveRoom(p,room)).room.furniture);
+ assert.ok(Math.abs(Math.hypot(...['x','z'].map(axis=>turned.furniture[0][axis]-turned.furniture[1][axis]))-2)<1e-8);
 });
