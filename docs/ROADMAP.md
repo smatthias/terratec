@@ -2,7 +2,7 @@
 
 Overall: **approximately 95% — inherited planning estimate, not a validated remaining-effort estimate**. The audit found stale gap descriptions and major unclosed integrations. Freeze these percentages until R01 establishes the acceptance baseline in [FINISH_CHECKLIST.md](FINISH_CHECKLIST.md).
 
-**Proposed finish plan: 18 open work packages, 0/18 finally accepted against the new checklist.** This counter measures final acceptance, not absence of implemented functionality. A package can span several development batches.
+**Finish plan: 18 work packages total, 1/18 accepted, 17 remaining.** This counter measures final acceptance, not absence of implemented functionality. A package can span several development batches.
 
 | Milestone | Done | Current capability / improvement | Next step |
 | --- | ---: | --- | --- |
@@ -1283,3 +1283,15 @@ only the original. It then edits the surviving duplicate by keyboard at a narrow
 viewport, saves and reloads through a fresh browser context after process restart.
 The imported fixture keeps this case isolated from earlier smoke scenarios.
 No application change was needed yet. Acceptance pending CI; percentages frozen.
+
+
+### R02 accepted — local workspace/furniture lifecycle
+
+Foundation run 47539379745 passed for 663ee9d: 865 Node tests, native checks,
+build budgets, extracted-package recovery, fixture-based packaged UI lifecycle
+and the full production-browser regression. Container run 47539379802 passed.
+R02_ACCEPTANCE.md maps each scoped exit criterion to retained evidence, including
+real UI duplication, independent editing, last inactive reference deletion guard,
+confirmation reset, narrow keyboard controls and restart persistence. R02 is
+accepted: 1/18 packages complete, 17 remain. R01 remains in progress; milestone
+percentages stay frozen. Next: R03 solver/geometry boundary acceptance.

@@ -61,6 +61,6 @@ accepted release scope, ownership of external trials is named, and all excluded
 packages are explicitly accounted for in the finish count. It does not need a
 physical machine trial now; R15 remains a separate gate.
 
-**Next independent action: R02**, using the local acceptance fixture for shared
-furniture duplication, edit isolation, placement removal and safe deletion. Keep
-R01 In progress and R05–R16 choice-dependent work open as shown above.
+**R02 is accepted** with evidence in [R02_ACCEPTANCE.md](R02_ACCEPTANCE.md).
+Next independent action: **R03**, using the local solver bounds above. Keep R01
+In progress and choice-dependent integration work open as shown above.
