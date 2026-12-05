@@ -1261,3 +1261,13 @@ Added the proposed 18-package finish checklist with exit criteria, dependencies,
 external gates and evidence references. Corrected stale solver/provider follow-ups;
 no milestone percentage advances for this documentation audit. The percentages
 remain historical estimates until the acceptance baseline is fixed. Next: R01.
+
+
+### R01 concrete baseline — in progress
+
+Prepared RELEASE_BASELINE.md and a validated three-room/two-design acceptance
+fixture for the local workflow. Ubuntu 22.04/x64 and the locked Chromium tests
+remain the established delivery baseline. Machine/controller and billing/AI
+provider targets were requested; other wider target choices remain explicitly
+open. R01 is not accepted; the finish counter stays 0/18 and percentages stay
+frozen. Next independent work: R02 duplication/edit isolation and safe deletion.
