@@ -47,7 +47,9 @@ export function arcPoints(from,move,tolerance=.01) {
 
 // ---- ISO G-code dialects
 const ISO={
-  grbl:{start:u=>[`${u} G90 G17 G94`],comment:t=>`(${t})`,eol:'\n',end:['M30'],
+  // Select the documented G54 work frame and cancel inherited offsets before
+  // the first clearance move. These do not establish or measure physical zero.
+  grbl:{start:u=>['M5 M9',`${u} G90 G17 G94 G91.1 G40 G49 G80 G54`,'G92.1'],comment:t=>`(${t})`,eol:'\n',end:['M30'],
     tool:(t,label)=>[`M0 (Fit ${label} and set Z zero)`],dwell:(s)=>`G4 P${s.toFixed(1)}`},
   linuxcnc:{start:u=>[`G17 ${u} G40 G49 G80 G90 G94`],comment:t=>`(${t})`,eol:'\n',end:['M30'],
     tool:(t,label,z)=>[`T${t} M6 (${label})`,`G43 H${t}`],dwell:s=>`G4 P${s.toFixed(1)}`},

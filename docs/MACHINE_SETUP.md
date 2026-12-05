@@ -108,3 +108,25 @@ produce an explicit no-program notice. HTML escapes user text and requires no
 external assets. Open the downloaded HTML and print it; it does not certify
 machine/controller suitability. Source edits invalidate the report and prevent
 stale asynchronous sheet exports.
+
+## GRBL startup work frame
+
+GRBL NC export explicitly selects G54 before the first Z clearance move. It stops
+spindle/coolant (`M5 M9`), selects output units, absolute XYZ, XY plane,
+units-per-minute feed and incremental arc centres, cancels cutter compensation,
+tool-length compensation and canned motion, and clears the temporary G92 offset
+with `G92.1`. This prevents a previously selected G55–G59 frame, temporary offset
+or dynamic tool-length offset from silently changing the exported coordinates.
+It does not write stored G54 offsets, home the machine or establish physical zero.
+
+Set and independently verify the actual G54 panel-corner/top-surface zero before
+running. A zero established only through G92 is deliberately cleared at program
+startup. The manual-tool-change pause still requires fitting the named tool and
+setting/verifying Z zero for that tool before resuming; startup cancellation is
+not repeated after each pause. Any zeroing commands issued during a pause are
+outside the emitted file and must be checked on the actual controller.
+
+This change is software hardening of the existing GRBL 1.1 post. It is not a
+verified physical-machine target or controller-parser acceptance. R06 remains
+open pending the named target and independent receiving-controller checks, and
+R15 still requires the separate qualified-operator dry run.
