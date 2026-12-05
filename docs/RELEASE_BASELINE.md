@@ -41,7 +41,7 @@ sufficient to start R02/R03 independently.
 | Target | Current state | Work blocked until selected |
 | --- | --- | --- |
 | Additional OS/architecture | Not selected; Ubuntu 22.04/x64 is the established baseline | R13 additional-target verification; no Windows/macOS support claim. |
-| Additional interchange format and target application | Not selected | R05; scope must name elements, units, import/export direction and expected round-trip losses. |
+| Additional interchange format and target application | User input requested; not selected | R05; scope must name elements, units, import/export direction and expected round-trip losses. |
 | CNC controller and actual machine | User input requested; no model/dialect assumed | R06 and R15; identify controller version, axis/tool/stock limits and qualified operator. |
 | Billing provider | User input requested; generic/reference adapter already exists | R08 and its sandbox credentials/mappings. No real invoice issuance is implied. |
 | AI provider | User input requested; local producer already exists | R09 real-provider adapter and integration evidence. |
@@ -63,5 +63,6 @@ physical machine trial now; R15 remains a separate gate.
 
 **R02 is accepted** with evidence in [R02_ACCEPTANCE.md](R02_ACCEPTANCE.md).
 **R03 is accepted** with evidence in [R03_ACCEPTANCE.md](R03_ACCEPTANCE.md).
-Next independent action: **R04**, using the building/quantity fixtures above. Keep R01
+**R04 is accepted** with evidence in [R04_ACCEPTANCE.md](R04_ACCEPTANCE.md).
+Next: **R05**, after the interchange format and target application are selected. Keep R01
 In progress and choice-dependent integration work open as shown above.

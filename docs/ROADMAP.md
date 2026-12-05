@@ -2,7 +2,7 @@
 
 Overall: **approximately 95% — inherited planning estimate, not a validated remaining-effort estimate**. The audit found stale gap descriptions and major unclosed integrations. Freeze these percentages until R01 establishes the acceptance baseline in [FINISH_CHECKLIST.md](FINISH_CHECKLIST.md).
 
-**Finish plan: 18 work packages total, 2/18 accepted, 16 remaining.** This counter measures final acceptance, not absence of implemented functionality. A package can span several development batches.
+**Finish plan: 18 work packages total, 3/18 accepted, 15 remaining.** This counter measures final acceptance, not absence of implemented functionality. A package can span several development batches.
 
 | Milestone | Done | Current capability / improvement | Next step |
 | --- | ---: | --- | --- |
@@ -1345,3 +1345,17 @@ CSV export burst hit Chromium's download throttling. The packaged harness now
 uses the same five-per-1100-ms download pacing policy as the existing source
 browser suite; exports still use real controls and download streams. Application
 calculation/export code is unchanged. R04 remains pending the corrected CI run.
+
+
+### R04 accepted — independent building/quantity and print acceptance
+
+Corrected Foundation run 47546290993 passed at b1108c0: 876 Node tests, 8 native
+checks, build budgets, package recovery, real UI cost/report inputs and exports,
+physical sheet/PDF checks, restart persistence and the full production-browser
+suite. Container run 47546290984 passed. Artifact 15943816775 retains the R04
+evidence; independent PDF inspection confirms 5 A4 pages within the stated
+physical tolerance. R04_ACCEPTANCE.md maps the independent hand calculations
+and blocked/zero/missing cases to their evidence.
+
+R04 is accepted: 3/18 complete, 15 remain. No percentage increases; R01 remains
+in progress. Next: R05 format/target selection (requested) and adapter work.
