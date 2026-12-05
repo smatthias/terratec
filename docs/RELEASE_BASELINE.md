@@ -41,7 +41,7 @@ sufficient to start R02/R03 independently.
 | Target | Current state | Work blocked until selected |
 | --- | --- | --- |
 | Additional OS/architecture | Not selected; Ubuntu 22.04/x64 is the established baseline | R13 additional-target verification; no Windows/macOS support claim. |
-| Additional interchange format and target application | User input requested; not selected | R05; scope must name elements, units, import/export direction and expected round-trip losses. |
+| Additional interchange format and target application | Working engineering target: R2000 building DXF / LibreCAD 2.2; product preference not confirmed | R05; scope must name elements, units, import/export direction and expected round-trip losses. |
 | CNC controller and actual machine | User input requested; no model/dialect assumed | R06 and R15; identify controller version, axis/tool/stock limits and qualified operator. |
 | Billing provider | User input requested; generic/reference adapter already exists | R08 and its sandbox credentials/mappings. No real invoice issuance is implied. |
 | AI provider | User input requested; local producer already exists | R09 real-provider adapter and integration evidence. |

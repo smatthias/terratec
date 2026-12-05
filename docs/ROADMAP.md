@@ -1359,3 +1359,19 @@ and blocked/zero/missing cases to their evidence.
 
 R04 is accepted: 3/18 complete, 15 remain. No percentage increases; R01 remains
 in progress. Next: R05 format/target selection (requested) and adapter work.
+
+
+### R05 working adapter — building DXF / LibreCAD
+
+Selected a bounded engineering target for continued R05 work: planar R2000
+DXF building reference drawings with millimetre/north-up coordinates, explicit
+source IDs and documented losses; separate from existing panel/CAM DXF. Added
+a lazy export/read-only comparison UI, deterministic container template, negative
+checks and independently resaved fixture. Local ezdxf audit/read/write passes
+with zero errors/fixes. Actual LibreCAD PDF conversion uses the browser download
+in CI; no consumer pass is claimed yet. R01 product target choices stay open.
+
+The DXF widget has its own 35 kB lazy budget; existing entry/initial/base and
+other lazy budgets remain unchanged. Runtime delivery still requires Node/native
+only; Python/ezdxf/LibreCAD are test-only consumers. Counts/scores remain frozen
+pending actual consumer and complete CI acceptance.

@@ -42,7 +42,9 @@ assert.ok(benchBytes<=165000,'Workshop benches exceed 165 kB budget');
 // Initial JavaScript allows 886 kB for persisted fixture validation (885 kB before); entry stays 198 kB.
 // Total allows 1305 kB for the lazy billing-store backup replay verifier (1300 kB before).
 // Per-chunk and lazy workspace limits remain unchanged.
-const entryBytes=chunks.find(c=>c.file===entry.file).bytes,initialBytes=chunks.filter(c=>c.initial).reduce((n,c)=>n+c.bytes,0),totalBytes=chunks.reduce((n,c)=>n+c.bytes,0)-designerBytes-historyBytes-benchBytes;
+const dxf=manifest['src/BuildingDxfExchange.vue'];assert.ok(dxf?.isDynamicEntry&&!initial.has('src/BuildingDxfExchange.vue'),'Building DXF exchange must stay lazy');
+const dxfBytes=chunks.find(c=>c.file===dxf.file).bytes;assert.ok(dxfBytes<=35000,'Building DXF adapter exceeds 35 kB lazy budget');
+const entryBytes=chunks.find(c=>c.file===entry.file).bytes,initialBytes=chunks.filter(c=>c.initial).reduce((n,c)=>n+c.bytes,0),totalBytes=chunks.reduce((n,c)=>n+c.bytes,0)-designerBytes-historyBytes-benchBytes-dxfBytes;
 assert.ok(entryBytes<=198000,'Entry exceeds 198 kB budget');assert.ok(initialBytes<=886000,'Initial JavaScript exceeds 886 kB budget');assert.ok(totalBytes<=1305000,'Total JavaScript exceeds 1305 kB budget');
 assert.ok(manifest['shared/machine-setup-sheets.mjs']?.isDynamicEntry&&!initial.has('shared/machine-setup-sheets.mjs'),'Printable machine setup sheets must stay lazy');
 assert.ok(manifest['src/BillingStoreBackup.vue']?.isDynamicEntry&&!initial.has('src/BillingStoreBackup.vue'),'Billing backup verifier must stay lazy');
@@ -55,5 +57,5 @@ assert.ok(manifest['src/NativeMeasurementComparison.vue']?.isDynamicEntry&&!init
 assert.ok(manifest['src/NativeGeometryPreview.vue']?.isDynamicEntry&&!initial.has('src/NativeGeometryPreview.vue'),'Native source preview must stay lazy');
 for(const key of ['src/ManufacturingPanel.vue','src/WorkshopJobs.vue'])assert.ok(manifest[key]?.isDynamicEntry&&!initial.has(key),key+' must stay lazy');
 const fontBytes=assets.filter(asset=>asset.file.endsWith('.woff2')).reduce((n,asset)=>n+asset.bytes,0);assert.ok(fontBytes>0&&fontBytes<=60000,'Local fonts exceed 60 kB budget or are missing');assert.match(await readFile(resolve(root,'fonts/DM-Sans-OFL.txt'),'utf8'),/SIL OPEN FONT LICENSE/);
-await mkdir('test-results',{recursive:true});await writeFile('test-results/bundle-report.json',JSON.stringify({entryBytes,initialBytes,totalBytes,designerBytes,historyBytes,benchBytes,fontBytes,chunks,assets},null,2)+'\n');
+await mkdir('test-results',{recursive:true});await writeFile('test-results/bundle-report.json',JSON.stringify({entryBytes,initialBytes,totalBytes,designerBytes,historyBytes,benchBytes,dxfBytes,fontBytes,chunks,assets},null,2)+'\n');
 console.log(`Bundle budgets passed: entry ${(entryBytes/1000).toFixed(1)} kB, initial ${(initialBytes/1000).toFixed(1)} kB, total ${(totalBytes/1000).toFixed(1)} kB plus designer ${(designerBytes/1000).toFixed(1)} kB history panel ${(historyBytes/1000).toFixed(1)} kB and workshop benches ${(benchBytes/1000).toFixed(1)} kB; ${chunks.length} JS chunks; ${(fontBytes/1000).toFixed(1)} kB local fonts.`);
