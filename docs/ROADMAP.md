@@ -1,6 +1,6 @@
 # TerraTec progress
 
-Overall: **approximately 94% across the full roadmap** (equal-weight mean of milestone estimates, rounded). These percentages are planning estimates, not test coverage or production readiness. The wider roadmap includes future assisted design and TerraFlux work.
+Overall: **approximately 95% across the full roadmap** (equal-weight mean of milestone estimates, rounded). These percentages are planning estimates, not test coverage or production readiness. The wider roadmap includes future assisted design and TerraFlux work.
 
 | Milestone | Done | Current capability / improvement | Next step |
 | --- | ---: | --- | --- |
@@ -8,7 +8,7 @@ Overall: **approximately 94% across the full roadmap** (equal-weight mean of mil
 | Design workspace | 97% | Room/constraint editing and verified source preview with selection, isolation and camera controls | Complete workflow and platform validation |
 | Parametric geometry | 93% | Locked points, fixed lengths and parallel/perpendicular wall relationships with bounded solving and schema-9 persistence | Topology-changing repair previews and more complex solver cases |
 | Building design | 99% | Read-only archived cost verification in UI/CLI with independent priced, missing, zero and blocked compatibility files | Broader building workflow and geometry validation |
-| Interiors and furniture | 91% ↑ (from 90%) | Two-room shared designs: placement counts, linked resize, room-specific rejection and restart persistence | Cross-room furniture copy/move workflow validation |
+| Interiors and furniture | 92% ↑ (from 91%) | Current-design cross-room copy/cut/paste with rejection, independent room undo/redo and restart persistence | Mixed cabinet/design group transfers and Plan placement |
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
 | Manufacturing | 96% | Per-panel/face fixture scopes and source-bound printable setup sheets | Controller-specific validation and real-machine dry runs |
 | Distributed production | 93% | Portable allocation archives with checksum/replay checks and read-only UI/CLI source comparison | Resource-level scheduling and operational validation |
@@ -1173,4 +1173,12 @@ and JSON persistence. The packaged browser workflow copies before a linked
 resize, rejects paste in a low room, retries in another room, and checks copy,
 cut/paste move, per-room undo/redo and complete restart persistence. Cut and paste
 remain separate room edits; undo applies to the active room.
-Local Node validation: 857 passing tests. Browser CI pending; percentages unchanged.
+Local Node validation: 857 passing tests. The packaged browser workflow passed
+in Foundation run 47508474252 for 60c117d, including restart persistence of the
+complete moved/copied project. Interiors and furniture advances from 91% to 92%;
+the equal-weight milestone mean is 94.5%, rounded to an overall estimate of 95%
+(previously 94%). Foundation run 47508474252 also passed the full production-
+browser suite, native checks, all 857 Node tests, bundle budgets and extracted-
+package recovery. Container run 47508474251 passed.
+
+Next: mixed cabinet/design group transfers and Plan placement.
