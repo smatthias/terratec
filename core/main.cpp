@@ -34,15 +34,19 @@ int main(int argc, char** argv) {
             double twiceArea=0, perimeter=0;
             double minX=1000,maxX=-1000,minZ=1000,maxZ=-1000;
             for(int i=0;i<count;i++) {
-                const auto a=points[i], b=points[(i+1)%count], c=points[(i+2)%count];
+                const auto a=points[i], b=points[(i+1)%count];
                 const double length=std::hypot(b.x-a.x,b.z-a.z);
-                const double cross=(b.x-a.x)*(c.z-b.z)-(b.z-a.z)*(c.x-b.x);
-                if(length < .1-1e-9 || cross <= 1e-8) throw std::invalid_argument("Expected a convex clockwise plan outline");
+                if(length < .1-1e-9) throw std::invalid_argument("Expected a convex clockwise plan outline");
+                // Local turn signs alone admit self-intersecting stars.
+                for(int j=0;j<count;j++)
+                    if(j!=i && j!=(i+1)%count &&
+                       (b.x-a.x)*(points[j].z-a.z)-(b.z-a.z)*(points[j].x-a.x) <= 1e-8)
+                        throw std::invalid_argument("Expected a convex outline without self-intersections");
                 twiceArea+=a.x*b.z-b.x*a.z; perimeter+=length;
                 minX=std::min(minX,a.x); maxX=std::max(maxX,a.x);
                 minZ=std::min(minZ,a.z); maxZ=std::max(maxZ,a.z);
             }
-            if(maxX-minX<.1 || maxZ-minZ<.1 || maxX-minX>1000 || maxZ-minZ>1000)
+            if(maxX-minX<.1-1e-9 || maxZ-minZ<.1-1e-9 || maxX-minX>1000+1e-9 || maxZ-minZ>1000+1e-9)
                 throw std::invalid_argument("Room span must be between 0.1 and 1000 m");
             const double area=twiceArea/2;
             std::cout << std::setprecision(15) << "{\"area\":" << area

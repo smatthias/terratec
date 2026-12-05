@@ -1295,3 +1295,20 @@ real UI duplication, independent editing, last inactive reference deletion guard
 confirmation reset, narrow keyboard controls and restart persistence. R02 is
 accepted: 1/18 packages complete, 17 remain. R01 remains in progress; milestone
 percentages stay frozen. Next: R03 solver/geometry boundary acceptance.
+
+
+### R03 solver and geometry boundaries — in progress
+
+Boundary acceptance found that local turn checks admitted a self-intersecting
+star and a double-wound square. JavaScript and native validation now require
+every non-endpoint vertex to lie strictly inside each directed edge's half-plane.
+Both also use a 1e-9 m span margin to avoid rejecting a translated 0.1 m room due
+to subtraction roundoff. Hard coordinate and dimension input limits are unchanged.
+
+Frozen vectors preserve both defects and numerical limits. A deterministic
+90-case matrix covers all 3–32 wall counts at three scales with analytic native
+quantities, locked-point length edits and residual checks. Further cases cover
+64/65 constraints, wall-count overflow/underflow, topology limits, invalid floats
+and bounded 256-iteration infeasibility. The packaged browser imports a 32-wall
+room, calculates native metrics, rejects the star without replacing the project,
+then saves and reloads after process restart. Acceptance pending CI; scores frozen.
