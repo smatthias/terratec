@@ -47,7 +47,7 @@ increment a milestone unless they close an agreed exit criterion.
 
 ## Numbered completion packages
 
-R01 is **In progress**, R02 and R03 are **Accepted**, and all other rows are **Open**. Dependency numbers identify prerequisites, not task duration.
+R01 and R04 are **In progress**, R02 and R03 are **Accepted**, and all other rows are **Open**. Dependency numbers identify prerequisites, not task duration.
 Where a provider, format or machine is unspecified, R01 must name it before that
 implementation starts; arbitrary choices must not silently expand the product scope.
 
@@ -56,7 +56,7 @@ implementation starts; arbitrary choices must not silently expand the product sc
 | R01 | In progress — freeze the v1 acceptance baseline | Name supported OS/architecture targets, one additional interchange format, first controller/machine, billing provider, assisted-design provider and supported physics scenario. Record acceptance fixtures, pilot owner and explicit exclusions. | Product choices; this proposed plan is not evidence that these choices have been made. |
 | R02 | Accepted — local workspace and furniture workflows | Shared-design duplicate/edit/delete lifecycle works across rooms; placed designs cannot be orphaned; save/reload, room switches, keyboard and desktop/mobile controls pass an acceptance matrix with no unresolved blocking defects. | Accepted at 663ee9d; Foundation 47539379745 and Container 47539379802 passed. See the R02 acceptance report. |
 | R03 | Accepted — solver and geometry boundaries | Exercise supported 3–32-wall rooms, constraints/locks, topology repairs and numerical boundary cases with bounded failure, residual checks, no partial commits and reproducible defect fixtures. | Accepted at 0d85a80; Foundation 47544060932 and Container 47544061052 passed. See [R03_ACCEPTANCE.md](R03_ACCEPTANCE.md). |
-| R04 | Close building and quantity acceptance | Independently checked multi-room fixtures reconcile geometry, shared construction, openings, material costs and printed sheets; unsupported geometry stays explicit and rejected inputs do not mutate a project. | R02, R03. |
+| R04 | In progress — close building and quantity acceptance | Independently checked multi-room fixtures reconcile geometry, shared construction, openings, material costs and printed sheets; unsupported geometry stays explicit and rejected inputs do not mutate a project. | R02, R03. |
 | R05 | Deliver the selected additional interchange adapter | Actual target application reads/writes the agreed scope; units, IDs, supported elements and round-trip loss are tested and documented using independent files. | R01 format/target choice; R04. Full BIM support is not implied. |
 | R06 | Validate the selected controller output | Pin the controller dialect, tools, stock, origin and supported operations; software checks and simulator/controller parsing agree on valid/rejected programs and retained source identity. | R01 controller/machine choice; existing fixture/setup validation is the baseline. |
 | R07 | Implement resource scheduling | Save machine/operator calendars and reservations; reject resource conflicts and stale writes; show partial/unschedulable work without invented capacity; verify deterministic replay and recovery. | R01 resource model; existing sheet-capacity snapshots remain supported. |

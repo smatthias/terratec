@@ -1,0 +1,124 @@
+{
+  "format": "terratec-building-acceptance-vectors",
+  "version": 1,
+  "provenance": "Hand-calculated from three rectangles using Python standard-library JSON only; no TerraTec calculation/exporter used to generate these expectations.",
+  "derivation": [
+    "Floor areas: 6*4 + 4*2 + 2*2 = 36 m2; volumes 24*3 + 8*2 + 4*2.5 = 98 m3.",
+    "Perimeters: 20 + 12 + 8 = 40 m. Wall-face gross: 20*3 + 12*2 + 8*2.5 = 104 m2.",
+    "Door face records: 2*1*1.8 = 3.6 m2; windows 1.5*1 + .5*1 = 2 m2; net room faces 104-5.6=98.4 m2.",
+    "Shared wall: 2 m at lower height 2 m = 4 m2, linked door void 1.8 m2. Unique gross 100 m2, voids 3.8 m2, net 96.2 m2.",
+    "Store panel net: 8*2.5-.5=19.5 m2 at .1 m = 1.95 m3; Block remainder 96.2-19.5=76.7 m2 at .2 m =15.34 m3.",
+    "Block waste 10%: 16.874 m3 at 2500 cents/m3 =42185 cents; Panel waste20%:2.34 m3 at10000 cents/m3 =23400 cents; total65585 cents.",
+    "A4 portrait 1:20: drawing width14.84m=742mm and height5.38m=269mm; usable190x277mm,10mm overlap =>ceil((742-10)/(190-10))*ceil((269-10)/(277-10))=5 sheets."
+  ],
+  "building": {
+    "roomCount": 3,
+    "roomAreaSum": 36,
+    "roomVolumeSum": 98,
+    "combinedFloorArea": 36,
+    "combinedInteriorVolume": 98,
+    "perimeterSum": 40,
+    "sharedBoundaryLength": 2,
+    "uniqueBoundaryLength": 38,
+    "exposedBoundaryLength": 36,
+    "grossWallFaceArea": 104,
+    "openingFaceArea": 5.6,
+    "netWallFaceArea": 98.4,
+    "doorRecords": 2,
+    "windowRecords": 2,
+    "linkedDoorPairs": 1,
+    "linkedWindowPairs": 0,
+    "logicalDoors": 1,
+    "logicalWindows": 2,
+    "cabinetInstances": 0,
+    "designInstances": 0
+  },
+  "uniform": {
+    "roomFacingGrossArea": 104,
+    "sharedGrossArea": 4,
+    "uniqueGrossReferenceArea": 100,
+    "uniqueOpeningDeductionArea": 3.8,
+    "uniqueNetReferenceArea": 96.2,
+    "nominalMaterialVolume": 19.24
+  },
+  "profile": {
+    "material": "R04 Block",
+    "thicknessM": 0.2
+  },
+  "assignments": [
+    {
+      "roomId": "room-c",
+      "wallId": "north",
+      "material": "R04 Panel",
+      "thicknessM": 0.1
+    },
+    {
+      "roomId": "room-c",
+      "wallId": "east",
+      "material": "R04 Panel",
+      "thicknessM": 0.1
+    },
+    {
+      "roomId": "room-c",
+      "wallId": "south",
+      "material": "R04 Panel",
+      "thicknessM": 0.1
+    },
+    {
+      "roomId": "room-c",
+      "wallId": "west",
+      "material": "R04 Panel",
+      "thicknessM": 0.1
+    }
+  ],
+  "pricing": {
+    "currency": "EUR",
+    "rates": [
+      {
+        "material": "R04 Block",
+        "thicknessM": 0.2,
+        "wasteBps": 1000,
+        "unitRateCentsPerM3": 2500
+      },
+      {
+        "material": "R04 Panel",
+        "thicknessM": 0.1,
+        "wasteBps": 2000,
+        "unitRateCentsPerM3": 10000
+      }
+    ]
+  },
+  "groups": [
+    {
+      "material": "R04 Block",
+      "netReferenceArea": 76.7,
+      "nominalMaterialVolume": 15.34,
+      "purchaseVolumeM3": 16.874,
+      "lineCents": 42185
+    },
+    {
+      "material": "R04 Panel",
+      "netReferenceArea": 19.5,
+      "nominalMaterialVolume": 1.95,
+      "purchaseVolumeM3": 2.34,
+      "lineCents": 23400
+    }
+  ],
+  "totalCents": 65585,
+  "print": {
+    "paper": "A4",
+    "orientation": "portrait",
+    "scale": 20,
+    "tiled": true,
+    "pageCount": 5,
+    "width": 210,
+    "height": 297
+  },
+  "plan": {
+    "roomCount": 3,
+    "openingRecords": 4,
+    "openingSymbols": 3,
+    "connections": 1,
+    "adjacencies": 1
+  }
+}

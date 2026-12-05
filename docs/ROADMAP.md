@@ -1324,3 +1324,18 @@ R03_ACCEPTANCE.md records the deterministic 90-case geometry/constraint matrix,
 frozen rejection vectors, count bounds, diagnostics and preserved atomicity.
 R03 is accepted: 2/18 complete, 16 remain. Percentages stay frozen and R01 stays
 in progress. Next: R04 building and quantity acceptance.
+
+
+### R04 independent building/quantity acceptance — in progress
+
+Added a hand-specified three-room fixture with partial adjacency, unequal
+heights, an explicit shared door, exposed windows and a rotated separate room.
+Independent expectations distinguish 98.4 m² finish faces from 96.2 m² unique
+construction net area, verify mixed material volumes/waste and EUR 655.85, and
+require five physical A4 portrait sheets at 1:20 with 10 mm overlap.
+
+Model checks cover missing/zero rates, conflicting shared profiles, unlinked
+voids, overlaps, active-room/order invariance and read-only reports. The packaged
+UI case enters actual profiles/rates, downloads JSON/CSV and HTML sheets, renders
+PDF output, checks per-room native geometry and reloads after process restart.
+Acceptance pending CI; counts and percentages unchanged.

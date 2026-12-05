@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 12,
+  "units": "m",
+  "name": "R04 independent building acceptance",
+  "presets": [],
+  "workshopProfiles": [],
+  "room": {
+    "width": 6,
+    "depth": 4,
+    "height": 3,
+    "outline": [
+      {
+        "x": -3.0,
+        "z": -2.0
+      },
+      {
+        "x": 3.0,
+        "z": -2.0
+      },
+      {
+        "x": 3.0,
+        "z": 2.0
+      },
+      {
+        "x": -3.0,
+        "z": 2.0
+      }
+    ],
+    "openings": [
+      {
+        "id": "door-a",
+        "type": "door",
+        "wall": "east",
+        "offset": 2.25,
+        "width": 1,
+        "height": 1.8,
+        "sill": 0,
+        "hinge": "A",
+        "swing": "in"
+      },
+      {
+        "id": "window-a",
+        "type": "window",
+        "wall": "north",
+        "offset": 1,
+        "width": 1.5,
+        "height": 1,
+        "sill": 1
+      }
+    ],
+    "furniture": []
+  },
+  "activeRoomId": "room-a",
+  "rooms": [
+    {
+      "id": "room-a",
+      "name": "Studio",
+      "room": {
+        "width": 6,
+        "depth": 4,
+        "height": 3,
+        "outline": [
+          {
+            "x": -3.0,
+            "z": -2.0
+          },
+          {
+            "x": 3.0,
+            "z": -2.0
+          },
+          {
+            "x": 3.0,
+            "z": 2.0
+          },
+          {
+            "x": -3.0,
+            "z": 2.0
+          }
+        ],
+        "openings": [
+          {
+            "id": "door-a",
+            "type": "door",
+            "wall": "east",
+            "offset": 2.25,
+            "width": 1,
+            "height": 1.8,
+            "sill": 0,
+            "hinge": "A",
+            "swing": "in"
+          },
+          {
+            "id": "window-a",
+            "type": "window",
+            "wall": "north",
+            "offset": 1,
+            "width": 1.5,
+            "height": 1,
+            "sill": 1
+          }
+        ],
+        "furniture": []
+      },
+      "placement": {
+        "x": 0,
+        "z": 0,
+        "rotation": 0
+      }
+    },
+    {
+      "id": "room-b",
+      "name": "Kitchen",
+      "room": {
+        "width": 4,
+        "depth": 2,
+        "height": 2,
+        "outline": [
+          {
+            "x": -2.0,
+            "z": -1.0
+          },
+          {
+            "x": 2.0,
+            "z": -1.0
+          },
+          {
+            "x": 2.0,
+            "z": 1.0
+          },
+          {
+            "x": -2.0,
+            "z": 1.0
+          }
+        ],
+        "openings": [
+          {
+            "id": "door-b",
+            "type": "door",
+            "wall": "west",
+            "offset": 0.75,
+            "width": 1,
+            "height": 1.8,
+            "sill": 0,
+            "hinge": "B",
+            "swing": "out"
+          }
+        ],
+        "furniture": []
+      },
+      "placement": {
+        "x": 5,
+        "z": 1,
+        "rotation": 0
+      }
+    },
+    {
+      "id": "room-c",
+      "name": "Store",
+      "room": {
+        "width": 2,
+        "depth": 2,
+        "height": 2.5,
+        "outline": [
+          {
+            "x": -1.0,
+            "z": -1.0
+          },
+          {
+            "x": 1.0,
+            "z": -1.0
+          },
+          {
+            "x": 1.0,
+            "z": 1.0
+          },
+          {
+            "x": -1.0,
+            "z": 1.0
+          }
+        ],
+        "openings": [
+          {
+            "id": "window-c",
+            "type": "window",
+            "wall": "north",
+            "offset": 0.5,
+            "width": 0.5,
+            "height": 1,
+            "sill": 0.75
+          }
+        ],
+        "furniture": []
+      },
+      "placement": {
+        "x": -6,
+        "z": 0,
+        "rotation": 90
+      }
+    }
+  ],
+  "openingLinks": [
+    {
+      "id": "door-link",
+      "a": {
+        "roomId": "room-a",
+        "openingId": "door-a"
+      },
+      "b": {
+        "roomId": "room-b",
+        "openingId": "door-b"
+      }
+    }
+  ]
+}
