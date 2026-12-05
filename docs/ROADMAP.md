@@ -62,7 +62,854 @@ Native-adapter increment: inspected the receiving code and selected TerraFlux En
 
 Native-render increment: pinned engine built and actually rendered the exported 28-triangle fixture through GLFW Null/OSMesa on llvmpipe OpenGL 4.5 core. Direct/offscreen modes each produced 3,838 visible OBJ pixels; the 1280×800 offscreen target had no fallback or resize failures. A repeatable checker, strict evidence parser and measured reference report are included. Xvfb was blocked by Unix socket restrictions; desktop/hardware graphics is not claimed. The test-only context bootstrapper selects the supported headless backend, retaining core 4.3+ while disabling OSMesa's unsupported forward-compat bit; renderer/pixel functions are not replaced. Capability requirements block unsupported physical simulation and treat rendering as per-device runtime validation. 526 Node tests, build, bundle and package recovery pass locally; browser gating checks are pending CI. Total 1119.4 kB remains within the unchanged 1125 kB allowance. Live physics stays disconnected. Next increment: native resource-budget and source-element traceability checks.
 
-- Native adapte…17369 tokens truncated…rall remains approximately 93%.
+- Native adapter: configurable logical CPU mesh/triangle admission, pinned C++ budget agreement, and triangle-to-source/material lookup implemented. Parser peak/GPU budgeting and native picking remain open.
+
+Native-bundle verification increment: read-only ZIP verification rebuilds all four files from the checksummed source handoff, rejects archive/content inconsistencies, and applies independent receiving resource limits. Available in the adapter panel and `check:native-bundle` command; source lookup works on accepted bundles. Canonical TerraTec exports only; no signature/authorship, renderer or live-physics claim. The lazy adapter increases the total JS allowance from 1125 to 1130 kB; entry, initial and per-workspace limits remain unchanged.
+
+Supplied-native-bundle increment: parser/render commands accept `--bundle` and share bounded, verified input loading before engine access. Fixture mode follows the same path. Reports bind native evidence to the exact archive SHA-256, byte count and receiving resource admission. New tests cover distinct supplied geometry, archive identity, strict CLI options and rejection before engine access. Browser output and bundle budgets are unchanged. Live simulation remains disconnected.
+
+Measured supplied-bundle check: a distinct 5×3×3.2 m room ZIP (SHA-256 `21c3dbedf5b645ac6f1fb6deb59ae436b93de5050ff1c8727bce10700d76b551`) passed native parsing with 12 triangles and 3,600 logical CPU mesh bytes. The same archive rendered 4,312 visible OBJ pixels in both direct and offscreen OSMesa/llvmpipe OpenGL 4.5 modes, with no offscreen fallback or resize failure. Reference parser/render reports are committed under `fixtures/terraflux/native-supplied-*-reference.json`; source geometry is reproducible from the supplied-input test. All 539 Node tests, build, unchanged bundle limits and packaged recovery pass locally. Browser CI is pending for this increment.
+
+Native-report viewing increment: the lazy adapter displays the exact ZIP SHA-256 and imports parser/render reports with strict archive/source/profile/resource and evidence matching. Invalid reports and changed bundle/settings clear stale evidence. Reports are labeled imported records, without promoting native capability status or claiming a new run/authenticity. Total JS allowance increases from 1130 to 1135 kB for report matching; entry/initial and workspace allowances are unchanged. Browser tests cover parser/render display, mismatch rejection and clearing after settings changes.
+
+Native-source selection increment: exported/verified bundles retain their verified receiver scene for a lazy read-only browser preview. Click/raycast and accessible source selection map local mesh faces to native global triangle ranges, highlight a complete source element and synchronize source/material lookup. Ceiling cutaway, wireframe, fit, Escape/focus restoration and resource cleanup are included. The native engine still receives one mesh node; browser selection does not add native picking or live physics. All 548 Node tests, build and package recovery pass. Total JS is 1140.3 kB within the new 1145 kB allowance (1135 kB before); startup/entry allowances are unchanged. Browser selection checks are pending CI.
+
+Native-preview inspection increment: element isolation excludes hidden meshes from picking and follows source selection. Selection framing uses the selected mesh bounds and orbit centre, supporting flat walls/ceilings, furniture, translations and viewport changes; whole-scene fit remains available. All 551 Node tests, build and package recovery pass. Total JS is 1141.9 kB within the unchanged 1145 kB allowance; entry/initial limits are unchanged. Browser isolation, selection framing and restoration checks are pending CI. Live native picking and physics remain disconnected.
+
+Native-source measurement increment: selected-element inspection now exposes source-coordinate bounds/spans, centre, triangulated area and native triangle range. Opening voids are respected and rotated furniture bounds are explicitly approximate, without volume/mass inference. All 555 Node tests, build and package recovery pass. Total JS is 1145.4 kB within the new 1150 kB allowance (1145 kB before); entry/initial limits are unchanged. Browser wall/floor measurement update checks are pending CI.
+
+Native-measurement export increment: selected/all-element JSON and CSV reports retain archive/source identity, engine commit, explicit units, scoped references, full-precision measurements and approximation limitations. All scope includes hidden ceilings and isolated-out elements, without inferred totals. CSV protects spreadsheet text while preserving numeric negative coordinates. All 559 Node tests pass; build and package checks run with the unchanged 1150 kB total allowance. Browser JSON/CSV download and isolated all-scope checks are pending CI.
+
+Measurement-report verification increment: bounded JSON and canonical CSV reports are rebuilt against the selected verified ZIP, comparing measurements, provenance, units, scope, references, approximation labels and limitations. Rejected reports clear prior evidence; verification does not edit geometry or selection. All 564 Node tests, build and package recovery pass locally. Total JS is 1152.7 kB within the new 1155 kB allowance (1150 kB before); entry/initial budgets are unchanged. Browser round-trip, altered-area rejection and close/reopen clearing checks are pending CI.
+
+Verified measurement comparison increment: a lazy comparison panel verifies a candidate ZIP, matches scoped source IDs, reports added/removed and signed changed/unchanged measurements, and exports provenance-bound JSON. No spatial pairing, alignment, physical-property comparison or inferred totals are claimed. Five new tests cover identical input, dimension changes, renamed IDs, corrupt ZIPs and changed physical values with unchanged measurements. Build and package recovery pass. Total JS is 1160.1 kB within the new 1165 kB allowance (1155 kB before); entry/initial limits are unchanged. Browser same/changed/corrupt comparison and JSON export checks are pending CI.
+
+Comparison navigation increment: status filters and case-insensitive scoped-ID search show visible/total rows and an empty state without changing full JSON exports. Baseline-present rows select/frame their source element in 3D; candidate-only rows are explicitly disabled. Current selection and isolation synchronize through the existing native range lookup. All 569 Node tests, build and package recovery pass locally within the unchanged 1165 kB total allowance. Browser filtered export, search/selection, camera framing and candidate-only action checks are pending CI.
+
+Candidate-preview increment: candidate-present comparison rows open a separately identified, read-only 3D preview using the already verified candidate geometry and source ranges. Added elements are inspectable; candidate selection/exports stay tied to its ZIP while the baseline selection remains unchanged. Closing/Escape and focus restoration reuse preview cleanup; recursive comparison controls are suppressed. Candidate context is kept out of comparison JSON. All 570 Node tests, build and package recovery pass locally. Total JS is 1164.9 kB within the unchanged 1165 kB allowance; startup budgets are unchanged. Browser candidate identity, selected export, independent selection and close/reopen/Escape checks are pending CI.
+
+Constraint-conflict diagnostics increment: solver failures carry bounded-iteration details, attempted per-rule residuals, point locks/edited corners and affected wall IDs. The Room constraints panel exposes inspect/dismiss actions and distinguishes attempted residuals from saved geometry; Plan draws affected saved wall spans. Diagnostics are conservative involvement information, not a minimal unsatisfiable-set proof. Successful edits, room changes and dismissal clear transient state; failed edits remain atomic. Tests cover blocked lengths, locked points, angular failures, nonconvergence, successful residual tolerances and projected failure spans. All 575 Node tests, build and package recovery pass locally. Entry is 195.3 kB, initial JS 882.3 kB and total 1168.5 kB within adjusted 196/885/1175 kB limits (195/882/1165 before); other workspace limits are unchanged. Browser failed-attempt, unchanged export, inspect/dismiss/highlight and successful-edit clearing checks are pending CI.
+
+Constraint-repair preview increment: failed fixed-length and parallel/perpendicular edits retain their original request. Users explicitly choose saved rules to relax, retry into an isolated candidate room, and see changed corners plus a saved/proposed schematic before Apply. Preview validates the full project, including openings/furniture and linked room data; apply rechecks the source snapshot and recomputes the candidate, with one normal undoable room commit. Discard, rule-choice changes, project changes and different failure identities clear stale candidates. No repair rules are guessed automatically. Endpoint/construction failure repair is not yet offered. Five new tests cover non-mutating retries, stale/tampered plans, undo, blocked door clipping, locked/invalid inputs and angular repair. All 580 Node tests pass. Build and package recovery pass within unchanged 196/885/1175 kB allowances. Browser preview/discard/invalidation/apply/undo and failure-switch checks are pending CI.
+
+Endpoint-repair increment: endpoint edits capture validated wall/corner identities and coordinates after the original snap settings are resolved. Constraint failures carry that immutable request into the repair panel. Retry pins both captured endpoints without resnapping against later grid/draft settings, then uses full project validation and the existing stale-plan/apply/undo guards. Other retained point and length rules still block incompatible repairs. Five new tests cover draft/snap independence, exact pinned endpoints, undo, malformed corner pairs, unrelated relaxation, opening clipping and explicit fixed-length relaxation. All 585 Node tests, build and package recovery pass locally. Entry is 196.3 kB within a new 197 kB allowance (196 before); initial 883.3 kB and total 1174.2 kB remain within unchanged 885/1175 kB limits. Browser captured-coordinate persistence, preview/discard, explicit apply and undo checks are pending CI. Wall-construction failure repair remains diagnostic-only.
+
+Wall-move repair increment: construction error wrapping preserves structured constraint diagnostics, and failed Move wall actions retain their original wall ID and signed distance. Explicitly relaxed rules are removed only in the candidate; the original wall move is retried with its existing line/opening rehosting behavior and full project validation. Later wall selection/distance draft changes do not alter the pending request. Retained point locks and invalid opening rehosting still block repair. Four new tests cover preserved diagnostics, non-mutating captured retries/undo, retained rules and invalid requests, plus inward/outward geometry and blocked opening placement. All 589 Node tests, build and package recovery pass locally. Entry/initial/total JS are 196.5/883.5/1174.8 kB within unchanged 197/885/1175 kB limits. Browser blocked preview, captured-request ownership, discard, apply and undo checks are pending CI. Replacement/removal repair remains diagnostic-only.
+
+Wall-repair CI follow-up: the new editing sequence exposed an existing timeline omission—single-room shell history did not include saved constraints. Constraint-only changes could be skipped while the timeline cursor advanced, leaving stale locks in reconstructed history after later geometry edits. Room-shell history now includes constraints, so additions/removals and room-shell restoration carry rules together with geometry. Two regression tests fail before the fix and pass after it, covering constraint-only history roundtrip/server validation and atomic shell restoration with/without rules. All 591 Node tests, build and package recovery pass locally within existing bundle limits. Full browser project-save verification is rerunning in CI.
+
+### Single-wall replacement repair previews
+
+Failed single-wall replacements can capture their snapped line and preview an explicit selection of saved rules to relax. Apply recomputes and validates the full project, preserves wall identity and records one undoable edit. Multi-wall replacements remain diagnostic-only because their topology changes require separate corner mapping.
+
+Validation: 597 Node tests pass, including six replacement repair cases for captured coordinates, stale/tampered previews, retained constraints, opening validation, slanted lines and infinite-line semantics. Production build and bundle checks pass (196.6 kB entry; 883.6 kB initial; 1175.9 kB total against an 1180 kB allowance). Browser coverage exercises captured grid coordinates, blocked/valid previews, discard, apply and undo.
+
+### Topology-aware multi-wall replacement repair
+
+Captured 2–8-line replacements now support explicit constraint repair previews. Changes are matched by stable corner identity, with separate new/retired corners rather than index-based movement. Retired wall/corner rules must be selected for relaxation; unrelated constraints, openings, furniture and full-project validation remain enforced. Apply recomputes the captured request and records one undoable edit. Removal remains diagnostic-only.
+
+Validation: 601 Node tests pass, including split identity mapping, retained locks, retired references, malformed/stale/tampered previews, opening rehosting and undo. Build and bundle checks pass: entry 197.1 kB (198 kB allowance), initial 884.1 kB (885 kB), total 1177.3 kB (1180 kB). Production browser coverage includes blocked preview, captured request ownership after draft/selection changes, new/retired corner display, discard, apply and undo.
+
+### Wall removal constraint repair previews
+
+Failed removals capture the original wall identity and retry only after explicitly selected saved rules are relaxed. Preview lists retired/new corners and the IDs/types of openings removed with the wall. Retained rules, valid neighbour intersections, minimum wall count and full-project validation remain enforced. Apply recomputes the candidate; one undo restores geometry, constraints and openings.
+
+Validation: 604 Node tests pass, including removal metadata, retained-neighbour constraints, stale/tampered requests, parallel neighbours, minimum wall count and undo. Build, bundle and all packaged installation/recovery checks pass; measured entry 197.2 kB, initial 884.1 kB, total 1178.0 kB within existing budgets. Browser coverage exercises captured removal ownership after selection changes, blocked/valid previews, new/retired corners, discard, apply and undo.
+
+### Opening position impacts in constraint repair previews
+
+Repair previews now compare retained openings by ID and show saved/proposed host walls, offsets from wall end A and both world endpoints. Detection includes translation, offset-only changes when neighbouring walls extend, rotation about a fixed centre and split-wall rehosting. Unchanged openings are omitted; removed openings retain their separate impact list. Preview remains non-destructive and Apply recomputes the full candidate.
+
+Validation: 609 Node tests pass, including five opening-impact cases. Production build and bundle checks pass within existing allowances (entry 197.2 kB, initial 884.1 kB, total 1179.3 kB). Browser coverage now carries a door through wall-move and split repair previews and verifies its removal impact before wall removal.
+
+### Opening impact markers in repair drawings
+
+The shared preview transform now projects affected opening spans alongside saved/proposed outlines. Saved openings use blue dashes, proposed openings use solid mint and removed openings use red spans with midpoint crosses. Each marker has an accessible state/type/ID label and title; the legend explains patterns and overlap, with exact positions retained in the impact details. No project or history mutation occurs during drawing.
+
+Validation: 612 Node tests pass, including shared-frame projection, removed-span midpoint and unchanged/negative-coordinate cases. Build, bundle and packaged installation/recovery checks pass. Total JavaScript is 1180.5 kB with a measured allowance increase from 1180 to 1182 kB; entry 197.2 kB and initial 884.1 kB retain existing limits. Browser coverage checks saved/proposed marker coordinates and stroke patterns, plus removed-opening crosses.
+
+### Assisted wall-move commands
+
+The bounded v1 command interface accepts move-wall with a wall ID and signed metre distance. Wall moves reuse construction validation, saved constraints and wall locks; mixed wall/furniture batches preview wall endpoints, dimensions and opening impacts, then apply as one undo step. Each wall move must fit the current intermediate room; full-project validation protects linked openings and inactive rooms. No rules are automatically relaxed.
+
+Validation: 618 Node tests cover mixed batches, undo/redo, constraints/locks, invalid/no-op/stale requests, opening relocation, inactive rooms and linked-opening protection. Build and packaged checks pass; total JavaScript 1182.5 kB within an allowance increased from 1182 to 1185 kB; entry/initial limits unchanged. Browser coverage exercises non-destructive wall preview, apply, undo/redo and rejection of a later invalid command.
+
+### Assisted wall replacement commands
+
+The strict v1 command interface accepts replace-wall with 1–8 A/B lines and deterministic generated wall IDs. Preview compares wall endpoints by identity, separately lists new/retired walls and corners, and shows opening rehosting impacts. Single-line replacements keep wall identity; later commands may target generated IDs. Constraints, locks, geometry, openings, furniture and final project connections remain enforced. Mixed batches retain one undo/redo step.
+
+Validation: 622 Node tests pass, including split rehosting, identity retention, chained generated-ID commands, constraints/locks, malformed lines, stale requests and undo/redo. Build, bundle and packaged recovery checks pass within existing allowances (entry 197.2 kB, initial 884.2 kB, total 1183.6 kB). Browser coverage checks new/retired wall preview labels, non-destructive preparation, apply and undo/redo.
+
+### Assisted wall removal commands
+
+The strict v1 command interface accepts `remove-wall` with a wall ID. Removal
+uses the existing constructor, extends neighbouring wall lines and drops hosted
+openings. Preview lists removed openings alongside retired/new topology and
+retained opening position changes. Mixed furniture/wall batches apply as one
+undo/redo step. Constraints, locks, minimum wall count, geometry, furniture and
+linked-opening validation remain enforced without automatic rule relaxation.
+
+Validation: 626 Node tests pass, including mixed-batch undo/redo, removed-opening
+impacts, generated IDs, stale/tampered previews, inactive rooms, connected openings
+and invalid geometry. Production build and bundle checks pass within unchanged
+allowances (entry 197.2 kB, initial 884.2 kB, total 1184.1 kB). Packaged
+installation/recovery checks pass. Browser coverage adds split/removal preview,
+apply, undo/redo and whole-batch failure isolation; local execution is blocked by
+the missing Chromium binary behind the system launcher, so remote CI verification
+is pending. CMake is unavailable locally; the core was built directly with g++.
+Next: bounded opening-edit commands with explicit host and fit validation.
+
+### Assisted opening commands
+
+The v1 interface accepts `add-opening`, `update-opening` and `remove-opening`.
+Add/update require complete door/window records with explicit host walls; update
+retains an existing ID. Current opening limits, fit, separation, header/end
+clearances, door/window rules and wall locks are enforced at every opening edit.
+Final full-project validation protects linked openings and inactive rooms.
+Previews display complete before/after records, including height, sill, hinge and
+swing changes that do not move the opening. Mixed batches keep one undo/redo step.
+
+Validation: 632 Node tests pass, including mixed edits, full impact records,
+malformed/overlapping/out-of-bounds records, locks, generated-wall references,
+linked openings, inactive rooms and stale/tampered requests. Production build
+and packaged installation/recovery checks pass. Measured JavaScript: entry
+197.3 kB, initial 884.2 kB, total 1186.2 kB. The lazy command panel increases the
+total allowance from 1185 to 1190 kB; entry/initial/workspace limits are unchanged.
+Production browser coverage adds opening add/update/remove previews, unchanged
+preparation, apply/undo/redo and invalid-host rejection. Local browser execution
+remains unavailable; remote CI verification is pending. Assisted-design estimate
+is now 30%; equal-weight overall estimate remains approximately 83%.
+Next: explicit point-lock and fixed-length commands with bounded solver validation.
+
+### Assisted point-lock and fixed-length commands
+
+The v1 interface accepts explicit `lock-point`/`unlock-point` and
+`set-length`/`remove-length` operations. Point locks capture current coordinates;
+repeated lock requests reject instead of toggling. Length changes reuse the
+256-iteration solver and 1e-6 residual acceptance. Each constraint command checks
+the full project before processing the next command, retaining opening/furniture
+fit and linked-opening validation. Rules are relaxed only by explicit removals.
+Preview includes saved/proposed rules, residuals and changed wall endpoints;
+constraint-only edits keep normal one-step undo/redo.
+
+Validation: 637 Node tests pass, covering mixed geometry/rule undo, captured locks,
+explicit removals, retained angular rules, invalid/conflicting requests, room locks,
+opening/furniture fit, linked openings, inactive rooms and stale/tampered previews.
+Production build, bundle and packaged recovery checks pass. Entry/initial/total
+JavaScript are 197.3/884.2/1188.4 kB within unchanged allowances. Production browser
+coverage adds constraint previews, apply/undo/redo, explicit removal and conflict
+rejection; remote CI is pending for this revision. The preceding opening-command
+revision has a successful CI run. Local Chromium remains unavailable.
+Assisted design is estimated at 35%; equal-weight overall is approximately 84%.
+Next: explicit parallel/perpendicular wall relationship commands and removals.
+
+### Assisted wall relationship commands
+
+`set-relationship` accepts two wall IDs and `parallel`/`perpendicular`;
+`remove-relationship` explicitly removes that unordered pair's saved rule.
+The bounded solver and full-project validation run before accepting a changed
+relationship. Other rules, wall locks, opening links and inactive rooms remain
+protected. Repeated identical rules preserve ordering and produce no edit; a
+failed replacement leaves the original rule intact. Existing rule/residual and
+wall impact previews support both rule-only and geometry-changing batches.
+
+Validation: 642 Node tests pass, including unordered pairs, duplicate/no-op
+handling, explicit removals, retained rules, malformed IDs/types, locked-point
+conflicts, generated wall IDs, linked openings, inactive rooms and stale/tampered
+previews. Production build, unchanged bundle limits and packaged recovery pass.
+Browser coverage adds parallel/perpendicular preview, apply/undo/redo, reversed
+pair removal and invalid self-pair rejection; CI is pending for this revision.
+The preceding point/length revision's CI was still running during this increment.
+Local Chromium remains unavailable. Assisted design is estimated at 40%;
+equal-weight overall remains approximately 84%.
+Next: guided command examples and clearer batch error diagnostics.
+
+### Guided command examples and indexed diagnostics
+
+The command panel now offers six example categories using current room, wall and
+corner identities. Examples skip existing point locks/fixed lengths, select the
+closest available angle-rule pair and remain editable drafts requiring preview.
+Loading never changes project state. Examples may still fail fit/constraint checks.
+
+Failures now distinguish request rejection, an indexed command failure, final
+batch validation and blocked apply. Indexed errors show operation and target,
+with bounded labels; solver failures retain attempted rule residuals, iterations
+and tolerance. Final validation does not incorrectly attribute a failure to the
+last command. Draft/project changes clear stale diagnostic details.
+
+Validation: 647 Node tests pass, including all six examples, active/generated
+identities, exhausted locks, invalid/duplicate example IDs, exact indexed errors,
+solver diagnostic preservation, request/batch attribution and unchanged source.
+Production build and packaged recovery pass. Entry/initial/total JavaScript are
+197.3/884.2/1194.4 kB; the lazy guidance increases total allowance from 1190 to
+1195 kB without changing startup or workspace limits. Browser coverage adds
+example loading without mutation, indexed target errors, malformed requests and
+final batch errors; verification is pending CI. Preceding point/length CI passed;
+relationship-command CI was still running during this increment.
+Assisted design is estimated at 45%; equal-weight overall is approximately 85%.
+Next: portable, source-bound proposal import/export for review before application.
+
+### Source-bound design proposal exchange
+
+Valid previews export bounded v1 proposal files containing commands, normalized
+whole-project/active-room source identity, expected result hash and a payload
+checksum. Imports verify those fields and recompute the result before loading
+commands into the draft only. Import invalidates prior previews, including on
+failure; applying requires a fresh preview and explicit action. Async source/draft
+changes reject stale work. Files are local, contain no project backup and provide
+consistency checks rather than authenticated authorship.
+
+Validation: 652 Node tests pass, including deterministic/read-only roundtrip,
+source and active/inactive room changes, tampered payloads, independently
+recomputed checksum with result/source mismatches, strict format/size checks and
+async input snapshots. Production build and packaged recovery pass. Total JS is
+approximately 1199.2 kB with allowance increased from 1195 to 1200 kB; startup
+and workspace limits are unchanged. Production browser coverage adds export,
+import into draft only, fresh preview/apply/undo, tamper rejection and mismatched
+source rejection. Local Chromium remains unavailable; remote CI is pending.
+
+The preceding guidance revision failed its browser check because the example
+select's wrapping label included option text in the accessible name. An explicit
+Command example aria-label fixes exact-label selection without changing option
+behavior. Both preceding relationship-command CI runs passed.
+Assisted design is estimated at 50%; equal-weight overall remains about 85%.
+Next: proposal adapter contracts and richer review workflow.
+
+### Proposal adapter contract and read-only review
+
+A strict v1 adapter envelope wraps existing proposal files with bounded title,
+producer label and one reason per command. Outer checksum and inner proposal
+source/result verification both run before review. Plain proposal v1 remains
+supported without inferred rationale. Metadata is escaped text and explicitly
+unverified; no external provider or service is connected.
+
+Imports now open a read-only ordered command review before replacing the draft.
+Command details show operation, target, complete fields and any supplied reason.
+Users can discard or explicitly load reviewed commands; source/draft checks guard
+loading, and changes clear stale review. Fresh preview and explicit apply remain
+required. PROPOSAL_ADAPTER.md documents the producer/verifier API, strict fields,
+canonical hashes, 192 KiB adapter limit and retained inner proposal/command limits.
+
+Validation: 658 Node tests pass, including plain-file compatibility, ordered
+metadata binding, bounded/strict fields, nested tamper checks, source mismatch and
+asynchronous snapshots. Production build, bundle and package recovery pass.
+Entry/initial/total JS are 197.3/884.2/1202.5 kB; total allowance rises from 1200
+to 1205 kB while startup/workspace limits remain unchanged. Browser coverage adds
+review-before-loading, adapter details, discard and draft-change invalidation.
+Remote CI is pending; preceding proposal-exchange CI was still running during
+this increment. Local Chromium remains unavailable.
+Assisted design is estimated at 55%; equal-weight overall is approximately 86%.
+Next: export review receipts linking reviewed commands to applied results.
+
+### Confirmed application receipts
+
+After applying a batch, the command panel waits for the editor's actual project
+to match the expected full-project result before producing a receipt. The receipt
+recomputes the request, checks the committed result hash and links the source,
+ordered commands, proposal hash, optional reviewed adapter hash and local time.
+Draft changes clear imported-origin claims. Failed or unrelated results do not
+produce a new receipt. The latest successful record remains explicitly historical
+after undo/later edits and is session-local until downloaded. No signed authorship
+or durable audit-log claim is made.
+
+Validation: 663 Node tests pass, covering independently calculated hashes, reviewed
+plain/adapter identity, wrong/undone results, changed/tampered reviewed requests and
+async historical snapshots. Build, bundle and packaged recovery checks pass.
+Entry/initial/total JS are 197.3/884.2/1205.2 kB; total allowance increases from
+1205 to 1210 kB while startup/workspace limits remain unchanged. Browser coverage
+checks receipt export after reviewed application and stable historical identity
+after undo. Remote CI is pending; both prior proposal-exchange CI runs passed.
+Adapter-review CI was still running during this increment. Local Chromium is
+unavailable. Assisted design is estimated at 60%; overall remains about 86%.
+Next: read-only verification of archived receipts against source/result data.
+
+### Read-only archived receipt verification
+
+The verifier accepts source/result project JSON, an archived application receipt
+and an optional reviewed proposal/adapter archive. It checks strict receipt
+fields, checksum and origin, recomputes source/commands/result and optionally
+checks the exact independently verified archive identity. Reviewed receipts
+without supplied archives report not-supplied rather than verified evidence.
+Workspace, command draft, history and latest receipt remain untouched. Changed
+files clear prior evidence; asynchronous file selections/verification reject stale
+results while allowing independent input files to finish loading.
+
+Validation: 668 Node tests pass, covering read-only roundtrip, archive evidence
+levels/identity, tampering and rehashed false claims, mismatched source/result,
+strict format/size/origin/date checks and asynchronous snapshots. Build, bundle
+and packaged recovery checks pass. Entry/initial/total JS are 197.3/884.2/1210.5
+kB; total allowance increases from 1210 to 1215 kB while startup/workspace limits
+remain unchanged. Browser coverage adds source/result/receipt verification, optional
+archive checking, tamper rejection, stale-report clearing and workspace isolation.
+Remote CI is pending; both adapter-review CI runs passed. The preceding receipt
+export revision was still running during this increment. Local Chromium remains
+unavailable. Assisted design is estimated at 65%; overall rounds to about 87%.
+Next: source-checkout CLI for repeatable read-only receipt verification.
+
+### Source-checkout receipt verification CLI
+
+`npm run check:receipt -- source.json result.json receipt.json` exposes the shared
+read-only verifier as a source-checkout command. `--archive FILE` verifies optional
+reviewed evidence; `--require-archive` rejects reports without a matching archive.
+Direct Node execution writes one JSON report to stdout on success, JSON errors to
+stderr on failure, with exit codes 0/1/2 for consistency/verification/usage. Help
+and strict flag parsing are documented. Inputs use bounded regular-file reads,
+size-change detection and guaranteed handle cleanup; no files/storage are written.
+
+Validation: 672 Node tests pass, including real child-process CLI success, archive
+evidence policy, exact exit/output channels, tampering, wrong/missing/malformed/
+oversized/nonregular inputs, strict flags and byte-identical source files. Npm
+script wiring/help, production build and unchanged bundle limits pass. No frontend
+behavior changed, and no new browser test is required for this CLI-only increment.
+Both receipt-export CI runs passed; preceding archived-verifier CI was still
+running during this increment. Remote checks for this revision are pending.
+Assisted design is estimated at 70%; equal-weight overall remains about 87%.
+Next: frozen interoperability fixtures for proposal and receipt adapters.
+
+### Frozen design exchange interoperability fixtures
+
+Committed synthetic v1 vectors now freeze hand-specified source/result projects,
+requests, plain proposals, adapter envelopes and all three receipt origins for
+wall-only and mixed geometry/opening/constraint cases. Python standard-library
+JSON/SHA-256 built the expected payloads independently of TerraTec exporters.
+A separately pinned manifest hashes archived bytes and records exact evidence
+reports. Frozen negative vectors distinguish corrupt payloads from a correctly
+checksummed but invalid derived result.
+
+Validation: 678 Node tests pass. Six new compatibility tests check fixture/pinned
+manifest bytes, hand-specified normalized geometry, command execution, byte-exact
+export reproduction, accepted/rejected archived files and every CLI receipt origin
+without changing files. The documented npm CLI example passes with required
+reviewed archive evidence. No runtime/frontend behavior or bundle limits changed.
+Both archived-verifier CI runs passed; preceding CLI CI was still running during
+this increment. Checks for this revision are pending. Fixture docs describe
+intentional versioned evolution and explicitly limit compatibility claims to the
+listed cases. Assisted design is estimated at 75%; overall remains about 87%.
+Next: versioned adapter capability discovery for supported operations and limits.
+
+### Versioned adapter capability discovery
+
+`npm run design:capabilities` and the shared `designCapabilities()` API report
+versioned command syntax, all 17 operations, top-level/nested fields, enums,
+format versions, limits and explicit workflow requirements without project input
+or an external provider. The command validator now uses the same frozen field
+registry as discovery; existing exporters and frozen fixture behavior are retained.
+Each report is a fresh serializable object and cannot mutate future validation.
+
+Validation: 682 Node tests pass, including implemented-limit agreement, advertised
+operation recognition/strict fields, report mutation isolation and structured CLI
+outputs/usage errors. Production build, unchanged bundle budgets and packaged
+recovery checks pass. Measured entry/initial/total JS are 197.3/884.2/1210.6 kB.
+Both preceding receipt-CLI CI runs passed; fixture CI was still running during
+this increment. Remote checks for this revision are pending.
+Assisted design rises from 75% to 80%; overall rounds to approximately 88%.
+Progress tables use an upward arrow on milestones improved in the latest increment
+and include the previous percentage; unchanged milestones receive no upward arrow.
+Next: adapter preflight against capability reports before proposal generation.
+
+### Adapter capability preflight
+
+`preflightDesignCommands` checks producer/receiver operation support, command and
+capability versions, units, strict top-level fields and narrower byte/count/segment
+limits without project input. Reports contain indexed issues and always mark
+geometry as unvalidated. Adapter generation runs preflight before unchanged full
+source/geometry validation and hashing; optional receiver reports cannot relax
+local requirements. The read-only `design:preflight` CLI supports bounded command
+and capability files with structured output and separate usage/failure exits.
+
+Validation: 687 Node tests pass, including narrower receivers, unsupported versions
+and operations, malformed reports/requests, missing/extra fields, mutation isolation,
+required adapter admission, subsequent geometry rejection and CLI file/output
+behavior. All frozen exporter/receipt compatibility checks still pass. Production
+build and unchanged bundle limits pass (197.3/884.2/1210.6 kB entry/initial/total).
+Both frozen-fixture CI runs passed; capability-discovery CI was still running
+during this increment. Remote checks for this revision are pending. No external
+provider is connected and syntax admission does not replace preview.
+Assisted design rises from 80% to 85%; overall remains about 88%.
+Next: source-checkout adapter producer CLI using preflight and local snapshots.
+
+### Local adapter producer CLI
+
+`design:produce` reads bounded project, command and review metadata files, accepts
+optional receiver capabilities, then performs preflight and full result validation
+before emitting an existing v1 adapter envelope. It does not apply the proposal or
+contact a provider. Stdout mode returns clean adapter JSON under direct Node
+execution. Explicit output publishes a complete file through same-directory
+temporary storage and exclusive linking; existing files/input paths/symlinks are
+never overwritten. Output failures clean temporary storage.
+
+Validation: 692 Node tests pass. Five new child-process tests reproduce independent
+frozen adapters byte-for-byte, verify reviewable output/source immutability,
+exclusive publication and cleanup, narrower receiver rejection, geometry/metadata/
+file failures and strict usage/output behavior. Npm help wiring passes. No
+frontend/runtime bundle behavior or limits changed. Both capability-discovery CI
+runs passed; preflight CI was still running during this increment. Checks for
+this revision are pending. Assisted design rises from 85% to 90%; overall rounds
+to approximately 89%.
+Next: end-to-end producer-to-browser review/application/receipt regression coverage.
+
+### Complete local assisted-design workflow regression
+
+The browser suite now uses the actual capabilities and producer CLIs to create a
+file from its exported source snapshot, then checks ordered review, explicit draft
+loading, preview and application without premature mutation. The browser-exported
+receipt must match the adapter/proposal/result identities and pass required-archive
+CLI verification. Undo restores the source, and the read-only browser verifier
+checks the historical source/result/receipt/archive files without workspace edits.
+A successful path records test-results/design-producer-workflow.json for existing
+CI artifacts. Node tests cover the same complete boundaries and edited-draft
+origin rejection.
+
+Validation: 694 Node tests pass; browser script syntax passes. Local browser launch
+is blocked by the missing Chromium binary behind the system launcher, so the
+complete browser path awaits remote CI. One preceding preflight CI run passed;
+the other and the producer revision were still running during this increment.
+No production behavior, bundle budgets or wire formats changed. Assisted design
+rises from 90% to 95% as a planning estimate; browser success is not claimed until
+CI confirms it. Overall remains approximately 89%.
+Next: after browser confirmation, shared-wall material take-offs for buildings.
+
+### Uniform shared-wall material take-off
+
+A separate lazy panel in whole-building quantities accepts an explicit uniform
+planning material label and thickness, counts common construction spans once at
+the lower room height and reconciles explicit linked voids once. Existing finish
+areas keep both room faces. Unlinked openings intersecting shared height withhold
+net/volume estimates; overlapping rooms also withhold unique gross area. Openings
+above the lower room remain exposed voids. JSON/CSV include the profile, shared
+source references, unresolved records and assumptions. Inputs are not persisted
+wall assignments, and nominal area × thickness excludes junction corrections,
+assemblies, elevations, waste, densities, costs and structural suitability.
+
+Validation: 703 Node tests pass, including adjacency, linked/unlinked openings,
+partial spans, unequal heights, elevated voids, rotated rooms, overlap handling,
+source immutability, strict profile validation and exports. Production build,
+bundle checks and packaged recovery pass. Entry/initial/total JS are
+197.3/884.2/1218.4 kB; total allowance rises from 1215 to 1220 kB while startup
+limits are unchanged. Browser coverage adds a separate-context fixture for blocked
+then linked volume, export, thickness changes and project isolation; remote CI is
+pending for this revision. The preceding full assisted-design workflow passed
+both CI runs. Building design rises from 81% to 85%; overall remains about 89%.
+Next: per-wall planning profiles and shared-material reconciliation.
+
+### Per-wall planning profiles and shared-material reconciliation
+
+The take-off panel accepts stable room/wall overrides on a default planning
+profile. Shared spans require exactly matching trimmed material labels and numeric
+thickness; conflicts show both sides and withhold grouped construction attribution
+and net/volume totals. Matching spans/linked voids are counted once under their
+material/thickness group. Existing overlap/opening checks remain enforced. V2
+exports include explicit overrides, a wall ledger, groups and conflicts; removing
+all overrides retains uniform v1 output. Profiles remain session-local, stale IDs
+are rejected and no project schema/history changes are introduced.
+
+Validation: 711 Node tests pass, including material/thickness mismatch, matched
+shared doors, unlinked void blocking, exposed-wall thickness groups, stable room/
+assignment ordering, stale/invalid assignments and v2 exports. Build, bundle and
+packaged recovery pass. JS entry/initial/total are 197.3/884.2/1226.6 kB; total
+allowance rises from 1220 to 1230 kB with unchanged startup/workspace limits.
+Browser coverage adds conflict creation, thickness mismatch, reconciliation,
+override removal and source isolation.
+
+Preceding take-off CI failed because a floating Surfaces window intercepted Back
+to room. The floor-plan view now teleports to a fixed overlay above desktop panels
+so controls remain reachable; normal-click coverage remains intact. Remote CI
+for this fix and profile workflow is pending. Building design rises from 85% to
+89%; overall rounds to approximately 90%.
+Next: source-bound save/reload of planning profiles without changing project data.
+
+### Source-bound planning-profile save/reload
+
+A separate bounded v1 planning file stores the default profile and scoped
+overrides with source/payload hashes. Reload validates format, checksum, normalized
+source and every assignment before replacing panel settings. Project/history data
+are unchanged; files do not contain a project backup or cached quantities.
+Conflicted/unresolved settings retain their withheld status after reload. Source
+identity tolerates active-room selection and room-entry ordering while rejecting
+changed normalized project content. Async settings/source changes invalidate work.
+
+Validation: 717 Node tests pass, covering deterministic roundtrip, full restoration,
+source identity, unresolved plans, tampering, stale/duplicate/invalid settings,
+strict fields/versions/size and asynchronous snapshots. Production build, bundle
+and packaged recovery pass. JS entry/initial/total are 197.3/884.2/1231.0 kB;
+total allowance rises from 1230 to 1235 kB with unchanged startup limits. Browser
+coverage adds export, close/reopen, complete reload and failed-import isolation.
+Remote browser verification is pending; preceding profile/overlay CI was still
+running during this increment. Building design rises from 89% to 92%; overall
+remains approximately 90%.
+Next: archived planning-file verification and frozen compatibility fixtures.
+
+### Archived planning-file verification and compatibility fixtures
+
+A separate panel verifies planning files without loading settings, preserving
+current inputs/project/history. Reports distinguish integrity/source consistency
+from quantity availability and expose hashes, scoped override count and blockers.
+The bounded read-only check:wall-plan CLI returns the same report; require-available
+policy can reject valid-but-withheld plans without treating them as corrupt files.
+Independent Python/hand-specified v1 vectors freeze uniform, reconciled and
+conflicted plans, invalid checksums/stale walls, exact hashes and report quantities.
+A separately pinned manifest prevents silent regeneration of expected values.
+
+Validation: 722 Node tests pass, covering frozen bytes/export reproduction, exact
+reports, source identity, rejected vectors, CLI exit/evidence policy, bounded files
+and immutability. Build, unchanged bundle limits and packaged recovery pass; JS
+entry/initial/total are 197.3/884.2/1233.4 kB within the existing 1235 kB total
+allowance. Browser coverage verifies archived available/conflicted plans against
+current source without changing panel values, plus failed-file evidence clearing.
+Remote verification is pending; both prior profile/overlay CI runs passed, and
+planning reload CI was still running during this increment. Building design rises
+from 92% to 95%; overall remains approximately 90%.
+Next: explicit waste allowances and unit-rate cost estimates for material groups.
+
+### Explicit waste allowances and material cost estimates
+
+A separate lazy panel accepts explicit per-m³ rates and 0–100% waste for each
+material/thickness group. Missing rates withhold the complete estimate; explicit
+zero rates remain priced. Existing quantity/profile/opening/overlap blockers
+withhold procurement and costs regardless of rates. Volumes quantize to nearest
+micro-m³, waste rounds purchase volume upward, and BigInt half-up line rounding
+produces safe integer minor-unit totals. EUR/USD/GBP/AUD/KES are explicit supported
+two-decimal labels, without FX conversion. JSON/CSV retain rates, waste, quantities,
+statuses and material-only scope. Inputs are session-local, excluded from planning
+files, and create neither invoice nor purchase order.
+
+Validation: 730 Node tests pass, including rounding, shared-group totals, missing
+versus zero rates, profile/overlap blocking, invalid/stale/duplicate inputs,
+exports and source immutability. Build, bundle and packaged recovery pass.
+Entry/initial/total JS are 197.3/884.2/1241.9 kB; total allowance rises from
+1235 to 1245 kB while startup/workspace limits remain unchanged. Browser coverage
+checks the two-group 2418.08 estimate, explicit currency relabelling, export and
+cost withholding/recovery on a shared conflict without project mutation.
+One prior archived-planning CI run passed and the other was still running during
+this increment; verification for this revision is pending. Building design rises
+from 95% to 98%; overall remains approximately 90%.
+Next: source-bound estimate input files for explicit cost/waste settings.
+
+### Source/planning-bound estimate input save/reload
+
+Cost settings now export currency, explicit rates and waste alongside a validated
+planning snapshot, payload checksum and structured-estimate hash. Reload requires
+the same source and default/override profiles, recomputes the estimate and only
+then replaces cost inputs. It never silently changes planning/project/history
+data. Missing/zero/conflicted states remain unchanged, stale async work rejects,
+and failed imports preserve current values. Settings files are distinct from
+existing unchanged planning v1 and cost-report v1 contracts.
+
+Validation: 736 Node tests pass, including deterministic full roundtrip, profile/
+source compatibility, missing/zero/blocked states, tampering and rehashed false
+estimates, strict versions/fields/size and async snapshots. Build, bundle and
+packaged recovery pass. JS entry/initial/total are 197.3/884.2/1246.8 kB; total
+allowance rises from 1245 to 1250 kB with unchanged startup limits. Browser coverage
+adds altered-input restoration, failed-import isolation, mismatched-plan rejection
+and close/reopen reload. One preceding costing CI run passed and the other was
+still running during this increment; remote checks here are pending. Building
+design rises from 98% to 99%; overall remains approximately 90%.
+Next: read-only archived cost-settings verification and frozen compatibility files.
+
+### Read-only archived cost-settings verification
+
+The cost panel and `check:wall-cost` CLI now verify archived cost inputs against
+the source and embedded planning profiles without applying profiles, rates,
+waste, project or history. Reports expose estimate/quantity status, missing rates,
+minor-unit totals and hashes. Strict CLI availability rejects missing-rate and
+blocked estimates while accepting explicit zero prices. Input size/regular-file
+bounds and stale UI result protection remain enforced.
+
+Independent Python JSON/SHA-256 fixtures pin priced (1700 AUD cents), missing-rate,
+zero-price and conflicting-profile reports, corrupt checksums and rehashed false
+estimates. Browser coverage checks successful/failed verification isolation,
+current-profile independence, clearing, source mismatch and all frozen states.
+
+Validation: 741 Node tests and all 5 CTest checks pass. Production build and bundle
+checks pass: entry/initial/total JS 197.3/884.2/1249.6 kB within unchanged budgets.
+Release packaging and all four packaged recovery scenarios pass. Browser smoke
+could not launch locally: Playwright download returned HTTP 403 and the system
+Chromium launcher points to a missing binary. Current revision browser CI remains
+pending. Building design remains 99%; overall remains approximately 90%: this
+adds verification depth without claiming all building workflows are complete.
+Next: manufacturing machine-setup and fixture validation.
+
+### Saved manufacturing fixture keep-outs
+
+Optional per-design machine setup now retains up to 32 validated work-relative
+fixture rectangles. Swept straight/rapid segments, cutter radius, tool-block
+transitions and conservative full-circle arc bounds check fixture contact and
+height. Conflicts report fixture identity per panel face and block individual
+and combined NC export. Clear setups and absent fixture settings preserve NC
+bytes. The designer adds rectangle editing/removal; the separate simulated
+machine setup is unchanged. See MACHINE_SETUP.md for coordinate conventions and
+conservative scope.
+
+Validation: 746 Node tests pass, including persistence, invalid setups, swept
+crossings, contact/height boundaries, arcs, face reporting and export gating.
+Production build, bundle checks and packaged recovery pass. Entry/initial/total
+JS are 197.3/885.1/1252.2 kB; initial allowance rises from 885 to 886 kB for saved
+fixture validation, total from 1250 to 1255 kB for the setup UI and path checks.
+Entry and lazy-workspace budgets are unchanged. Browser coverage adds fixture
+creation, blocked export, clear placement and removal; local browser execution
+remains unavailable, so current browser CI is pending. Both preceding archived
+cost-verification CI runs passed. Manufacturing rises from 90% to 92%; the rounded
+full-roadmap estimate is approximately 91%.
+Next: face-specific fixture setups and a visible fixture overlay in the CAM view.
+
+### Face-specific fixtures and CAM setup preview
+
+Fixture rectangles optionally target face A or B; absent face selectors preserve
+legacy both-face behavior. Machine diagnostics and individual NC gates now match
+panel/face identity, so a clear face exports independently while aggregate
+exports still reject any included conflict. The setup panel adds face selection
+and a lazy SVG preview of machine travel, stock, applicable fixtures and XY cutter
+paths. Conflict colors use the selected face's diagnostics. Preview paths are
+capped at 2000 segments with an explicit notice; validation always checks all
+segments. Coordinates use the selected machining face without a second mirror.
+
+Validation: 748 Node tests pass, including selector persistence/validation,
+legacy behavior and independent A/B export blocking. Build, bundle and packaged
+recovery checks pass. Entry/initial/total JS are 197.3/885.2/1257.7 kB; total
+allowance rises from 1255 to 1260 kB for the lazy overlay; startup and designer
+limits stay unchanged. Browser coverage adds face switching, SVG filtering and
+conflict color checks; current browser CI remains pending because local Chromium
+is unavailable. Both preceding fixture-keep-out CI runs passed. Manufacturing
+rises from 92% to 94%; overall remains approximately 91%.
+Next: independent machine-setup compatibility fixtures and read-only setup reports.
+
+### Independent machine compatibility and read-only setup reports
+
+Hand-specified frozen vectors pin 10 cutter/fixture, clearance, face, arc, stock
+and offset cases independently of generated NC. A separate minimal two-face
+design fixture exercises reports and CLI validation. Reports bind normalized
+source identity, retain machine settings and separate per-face diagnostics.
+Statuses distinguish clear, blocked, disabled and no-program cases. Strict CLI
+clearance rejects all but a nonempty, enforced and error-free CAM plan. File
+reads are bounded to 1 MiB regular files. UI checks/export are read-only and
+source edits invalidate old reports and stale async work.
+
+Validation: 754 Node tests, production build, bundle checks and all four packaged
+recovery scenarios pass. Entry/initial/total JS are 197.3/885.2/1260.6 kB; total
+allowance rises from 1260 to 1265 kB for the lazy setup report; startup/designer
+budgets stay unchanged. Browser coverage adds blocked/clear report export,
+source invalidation and unchanged fixture inputs. Local Chromium remains
+unavailable; current and preceding face-preview browser CI are still pending.
+Manufacturing rises from 94% to 95%; overall remains approximately 91%.
+Next: per-panel fixture assignments and printable setup sheets.
+
+### Per-panel fixture assignments and printable setup sheets
+
+Optional fixture `partId` assignments apply alongside face selectors. A shared
+applicability rule drives CAM checks, previews and report counts. Missing/non-panel
+references reject; panel deletion cleans scoped fixtures while preserving shared
+ones. Duplicating a panel leaves its setup on the original. The report panel
+exports source-bound A4 HTML setup sheets with stock, limits, fixture tables,
+per-face diagnostics and fitted diagrams explicitly labelled not to scale.
+User strings are escaped; print headers repeat on long tables. Source edits
+invalidate report availability and discard stale sheet exports.
+
+Validation: 758 Node tests, production build, bundle checks and all four packaged
+recovery scenarios pass. New tests cover scoped exports, persistence, invalid
+references, deletion/duplication, print source identity, escaping and source
+snapshotting. Browser coverage adds per-panel selection, report counts, HTML
+export and PDF rendering; local Chromium remains unavailable and browser CI is
+pending. Entry/initial/total JS are 197.4/885.6/1266.4 kB; total allowance rises from
+1265 to 1270 kB for the lazy printable module; startup/designer budgets stay
+unchanged. Manufacturing rises from 95% to 96%; overall remains approximately 91%.
+Next: distributed-production working calendars and duration estimates.
+
+### Workshop working calendars and duration estimates
+
+Capacity records optionally retain validated working weekdays and closure dates
+with existing atomic/revision-controlled persistence. Legacy records without
+calendars retain prior due-date behavior. Explicit closed dates have zero bucket
+capacity; positive reservations are flagged without inventing utilization.
+Separate estimates count full sheet work backwards from due dates using saved
+capacity/calendars, with explicit missing/zero/out-of-horizon states and a 3660
+date bound. Estimates do not allocate shared days or infer labour/machine hours.
+
+Validation: 764 Node tests, production build, bundle checks and all four packaged
+recovery scenarios pass. Calendar tests cover closure/weekend arithmetic, DST,
+partial days, unknown/undated work, bounded search, candidate deduplication and
+revision-safe persistence. Entry/initial/total JS are 197.4/885.6/1271.0 kB; total
+allowance rises from 1270 to 1275 kB; startup/designer budgets stay unchanged.
+Browser coverage adds calendar save/reload and closed-date/duration rows.
+The preceding setup-sheet CI failed on an out-of-scope downloadText helper;
+this revision moves the helper to shared script scope and resolves the download
+page through the button locator. Browser execution remains pending CI because
+local Chromium is unavailable. Distributed production rises from 80% to 84%;
+overall remains approximately 91%.
+Next: shared-capacity job allocation across working days.
+
+### Shared-capacity working-day allocation
+
+An explicit start date drives a bounded, read-only forward allocation preview.
+Existing in-production jobs precede assigned work; due date and stable ID break
+ties, and the proposed candidate follows all incumbents. Each workshop's eligible
+dates share one sheet limit, including split jobs and leftover daily slots.
+Closed days are skipped. Unknown settings, invalid dates, zero-sheet work,
+partial/unallocated amounts and deadline misses are explicit. Partial work never
+claims a completed finish date. Existing assignments/due dates remain unchanged.
+
+Validation: 769 Node tests, production build, bundle checks and all four packaged
+recovery scenarios pass. New tests pin ordering, candidate deduplication,
+closed-day handling, independent workshops, allocation reconciliation, bounded
+search and input immutability. Both previous calendar/helper-fix CI runs passed.
+Current browser coverage checks explicit start, proposed allocation and closure
+exclusion; local Chromium remains unavailable, so current browser CI is pending.
+Entry/initial/total JS are 197.4/885.6/1275.6 kB; total allowance rises from 1275
+to 1280 kB; startup/designer budgets stay unchanged. Distributed production rises
+from 84% to 88%; the rounded full-roadmap estimate rises from 91% to 92%.
+Next: save reviewed allocation plans with revision checks.
+
+### Reviewed allocation persistence and revision checks
+
+A separate saved-plan panel records reviewer-labelled snapshots of existing
+active jobs. The server recomputes all allocation rows, checks the reviewed source
+hash, rejects stale plan revisions/sources and rechecks inputs before atomic
+replacement. Reload flags jobs/capacity changes while preserving the original
+snapshot. Proposed work must first be assigned. Saving never modifies job
+workflow, deadlines or machine reservations. Invalid stored replay/checksum data
+is preserved with HTTP 422 and ALLOCATION_INVALID storage diagnostics.
+
+Validation: 775 Node tests, production build and bundle checks pass. Store tests
+cover competing revisions, source changes, stale detection, replay corruption,
+API guards and changes during publication. All four packaged recovery scenarios
+now verify the allocation snapshot alongside jobs/capacity. Both preceding
+allocation-preview CI runs passed. Current browser coverage adds save/reload and
+stale detection after workflow changes; browser CI remains pending because local
+Chromium is unavailable. Entry/initial/total JS are 197.4/885.6/1280.5 kB; total
+allowance rises from 1280 to 1285 kB for the lazy archive controls; startup and
+designer budgets are unchanged. Distributed production rises from 88% to 91%;
+overall remains approximately 92%.
+Next: portable allocation archive export and verification.
+
+### Portable allocation archive export and verification
+
+A strict v1 envelope packages saved allocation metadata/snapshots with a checksum,
+excluding runtime stale flags. UI and CLI verification validate metadata, hashes
+and complete replay; reports separate consistency from matching/stale/unchecked
+source context. Verification is read-only and failed checks clear old results.
+Files are limited to 3 MiB; CLI input must be regular and remains unchanged.
+Strict current-source mode requires context and rejects stale sources while
+ordinary offline verification can report an internally consistent old plan.
+
+Validation: 780 Node tests, production build, bundle checks and all four packaged
+recovery scenarios pass. New tests cover roundtrip stability, no mutation,
+asynchronous context snapshots, checksum corruption, rehashed false replay,
+unsupported/malformed fields, bounds and CLI source semantics. Both preceding
+saved-plan CI runs passed. Current browser coverage exports and verifies a plan,
+rejects tampering without altering storage and checks stale context after workflow
+changes; browser CI is pending because local Chromium remains unavailable.
+Entry/initial/total JS are 197.4/885.6/1287.3 kB; total allowance rises from 1285 to
+1290 kB for the lazy archive verifier; startup/designer budgets stay unchanged.
+Distributed production rises from 91% to 93%; overall remains approximately 92%.
+Next: customer/business billing import adapters and import receipts.
+
+### Reference billing import adapter and receipts
+
+The existing accepted-quote exchange now exports a checksummed packet containing
+the selected saved quote and source manifest. A local reference receiver replays
+the source, preserves integer amounts and rate denominators, and deduplicates the
+stable quote key across re-export timestamps/restored job IDs. Conflicting reuse
+of that key rejects without changing the prior ledger. Receipts bind target,
+packet, draft and full source provenance and can be verified read-only. This is
+a session-local reference receiver, not an external billing integration; it
+creates no invoice number, tax calculation or payment entry. Existing billing
+JSON/CSV contracts remain unchanged.
+
+Validation: 786 Node tests, production build, bundle checks and all four packaged
+recovery scenarios pass. New tests cover exact cents, 701 mm at 101 cents/metre
+retaining its saved 71-cent amount, idempotency, restored IDs, conflicts,
+rehashed false replay, receipts and bounds. Both preceding allocation-archive
+CI runs passed. Current browser coverage adds packet import, duplicate handling,
+receipt verification and failed-import isolation; browser CI is pending because
+local Chromium remains unavailable. Entry/initial/total JS are
+197.4/885.6/1295.5 kB; total allowance rises from 1290 to 1300 kB for the lazy
+receiver; startup/designer budgets stay unchanged. Customer/business rises from
+78% to 82%; overall remains approximately 92%.
+Next: persist reference billing drafts and receipts with revision checks.
+
+### Durable reference billing drafts and receipts
+
+Reference imports now run on the server and persist drafts, source packets and
+receipt history through atomic replacement. Expected revisions prevent lost
+updates within the server process, same-key conflicts remain blocked and repeated
+identical duplicate receipts do not grow history. Reads replay imports/receipts
+and compare the complete ledger; corruption remains untouched with HTTP 422 and
+BILLING_REFERENCE_INVALID diagnostics. The UI reloads durable state and selects
+prior receipts; no job, quote status, invoice number or payment entry is changed.
+
+Validation: 791 Node tests, production build and bundle checks pass. Store tests
+cover restart reads, idempotency, concurrent revisions, unchanged failure bytes,
+corrupt draft/receipt/revision data and API boundaries. All four packaged recovery
+scenarios now verify billing drafts/receipts alongside jobs, capacity and saved
+allocations. Both preceding billing-adapter CI runs passed. Current browser
+coverage adds reload, saved receipt selection and panel reopen persistence;
+browser CI remains pending because local Chromium is unavailable. Entry/initial/
+total JS are 197.4/885.6/1295.8 kB within unchanged bundle budgets. Customer/business
+rises from 82% to 85%; rounded overall progress rises from 92% to 93%.
+Next: portable reference billing-store backup export and verification.
+
+### Portable reference billing-store backups
+
+A checksummed v1 envelope exports all reference drafts, source packets and
+receipt history. Live store reads and backup verification share one validator,
+including ordered import/receipt replay, unique receipts, revision/history counts
+and exact derived ledger comparison. UI/CLI reports separate consistent replay
+from matching/different/unchecked store context. Empty stores are supported as
+empty backups. Verification changes no saved data and discards stale async
+results; restore is not part of this increment.
+
+Validation: 797 Node tests, production build, bundle checks and all four packaged
+recovery scenarios pass. New tests cover deterministic roundtrip, complete
+history, empty/different stores, context snapshots, rehashed false drafts/receipts,
+malformed/future/oversized inputs and CLI strict-match semantics. Both preceding
+durable-billing CI runs passed. Current browser coverage exports and verifies a
+backup and rejects tampering without altering storage; browser CI is pending
+because local Chromium remains unavailable. Entry/initial/total JS are
+197.4/885.6/1303.3 kB; total allowance rises from 1300 to 1305 kB for the lazy
+backup verifier; startup/designer budgets stay unchanged. Customer/business rises
+from 85% to 87%; overall remains approximately 93%.
+Next: restore verified billing backups into empty stores with revision checks.
+
+### Verified empty-store billing recovery
+
+The backup panel can restore a verified nonempty backup into a loaded empty
+reference store. The server replays the backup again, checks expected revision,
+shares the import queue and exclusively publishes a complete file without
+replacing an existing path. Populated or changed targets reject with HTTP 409;
+corrupt targets are preserved with 422. Empty backups are API no-ops. Draft IDs,
+source packets, receipt history and source revision are preserved; jobs, quote
+statuses and external billing systems remain untouched.
+
+Validation: 801 Node tests, production build and bundle checks pass. New unit/API
+tests cover successful recovery, post-restore deduplication, competing restore
+publication, stale revisions, bad backups and corrupt-target preservation. The
+packaged smoke passes all four existing recovery scenarios plus a portable
+restore into a fresh directory, restart and non-overwrite rejection. Both preceding
+billing-backup CI runs passed. Current browser coverage uses an isolated empty
+server for restore and checks the original store is unchanged; browser CI remains
+pending because local Chromium is unavailable. Entry/initial/total JS are
+197.4/885.6/1304.2 kB within unchanged budgets. Customer/business rises from
+87% to 89%; overall remains approximately 93%.
+Next: Docker deployment with persistent storage and health checks.
+
+### Docker packaging, persistent volumes and health checks
+
+A multi-stage image builds/tests the native core and frontend, then runs the
+production server as node with a read-only root and persistent /app/data volume.
+Compose publishes on host loopback; explicit TERRATEC_HOST=0.0.0.0 enables the
+container listener while source/archive startup retains its loopback default.
+The health probe checks HTTP success/status with a bounded timeout. A dedicated
+container CI harness exercises health, non-root/read-only execution, real native
+API calls and full synthetic data retention after restart/container replacement.
+Only uniquely named test resources are cleaned up; no image registry push occurs.
+
+Validation: 805 Node tests, production build, unchanged bundle checks and all
+packaged recovery scenarios pass. New health tests cover success, failed HTTP,
+invalid responses, timeout and bind configuration. Compose YAML parses locally.
+Docker/Podman and a daemon are unavailable in this execution environment, so
+actual image and Compose validation are delegated to the new Container checks
+workflow and are not claimed as locally passed. Both preceding billing-restore
+CI runs passed. Entry/initial/total JS remain 197.4/885.6/1304.2 kB. Release readiness
+rises from 86% to 90%; overall remains approximately 93%.
 Next: confirm container CI and document operational deployment/recovery validation.
 
 Container validation follow-up: both Container checks runs for implementation
