@@ -1375,3 +1375,16 @@ The DXF widget has its own 35 kB lazy budget; existing entry/initial/base and
 other lazy budgets remain unchanged. Runtime delivery still requires Node/native
 only; Python/ezdxf/LibreCAD are test-only consumers. Counts/scores remain frozen
 pending actual consumer and complete CI acceptance.
+
+R05's first actual-consumer run exposed Ubuntu 22.04's LibreCAD 2.1.3 package,
+which opens the GUI instead of providing the documented console converter. The
+test target is now the official LibreCAD 2.2.1.5 x86_64 AppImage, verified against
+the release SHA-256 and exact size before extraction/execution. No FUSE or system
+installation is needed. UI/independent roundtrip passed; R05 stays unaccepted
+until the corrected actual-consumer test succeeds.
+
+The pinned AppImage's console mode was confirmed locally, but its bundled Qt
+provides XCB rather than the offscreen plugin. CI therefore uses a private Xvfb
+display for the real converter; no entity/parser/painter behavior is substituted.
+The pinned AppImage is downloaded and checksum-verified successfully. Actual
+render acceptance remains pending the corrected CI run.

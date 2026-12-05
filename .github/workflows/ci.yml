@@ -37,9 +37,10 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install ezdxf==1.4.5
-      - run: sudo apt-get install -y librecad poppler-utils
+      - run: sudo apt-get install -y poppler-utils xvfb xauth
+      - run: python tools/prepare_librecad.py "$RUNNER_TEMP/terratec-librecad"
       - run: npm run test:browser:package
-      - run: node scripts/check-building-dxf.mjs --input test-results/r05-ui-building.dxf --python python
+      - run: xvfb-run -a node scripts/check-building-dxf.mjs --input test-results/r05-ui-building.dxf --python python
       - run: npm run test:browser:production
       - uses: actions/upload-artifact@v4
         if: always()

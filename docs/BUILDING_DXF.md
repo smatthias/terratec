@@ -1,6 +1,6 @@
 # Building DXF exchange — R05 working target
 
-Engineering-selected working target: **DXF R2000 (AC1015), LibreCAD 2.2 on Ubuntu
+Engineering-selected working target: **DXF R2000 (AC1015), LibreCAD 2.2.1.5 AppImage on Ubuntu
 22.04**. This follows the instruction to proceed with R05; it is not recorded as
 a user-confirmed CAD preference. R01 remains open for product target choices.
 
@@ -56,13 +56,15 @@ that arbitrary CAD geometry can reconstruct a TerraTec project.
   ezdxf 1.4.5 audit/read/write checks and negative vectors locally. Its report
   explicitly says the LibreCAD consumer was not run; this cannot accept R05.
 - Full acceptance command:
-  `node scripts/check-building-dxf.mjs --input test-results/r05-ui-building.dxf --python python`
-  requires ezdxf 1.4.5, LibreCAD and Poppler tools. CI installs these test-only
+  `xvfb-run -a node scripts/check-building-dxf.mjs --input test-results/r05-ui-building.dxf --python python`
+  requires ezdxf 1.4.5, LibreCAD and Poppler tools. CI extracts a checksum-pinned
+  official LibreCAD AppImage without FUSE and installs these test-only
   dependencies and uses the actual browser-downloaded drawing as its input.
 - The independent checker pins the three-room fixture's 12 room boundaries,
   17 lines / 1 arc / 4 text entities, source IDs, 6000 mm Studio north wall and
   [-7000,-2000,7000,2000] mm wall bounds. Audits must have zero errors and fixes.
-- The actual LibreCAD command runs offscreen, exports original and independently
+- The actual pinned AppImage provides the XCB platform plugin; CI runs it on
+  a private Xvfb display, exports original and independently
   resaved files at 1:100 to A3 PDF, and checks for nonblank, appropriately scaled
   geometry in rendered PDF rasters. Exact consumer version and output metrics
   are recorded. No interactive GUI or real printer calibration is claimed.
