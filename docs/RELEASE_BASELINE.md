@@ -62,5 +62,6 @@ packages are explicitly accounted for in the finish count. It does not need a
 physical machine trial now; R15 remains a separate gate.
 
 **R02 is accepted** with evidence in [R02_ACCEPTANCE.md](R02_ACCEPTANCE.md).
-Next independent action: **R03**, using the local solver bounds above. Keep R01
+**R03 is accepted** with evidence in [R03_ACCEPTANCE.md](R03_ACCEPTANCE.md).
+Next independent action: **R04**, using the building/quantity fixtures above. Keep R01
 In progress and choice-dependent integration work open as shown above.

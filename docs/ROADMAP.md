@@ -2,7 +2,7 @@
 
 Overall: **approximately 95% — inherited planning estimate, not a validated remaining-effort estimate**. The audit found stale gap descriptions and major unclosed integrations. Freeze these percentages until R01 establishes the acceptance baseline in [FINISH_CHECKLIST.md](FINISH_CHECKLIST.md).
 
-**Finish plan: 18 work packages total, 1/18 accepted, 17 remaining.** This counter measures final acceptance, not absence of implemented functionality. A package can span several development batches.
+**Finish plan: 18 work packages total, 2/18 accepted, 16 remaining.** This counter measures final acceptance, not absence of implemented functionality. A package can span several development batches.
 
 | Milestone | Done | Current capability / improvement | Next step |
 | --- | ---: | --- | --- |
@@ -1312,3 +1312,15 @@ quantities, locked-point length edits and residual checks. Further cases cover
 and bounded 256-iteration infeasibility. The packaged browser imports a 32-wall
 room, calculates native metrics, rejects the star without replacing the project,
 then saves and reloads after process restart. Acceptance pending CI; scores frozen.
+
+
+### R03 accepted — bounded solver and geometry
+
+The star/double-wound-ring rejection and translated minimum-span corrections
+passed Foundation run 47544060932 at 0d85a80: 8 native checks, all 871 Node tests,
+build budgets, extracted-package recovery, maximum-wall UI/native acceptance
+and the full production-browser regression. Container run 47544061052 passed.
+R03_ACCEPTANCE.md records the deterministic 90-case geometry/constraint matrix,
+frozen rejection vectors, count bounds, diagnostics and preserved atomicity.
+R03 is accepted: 2/18 complete, 16 remain. Percentages stay frozen and R01 stays
+in progress. Next: R04 building and quantity acceptance.
