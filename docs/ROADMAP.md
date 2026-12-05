@@ -1339,3 +1339,9 @@ voids, overlaps, active-room/order invariance and read-only reports. The package
 UI case enters actual profiles/rates, downloads JSON/CSV and HTML sheets, renders
 PDF output, checks per-room native geometry and reloads after process restart.
 Acceptance pending CI; counts and percentages unchanged.
+
+R04's first packaged run reached the correct EUR 655.85 estimate but the rapid
+CSV export burst hit Chromium's download throttling. The packaged harness now
+uses the same five-per-1100-ms download pacing policy as the existing source
+browser suite; exports still use real controls and download streams. Application
+calculation/export code is unchanged. R04 remains pending the corrected CI run.

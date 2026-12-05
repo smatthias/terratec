@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import {readFile,mkdir} from 'node:fs/promises';
 import {resolve} from 'node:path';
+import {downloadSlot} from './browser-downloads.mjs';
 
 export async function buildingAcceptanceBrowser({page,exportProject,clickResponse}) {
  const expected=JSON.parse(await readFile(resolve('fixtures/building-acceptance/expected-v1.json'),'utf8'));
  const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
- const download=async(button)=>{const [file]=await Promise.all([page.waitForEvent('download'),button.click()]);const stream=await file.createReadStream();assert.ok(stream);let text='';for await(const chunk of stream)text+=chunk.toString();return text;};
+ const download=async(button)=>{await downloadSlot(page);const [file]=await Promise.all([page.waitForEvent('download'),button.click()]);const stream=await file.createReadStream();assert.ok(stream);let text='';for await(const chunk of stream)text+=chunk.toString();return text;};
  await page.getByLabel('Import project JSON',{exact:true}).setInputFiles(resolve('fixtures/building-acceptance/source-v1.json'));await page.locator('.taskbar-message').filter({hasText:'Project JSON imported as an unsaved copy'}).waitFor();const before=await exportProject();
  await page.getByRole('button',{name:'Floor plan',exact:true}).click();const quantities=page.getByRole('region',{name:'Whole-building quantities',exact:true});await quantities.waitFor();const building=JSON.parse(await download(quantities.getByRole('button',{name:'Export building quantities JSON',exact:true})));for(const [key,value] of Object.entries(expected.building))near(building.totals[key],value);assert.match(await download(quantities.getByRole('button',{name:'Export building quantities CSV',exact:true})),/"combinedFloorArea","36","m²"/);
  await quantities.getByRole('button',{name:'Wall material take-off',exact:true}).click();const takeoff=page.getByRole('region',{name:'Wall material take-off',exact:true});await takeoff.getByLabel('Take-off material',{exact:true}).fill(expected.profile.material);await takeoff.getByLabel('Take-off thickness (mm)',{exact:true}).fill('200');const uniform=JSON.parse(await download(takeoff.getByRole('button',{name:'Export wall take-off JSON',exact:true})));for(const [key,value] of Object.entries(expected.uniform))near(uniform.totals[key],value);

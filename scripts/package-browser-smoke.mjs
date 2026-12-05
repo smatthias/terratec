@@ -8,6 +8,7 @@ import {once} from 'node:events';
 import {verifyReleaseArchive} from '../server/release-checksum.mjs';
 import * as THREE from 'three';
 import {fitCamera} from '../src/room-scene.js';
+import {downloadSlot,trackDownloads} from './browser-downloads.mjs';
 import {buildingAcceptanceBrowser} from './building-acceptance-browser.mjs';
 import {geometryBoundariesBrowser} from './geometry-boundaries-browser.mjs';
 import {furnitureLifecycle} from './furniture-lifecycle-browser.mjs';
@@ -26,11 +27,11 @@ async function start(){
 async function newPage(){
  context=await browser.newContext({viewport:{width:1920,height:1080},acceptDownloads:true});
  await context.route('**/*',async route=>{const url=new URL(route.request().url());if(['http:','https:'].includes(url.protocol)&&url.origin!==base){unexpectedOrigins.push(url.href);await route.abort();}else await route.continue();});
- page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));page.on('request',request=>{const url=new URL(request.url());if(url.origin===base&&url.pathname.startsWith('/assets/'))assetRequests.push(url.pathname);if(url.origin===base&&url.pathname.startsWith('/api/'))apiRequests.push({path:url.pathname,method:request.method()});});page.on('response',response=>{if(response.url().startsWith(base+'/assets/')&&response.status()>=400)errors.push('Asset '+response.status()+': '+response.url());});
+ page=await context.newPage();trackDownloads(page);page.on('pageerror',error=>errors.push(error.message));page.on('request',request=>{const url=new URL(request.url());if(url.origin===base&&url.pathname.startsWith('/assets/'))assetRequests.push(url.pathname);if(url.origin===base&&url.pathname.startsWith('/api/'))apiRequests.push({path:url.pathname,method:request.method()});});page.on('response',response=>{if(response.url().startsWith(base+'/assets/')&&response.status()>=400)errors.push('Asset '+response.status()+': '+response.url());});
  const navigation=await page.goto(base);assert.equal(navigation.status(),200);await page.locator('canvas').waitFor({state:'visible'});
 }
 async function clickResponse(button,path,method){const [response]=await Promise.all([page.waitForResponse(response=>response.url()===base+path&&response.request().method()===method),button.click()]);assert.ok(response.ok(),await response.text());return response.json();}
-async function exportProject(){const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export JSON',exact:true}).click()]);const stream=await download.createReadStream();assert.ok(stream);let text='';for await(const chunk of stream)text+=chunk.toString();return JSON.parse(text);}
+async function exportProject(){await downloadSlot(page);const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export JSON',exact:true}).click()]);const stream=await download.createReadStream();assert.ok(stream);let text='';for await(const chunk of stream)text+=chunk.toString();return JSON.parse(text);}
 try{
  const verified=await verifyReleaseArchive(archive);evidence.archiveSha256=verified.sha256;execFileSync('tar',['-xzf',archive,'-C',temporary]);await assert.rejects(stat(join(installation,'node_modules')),{code:'ENOENT'});await assert.rejects(stat(join(installation,'.git')),{code:'ENOENT'});
  const probe=createServer();await new Promise(r=>probe.listen(0,'127.0.0.1',r));port=probe.address().port;await new Promise(r=>probe.close(r));base='http://127.0.0.1:'+port;evidence.origin=base;await start();
