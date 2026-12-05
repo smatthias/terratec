@@ -4,6 +4,9 @@ import {createDesign,updatePart} from './furniture-design-edit.mjs';
 import {placedDesignItem} from './design-placement.mjs';
 import {validateProject} from './project.mjs';
 import {addProjectRoom,switchProjectRoom,withActiveRoom} from './project-rooms.mjs';
+import {copyFurniture,cutFurniture,pasteFurniture} from './furniture-clipboard.mjs';
+import {createHistory,commitHistory} from './history.mjs';
+import {travelRoomHistory} from './room-history.mjs';
 import {serializeProjectJson,parseProjectJson} from './project-json.mjs';
 
 function fixture() {
@@ -39,4 +42,29 @@ test('placements can be removed room by room; deletion remains blocked by remain
  assert.throws(()=>validateProject({...p,furnitureDesigns:[]}),/Room “Kitchen” .*refers to a design that does not exist/);
  p=switchProjectRoom(p,'room-kitchen');p=validateProject(withActiveRoom(p,{...p.room,furniture:[]}));
  const removed=validateProject({...p,furnitureDesigns:[]});assert.equal(removed.furnitureDesigns,undefined);assert.ok(removed.rooms.every(r=>r.room.furniture.length===0));
+});
+
+test('paste resolves a stale design before searching the destination for free space',()=>{
+ const p=fixture(),design=p.furnitureDesigns[0],clipboard=copyFurniture(p.room,['studio-copy']),before=structuredClone(clipboard);
+ const enlarged=updatePart(design,design.parts[0].id,{length:1200});
+ const destination=validateProject({schemaVersion:1,units:'m',name:'Destination',room:{width:2,depth:2,height:2.8}}).room;
+ destination.furniture=[{id:'blocker',type:'cabinet',name:'Blocker',width:1.9,depth:.3,height:.72,thickness:.018,shelves:0,x:0,z:.65,rotation:0}];
+ const result=pasteFurniture(destination,clipboard,{makeId:()=> 'fresh-copy',designs:[enlarged]});
+ const item=result.room.furniture.find(f=>f.id==='fresh-copy');assert.equal(item.depth,1.2);assert.ok(item.z<0,'search uses the larger current footprint');
+ assert.doesNotThrow(()=>validateProject({schemaVersion:9,units:'m',name:'Destination',presets:[],furnitureDesigns:[enlarged],room:result.room}));
+ assert.deepEqual(clipboard,before);assert.equal(destination.furniture.length,1);
+ assert.throws(()=>pasteFurniture(destination,clipboard,{makeId:()=> 'missing',designs:[]}),/design that does not exist/);
+ const low={...destination,height:.5,furniture:[]};assert.throws(()=>pasteFurniture(low,clipboard,{makeId:()=> 'too-tall',designs:[enlarged]}),/taller than the room/);assert.equal(low.furniture.length,0);
+});
+
+test('cross-room cut and paste have independent undo/redo and preserve design links after reload',()=>{
+ let p=fixture();const sourceBefore=structuredClone(p.room),sourceHistory=createHistory(p.room),cut=cutFurniture(p.room,['studio-copy']);
+ const cutHistory=commitHistory(sourceHistory,cut.room);p=validateProject(withActiveRoom(p,cut.room));
+ p=switchProjectRoom(p,'room-kitchen');const destinationBefore=structuredClone(p.room),destinationHistory=createHistory(p.room);
+ const result=pasteFurniture(p.room,cut.clipboard,{makeId:()=> 'moved-copy',designs:p.furnitureDesigns});const pastedHistory=commitHistory(destinationHistory,result.room);p=validateProject(withActiveRoom(p,result.room));
+ const moved=p.room.furniture.find(f=>f.id==='moved-copy');assert.equal(moved.designId,'shared-box');assert.equal(moved.name,'Shared cabinet');assert.equal(p.rooms[0].room.furniture.length,0);
+ const undone=travelRoomHistory(p,pastedHistory,'undo');assert.deepEqual(undone.project.room,destinationBefore);assert.equal(undone.project.rooms[0].room.furniture.length,0);
+ const redone=travelRoomHistory(undone.project,undone.history,'redo');assert.deepEqual(redone.project.room,result.room);
+ p=switchProjectRoom(redone.project,'room-1');const restored=travelRoomHistory(p,cutHistory,'undo');assert.deepEqual(restored.project.room,sourceBefore);assert.equal(restored.project.rooms[1].room.furniture.length,2);
+ const recut=travelRoomHistory(restored.project,restored.history,'redo');assert.equal(recut.project.room.furniture.length,0);assert.deepEqual(parseProjectJson(serializeProjectJson(recut.project)),recut.project);
 });

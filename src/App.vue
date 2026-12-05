@@ -407,7 +407,7 @@ const deleteSelection=()=>furnitureCommand(()=>{
 function pasteClipboard(point=null) {
   if(!clipboard.value) {message.value='The furniture clipboard is empty';return false;}
   return furnitureCommand(()=>{
-    const result=pasteFurniture(project.value.room,clipboard.value,{makeId:makeFurnitureId,point,spacing:gridSpacing.value,snap:snapEnabled.value});
+    const result=pasteFurniture(project.value.room,clipboard.value,{makeId:makeFurnitureId,point,spacing:gridSpacing.value,snap:snapEnabled.value,designs:project.value.furnitureDesigns??[]});
     applyRoom(result.room);selectFurnitureIds(result.ids);message.value='Pasted '+plural(result.ids.length,'item');
   });
 }

@@ -1157,3 +1157,20 @@ the full production-browser suite, native checks, all 855 Node tests, bundle
 budgets and extracted-package recovery. Container run 47417201247 passed.
 
 Next: cross-room furniture copy/move workflow validation.
+
+
+### Cross-room furniture clipboard workflow
+
+Paste now resolves shared-design dimensions from the current project before
+searching for free space. A session clipboard copied before a design edit can no
+longer choose space using its stale footprint; missing destination designs are
+rejected before placement. The clipboard and destination remain unchanged on
+failure. Copy and cut retain their existing naming and fresh-ID behavior.
+
+New model regressions exercise stale-design free-space search, unavailable
+designs, too-low destinations, cross-room cut/paste, independent room undo/redo
+and JSON persistence. The packaged browser workflow copies before a linked
+resize, rejects paste in a low room, retries in another room, and checks copy,
+cut/paste move, per-room undo/redo and complete restart persistence. Cut and paste
+remain separate room edits; undo applies to the active room.
+Local Node validation: 857 passing tests. Browser CI pending; percentages unchanged.
