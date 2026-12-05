@@ -8,7 +8,7 @@ Overall: **approximately 95% across the full roadmap** (equal-weight mean of mil
 | Design workspace | 97% | Room/constraint editing and verified source preview with selection, isolation and camera controls | Complete workflow and platform validation |
 | Parametric geometry | 93% | Locked points, fixed lengths and parallel/perpendicular wall relationships with bounded solving and schema-9 persistence | Topology-changing repair previews and more complex solver cases |
 | Building design | 99% | Read-only archived cost verification in UI/CLI with independent priced, missing, zero and blocked compatibility files | Broader building workflow and geometry validation |
-| Interiors and furniture | 92% ↑ (from 91%) | Current-design cross-room copy/cut/paste with rejection, independent room undo/redo and restart persistence | Mixed cabinet/design group transfers and Plan placement |
+| Interiors and furniture | 93% ↑ (from 92%) | Mixed cabinet/design Plan groups: boundary rejection, cancellation, rigid offsets, undo/redo and restart persistence | Mixed-group rotation and collision recovery |
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
 | Manufacturing | 96% | Per-panel/face fixture scopes and source-bound printable setup sheets | Controller-specific validation and real-machine dry runs |
 | Distributed production | 93% | Portable allocation archives with checksum/replay checks and read-only UI/CLI source comparison | Resource-level scheduling and operational validation |
@@ -1194,5 +1194,12 @@ The packaged browser check adds a cabinet through a real Plan click, copies the
 mixed three-item group into another room, rejects an out-of-room click, cancels
 with Escape, retries successfully, verifies rigid offsets and per-room undo/redo,
 and checks the entire group after save/restart. No application behavior change
-was needed for these cases. Local and browser validation pending; percentages
-remain unchanged until the new workflow passes.
+was needed for these cases. All 859 Node tests passed locally and in CI.
+Foundation run 47509456979 passed the packaged browser workflow for e0d9778,
+including the real Plan clicks and mixed-room save/restart verification. Native
+checks, build budgets and extracted-package recovery passed. Foundation run
+47509456979 also passed the full production-browser suite; Container run
+47509456963 passed. Interiors and furniture advances from 92% to 93%; the overall
+estimate remains 95%.
+
+Next: mixed-group rotation and collision recovery.
