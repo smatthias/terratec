@@ -540,9 +540,10 @@ build is not a production deployment; public hosting and authentication are futu
 ## Current limits
 
 Each project supports up to 16 independent convex rooms with 3–32 walls each. Multiple named projects can be saved and selected. Orthographic plan, surface selection, grid snapping, corner dragging, undo/redo and numeric endpoint editing are available. No arbitrary wall drawing,
-BIM exchange, AI design or physics integration yet. Frames, glazing and door leaves are illustrative; there is no collision, hinge animation or door-swing clearance validation. Preview is a footprint marker rather than a full 3D opening. Geometry
+BIM exchange or live AI/physics integration yet; bounded local assisted-design
+commands are available. Frames, glazing and door leaves are illustrative; there is no collision, hinge animation or door-swing clearance validation. Preview is a footprint marker rather than a full 3D opening. Geometry
 quantities come from the native core; Three.js constructs the preview from the same
-validated outline. The optional Google font falls back to the system sans-serif.
+validated outline. DM Sans is bundled locally with its license; system sans-serif is the fallback.
 
 Progress and next steps are tracked in [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -596,7 +597,9 @@ replacement and a derived project list. `GET /api/projects` lists metadata,
 one. Invalid IDs are rejected. The earlier `/api/project` endpoints remain available
 for legacy files; Open saved falls back to the legacy file if no entry is selected.
 A legacy project becomes a separate named project on its next save. Concurrent
-updates use last-write-wins semantics; deletion and version history are future work.
+project saves use last-write-wins semantics. Saved timeline history is available
+through the History workflow and `/api/projects/:id/timeline`; designer undo/redo
+stacks are separately session-only. Project deletion remains outside this workflow.
 
 Export SVG downloads a standalone measured Plan from the current validated model,
 regardless of camera/view. It includes wall sections, openings, hinge/swing symbols,

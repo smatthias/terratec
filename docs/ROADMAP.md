@@ -1,19 +1,21 @@
 # TerraTec progress
 
-Overall: **approximately 95% across the full roadmap** (equal-weight mean of milestone estimates, rounded). These percentages are planning estimates, not test coverage or production readiness. The wider roadmap includes future assisted design and TerraFlux work.
+Overall: **approximately 95% — inherited planning estimate, not a validated remaining-effort estimate**. The audit found stale gap descriptions and major unclosed integrations. Freeze these percentages until R01 establishes the acceptance baseline in [FINISH_CHECKLIST.md](FINISH_CHECKLIST.md).
+
+**Proposed finish plan: 18 open work packages, 0/18 finally accepted against the new checklist.** This counter measures final acceptance, not absence of implemented functionality. A package can span several development batches.
 
 | Milestone | Done | Current capability / improvement | Next step |
 | --- | ---: | --- | --- |
 | Project foundation | 97% | Shared startup configuration, native-core and storage diagnostics | Broader platform validation |
 | Design workspace | 97% | Room/constraint editing and verified source preview with selection, isolation and camera controls | Complete workflow and platform validation |
-| Parametric geometry | 93% | Locked points, fixed lengths and parallel/perpendicular wall relationships with bounded solving and schema-9 persistence | Topology-changing repair previews and more complex solver cases |
+| Parametric geometry | 93% | Locked points, fixed lengths and parallel/perpendicular wall relationships with bounded solving and schema-9 persistence | Close solver boundary/stress acceptance; topology repairs already exist |
 | Building design | 99% | Read-only archived cost verification in UI/CLI with independent priced, missing, zero and blocked compatibility files | Broader building workflow and geometry validation |
-| Interiors and furniture | 95% ↑ (from 94%) | Shared-design undo/redo across rooms: blocked history recovery, all-placement updates and restart persistence | Shared-design duplication and safe deletion across rooms |
+| Interiors and furniture | 95% | Shared-design undo/redo across rooms: blocked history recovery, all-placement updates and restart persistence | Shared-design duplication and safe deletion across rooms |
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
 | Manufacturing | 96% | Per-panel/face fixture scopes and source-bound printable setup sheets | Controller-specific validation and real-machine dry runs |
 | Distributed production | 93% | Portable allocation archives with checksum/replay checks and read-only UI/CLI source comparison | Resource-level scheduling and operational validation |
 | Customer and business tools | 89% | Verified empty-store billing recovery with revision checks and exclusive publication | Provider-specific mappings and interoperability validation |
-| Assisted design | 95% | Complete local producer/review/application/receipt regression with CLI/UI verification and recorded evidence | Confirm browser CI; live external-provider integration remains future work |
+| Assisted design | 95% | Complete local producer/review/application/receipt regression with CLI/UI verification and recorded evidence | Select and integrate a live provider; local browser CI has passed |
 | TerraFlux integration | 90% | Verified ZIP/native parser/render checks, source picking, metrics and provenance-bound reports | Native physics capability remains disconnected |
 | Release readiness | 100% | Planned local Linux delivery scope verified: checksum/archive recovery, single-origin packaged UI, full production-browser suite and containers | Maintain release regression checks; wider platform coverage remains separate |
 
@@ -1251,3 +1253,11 @@ tests, build budgets and extracted-package recovery. Container run 47514249746
 passed.
 
 Next: shared-design duplication and safe deletion across rooms.
+
+
+### Finish-count audit — 5 December 2026
+
+Added the proposed 18-package finish checklist with exit criteria, dependencies,
+external gates and evidence references. Corrected stale solver/provider follow-ups;
+no milestone percentage advances for this documentation audit. The percentages
+remain historical estimates until the acceptance baseline is fixed. Next: R01.

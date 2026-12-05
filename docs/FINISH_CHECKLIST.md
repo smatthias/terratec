@@ -1,0 +1,87 @@
+# TerraTec finish checklist — proposed acceptance baseline
+
+Audit: 5 December 2026, `feature/toolset`, source commit `0464706`.
+
+**18 remaining work packages; 0/18 accepted against this new checklist.**
+This is a proposed finite completion plan, not 18 chat turns or an estimate of
+remaining engineering hours. A package can require several implementation batches.
+Existing functionality is not being declared absent or reset to zero: the counter
+tracks explicit final acceptance, which the previous percentage table did not define.
+
+The inherited overall 95% and milestone percentages are historical planning
+estimates. They are not validated remaining-effort estimates. Freeze them until
+R01 establishes the acceptance baseline; new regression tests alone do not
+increment a milestone unless they close an agreed exit criterion.
+
+## Findings from source, not historical log entries
+
+- Topology-changing repairs already exist: endpoint, move, replace, split and
+  removal requests are handled by [constraint-repair.mjs](../shared/constraint-repair.mjs)
+  with focused tests such as [wall-split-repair.test.mjs](../shared/wall-split-repair.test.mjs).
+  The roadmap's instruction to implement topology repair was stale. Remaining
+  geometry acceptance is boundary/stress validation and fixing any resulting defects.
+- Wall take-off, shared-construction counting and material costing exist in
+  [WALL_TAKEOFF.md](WALL_TAKEOFF.md). They are separate from the native core's
+  area/volume/perimeter response; these capabilities must not be conflated.
+- Saved project history exists in [project-store.mjs](../server/project-store.mjs)
+  and the timeline API. The old README statement that version history was future
+  work was stale. Designer undo/redo stacks are separately session-only.
+- Latest completed code validation: 863 Node tests, native checks, packaged and
+  full production-browser suites passed in Foundation run 47514249763 for
+  `59c70ae`; Container run 47514249746 passed. This audit does not rerun them.
+- Scheduling currently allocates daily sheet capacity, not machine/operator
+  sequences or remaining labour: [WORKSHOP_CALENDARS.md](WORKSHOP_CALENDARS.md).
+- Billing has a generic exchange/reference-import contract, not a connected vendor:
+  [BILLING_EXCHANGE.md](BILLING_EXCHANGE.md), [BILLING_IMPORT.md](BILLING_IMPORT.md).
+- Assisted design has a local proposal producer and reviewed command application;
+  its capabilities explicitly report `externalProviderConnected:false` in
+  [design-capabilities.mjs](../shared/design-capabilities.mjs).
+- TerraFlux parser/render exchange is verified; live physics remains disconnected:
+  [NATIVE_VIEWER_ADAPTER.md](NATIVE_VIEWER_ADAPTER.md),
+  [SIMULATION_HANDOFF.md](SIMULATION_HANDOFF.md).
+- CI verifies Ubuntu 22.04/Linux x64 archive and container delivery. Wider platform
+  support and real-controller suitability are not established by that evidence.
+
+## Numbered completion packages
+
+All rows start **Open**. Dependency numbers identify prerequisites, not task duration.
+Where a provider, format or machine is unspecified, R01 must name it before that
+implementation starts; arbitrary choices must not silently expand the product scope.
+
+| ID | Milestone / work package | Exit criterion | Depends on / external need |
+| --- | --- | --- | --- |
+| R01 | Freeze the v1 acceptance baseline | Name supported OS/architecture targets, one additional interchange format, first controller/machine, billing provider, assisted-design provider and supported physics scenario. Record acceptance fixtures, pilot owner and explicit exclusions. | Product choices; this proposed plan is not evidence that these choices have been made. |
+| R02 | Close local workspace and furniture workflows | Shared-design duplicate/edit/delete lifecycle works across rooms; placed designs cannot be orphaned; save/reload, room switches, keyboard and desktop/mobile controls pass an acceptance matrix with no unresolved blocking defects. | R01; build on existing verified editing/history/placement tests. |
+| R03 | Close solver and geometry boundaries | Exercise supported 3–32-wall rooms, constraints/locks, topology repairs and numerical boundary cases with bounded failure, residual checks, no partial commits and reproducible defect fixtures. | R01; topology repair is already implemented. |
+| R04 | Close building and quantity acceptance | Independently checked multi-room fixtures reconcile geometry, shared construction, openings, material costs and printed sheets; unsupported geometry stays explicit and rejected inputs do not mutate a project. | R02, R03. |
+| R05 | Deliver the selected additional interchange adapter | Actual target application reads/writes the agreed scope; units, IDs, supported elements and round-trip loss are tested and documented using independent files. | R01 format/target choice; R04. Full BIM support is not implied. |
+| R06 | Validate the selected controller output | Pin the controller dialect, tools, stock, origin and supported operations; software checks and simulator/controller parsing agree on valid/rejected programs and retained source identity. | R01 controller/machine choice; existing fixture/setup validation is the baseline. |
+| R07 | Implement resource scheduling | Save machine/operator calendars and reservations; reject resource conflicts and stale writes; show partial/unschedulable work without invented capacity; verify deterministic replay and recovery. | R01 resource model; existing sheet-capacity snapshots remain supported. |
+| R08 | Connect the selected billing provider | Verify customer/account/tax mapping and idempotent sandbox handoff; invalid/stale/duplicate responses preserve local records and retries do not duplicate external documents. | R01 provider choice and sandbox access; no real invoice issuance is authorized by this checklist. |
+| R09 | Connect the selected assisted-design provider | A real provider produces bounded proposals with private credentials kept off the client; timeout, invalid/stale output and refusal paths are handled; existing explicit preview/review/apply/receipt gates remain enforced. | R01 provider/access choice; use fixtures plus a real integration test. |
+| R10 | Define receiving physics acceptance | Pin an actual receiving-engine version and supported scenario; agree units, physical materials, supported bodies, capability negotiation and required result fields with rejected unsupported inputs. | R01 scenario/engine choice; rendering evidence alone does not close this package. |
+| R11 | Wire and verify live physics | Send the scoped TerraTec model through the real receiver, run the chosen scenario, return source-bound results and demonstrate repeatable replay plus failure/cancellation recovery. | R10 and receiving-engine capabilities; may require changes in the other repository. |
+| R12 | Close stored-data compatibility | Test genuine retained project/job/customer records and histories across the chosen old/new release boundary; explicit migration preserves IDs and stopped-volume rollback restores the original data. | R01 supported release window; synthetic schema fixtures already exist. |
+| R13 | Verify the named platform matrix | Each target in R01 installs from its own package, runs native geometry, edits/saves/reloads, exports and restores a backup in a clean environment with recorded evidence. | R01 target choices; Linux Ubuntu CI is already verified. Additional environments may be needed. |
+| R14 | Close runtime and operational limits | Record acceptable project/resource sizes and response budgets; verify memory/runtime limits, malformed input, storage failures and recovery on the accepted deployment configuration; resolve blocking findings. | R01 limits, R02–R13 as applicable. Existing local recovery checks are retained. |
+| R15 | Complete a real-machine dry run | A qualified operator verifies the R06 program on the named machine using the agreed dry-run procedure, records setup and result, and feeds discrepancies back into fixtures/output. | R06; physical machine, operator and their authorization. Software tests cannot replace this gate. |
+| R16 | Complete a workshop/business pilot | Run a representative accepted design through scheduling, manufacturing handoff and sandbox billing with recorded exceptions and reconciliation; verify interruption/recovery with actual pilot users. | R04–R08, R14, R15; workshop/pilot access. |
+| R17 | Run integrated release regression | Run the final fixed-source native, Node, source-browser, extracted-package, container, integration and platform acceptance suites; preserve evidence and close all release-blocking defects. | R02–R16; do not substitute scattered historical passes. |
+| R18 | Accept and publish the scoped v1 release | Review the R01 acceptance matrix and R17 evidence; publish versioned artifacts, checksums, supported-platform limits, upgrade/rollback instructions and known non-blocking issues; record product acceptance. | R17 and explicit release approval when publication is ready. |
+
+## Boundaries and counting
+
+- The 18 packages comprise one scope package, 14 software/integration/acceptance
+  packages (R02–R14 and R17), two external trial packages (R15–R16), and one release
+  acceptance package (R18).
+- R01 can amend this proposed baseline. Any addition, removal or split changes
+  the explicit count and must be recorded here; do not keep inventing unnamed
+  follow-up batches while reporting a nearly complete product.
+- An Open row can contain substantial implemented code. Close it only with its
+  named acceptance evidence; record commit, result and remaining exclusions.
+- Public multi-user hosting/authentication, every OS/controller/vendor, arbitrary
+  BIM support and unrestricted physics are not promised by this finite baseline.
+  They require separately scoped work. The existing release-readiness 100% covers
+  only the previously completed local Linux delivery scope, not R18 product acceptance.
+
+**Next: R01 — settle the target choices and acceptance fixtures, then execute R02.**
