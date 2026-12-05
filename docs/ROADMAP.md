@@ -8,7 +8,7 @@ Overall: **approximately 95% across the full roadmap** (equal-weight mean of mil
 | Design workspace | 97% | Room/constraint editing and verified source preview with selection, isolation and camera controls | Complete workflow and platform validation |
 | Parametric geometry | 93% | Locked points, fixed lengths and parallel/perpendicular wall relationships with bounded solving and schema-9 persistence | Topology-changing repair previews and more complex solver cases |
 | Building design | 99% | Read-only archived cost verification in UI/CLI with independent priced, missing, zero and blocked compatibility files | Broader building workflow and geometry validation |
-| Interiors and furniture | 94% ↑ (from 93%) | Mixed-group rotation: collision rejection, obstacle history recovery, retained links and restart persistence | Shared-design edit undo/redo across rooms |
+| Interiors and furniture | 95% ↑ (from 94%) | Shared-design undo/redo across rooms: blocked history recovery, all-placement updates and restart persistence | Shared-design duplication and safe deletion across rooms |
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
 | Manufacturing | 96% | Per-panel/face fixture scopes and source-bound printable setup sheets | Controller-specific validation and real-machine dry runs |
 | Distributed production | 93% | Portable allocation archives with checksum/replay checks and read-only UI/CLI source comparison | Resource-level scheduling and operational validation |
@@ -1241,4 +1241,13 @@ travels history after room switches, blocks both undo and redo through another
 room's height, repairs the room and retries the same step. It verifies complete
 snapshot equality after retry and save/restart, and confirms that fresh-session
 designer history starts empty. History remains session-only. No application
-behavior change was required. Validation pending; percentages unchanged.
+behavior change was required. All 863 Node tests pass locally and in CI.
+Foundation run 47514249763 passed the packaged browser workflow for 59c70ae,
+including both blocked history directions, same-step retry, all-room propagation,
+save/restart and fresh-session history checks. Interiors and furniture advances
+from 94% to 95%; overall remains approximately 95%. Foundation run 47514249763
+also passed the full production-browser regression, native checks, all 863 Node
+tests, build budgets and extracted-package recovery. Container run 47514249746
+passed.
+
+Next: shared-design duplication and safe deletion across rooms.
