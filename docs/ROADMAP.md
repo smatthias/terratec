@@ -8,7 +8,7 @@ Overall: **approximately 95% across the full roadmap** (equal-weight mean of mil
 | Design workspace | 97% | Room/constraint editing and verified source preview with selection, isolation and camera controls | Complete workflow and platform validation |
 | Parametric geometry | 93% | Locked points, fixed lengths and parallel/perpendicular wall relationships with bounded solving and schema-9 persistence | Topology-changing repair previews and more complex solver cases |
 | Building design | 99% | Read-only archived cost verification in UI/CLI with independent priced, missing, zero and blocked compatibility files | Broader building workflow and geometry validation |
-| Interiors and furniture | 93% ↑ (from 92%) | Mixed cabinet/design Plan groups: boundary rejection, cancellation, rigid offsets, undo/redo and restart persistence | Mixed-group rotation and collision recovery |
+| Interiors and furniture | 94% ↑ (from 93%) | Mixed-group rotation: collision rejection, obstacle history recovery, retained links and restart persistence | Shared-design edit undo/redo across rooms |
 | Drawings and exchange | 93% | Scaled/tiled building sheets and scoped source measurement JSON/CSV | Additional exchange adapters and comparison workflow validation |
 | Manufacturing | 96% | Per-panel/face fixture scopes and source-bound printable setup sheets | Controller-specific validation and real-machine dry runs |
 | Distributed production | 93% | Portable allocation archives with checksum/replay checks and read-only UI/CLI source comparison | Resource-level scheduling and operational validation |
@@ -1217,4 +1217,13 @@ Ctrl-click, rejects a rotation into it, verifies that undo removes the obstacle
 rather than a phantom rotation, exercises obstacle redo/undo, retries the mixed
 group rotation, checks the quarter-turn coordinates and retained IDs/links, then
 checks rotation undo/redo and the rotated room after save/restart. Application
-behavior is unchanged; validation pending and milestone estimates unchanged.
+behavior is unchanged. All 861 Node tests pass locally and in CI. The packaged
+browser workflow passed in Foundation run 47510218699 for 4149ddb, including
+collision rejection without an undo entry, obstacle recovery, valid rotation,
+undo/redo and rotated-room save/restart verification. Interiors and furniture
+advances from 93% to 94%; overall remains approximately 95%. Foundation run
+47510218699 passed the full production-browser regression, native checks, all
+861 Node tests, build budgets and extracted-package recovery. Container run
+47510218693 passed.
+
+Next: shared-design edit undo/redo across rooms.
