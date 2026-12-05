@@ -3,6 +3,7 @@
 Audit: 5 December 2026, `feature/toolset`, source commit `0464706`.
 
 **18 remaining work packages; 0/18 accepted against this new checklist.**
+R02 is **In progress**, using the prepared local fixture; acceptance is pending browser CI.
 R01 is **In progress**: the [release baseline](RELEASE_BASELINE.md) defines the
 local targets and fixtures; external target choices remain open.
 This is a proposed finite completion plan, not 18 chat turns or an estimate of
@@ -46,14 +47,14 @@ increment a milestone unless they close an agreed exit criterion.
 
 ## Numbered completion packages
 
-R01 is **In progress**; all other rows are **Open**. Dependency numbers identify prerequisites, not task duration.
+R01 and R02 are **In progress**; all other rows are **Open**. Dependency numbers identify prerequisites, not task duration.
 Where a provider, format or machine is unspecified, R01 must name it before that
 implementation starts; arbitrary choices must not silently expand the product scope.
 
 | ID | Milestone / work package | Exit criterion | Depends on / external need |
 | --- | --- | --- | --- |
 | R01 | In progress — freeze the v1 acceptance baseline | Name supported OS/architecture targets, one additional interchange format, first controller/machine, billing provider, assisted-design provider and supported physics scenario. Record acceptance fixtures, pilot owner and explicit exclusions. | Product choices; this proposed plan is not evidence that these choices have been made. |
-| R02 | Close local workspace and furniture workflows | Shared-design duplicate/edit/delete lifecycle works across rooms; placed designs cannot be orphaned; save/reload, room switches, keyboard and desktop/mobile controls pass an acceptance matrix with no unresolved blocking defects. | R01 local baseline prepared; no vendor/machine choice is required to start this independent workflow. |
+| R02 | In progress — close local workspace and furniture workflows | Shared-design duplicate/edit/delete lifecycle works across rooms; placed designs cannot be orphaned; save/reload, room switches, keyboard and desktop/mobile controls pass an acceptance matrix with no unresolved blocking defects. | R01 local baseline prepared; no vendor/machine choice is required to start this independent workflow. |
 | R03 | Close solver and geometry boundaries | Exercise supported 3–32-wall rooms, constraints/locks, topology repairs and numerical boundary cases with bounded failure, residual checks, no partial commits and reproducible defect fixtures. | R01; topology repair is already implemented. |
 | R04 | Close building and quantity acceptance | Independently checked multi-room fixtures reconcile geometry, shared construction, openings, material costs and printed sheets; unsupported geometry stays explicit and rejected inputs do not mutate a project. | R02, R03. |
 | R05 | Deliver the selected additional interchange adapter | Actual target application reads/writes the agreed scope; units, IDs, supported elements and round-trip loss are tested and documented using independent files. | R01 format/target choice; R04. Full BIM support is not implied. |

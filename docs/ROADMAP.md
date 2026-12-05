@@ -1271,3 +1271,15 @@ remain the established delivery baseline. Machine/controller and billing/AI
 provider targets were requested; other wider target choices remain explicitly
 open. R01 is not accepted; the finish counter stays 0/18 and percentages stay
 frozen. Next independent work: R02 duplication/edit isolation and safe deletion.
+
+
+### R02 local lifecycle acceptance — in progress
+
+Added fixture-based model checks and a separate packaged-browser lifecycle
+module. The UI creates a real duplicate, checks private IDs and independent
+edits, places it, blocks original deletion while either room still refers to it,
+cancels deletion confirmation on design switch, removes references and deletes
+only the original. It then edits the surviving duplicate by keyboard at a narrow
+viewport, saves and reloads through a fresh browser context after process restart.
+The imported fixture keeps this case isolated from earlier smoke scenarios.
+No application change was needed yet. Acceptance pending CI; percentages frozen.
