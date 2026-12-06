@@ -42,7 +42,7 @@ sufficient to start R02/R03 independently.
 | --- | --- | --- |
 | Additional OS/architecture | Not selected; Ubuntu 22.04/x64 is the established baseline | R13 additional-target verification; no Windows/macOS support claim. |
 | Additional interchange format and target application | Working engineering target: R2000 building DXF / LibreCAD 2.2.1.5; R05 scoped acceptance passed, product preference not confirmed | R01 product confirmation remains open; R05 records supported elements, units, export/read-only verification and losses. |
-| CNC controller and actual machine | User confirmed GRBL 1.1 software target on 5 December 2026; physical machine unspecified | R06 independent parser/build and fixture validation; R15 actual machine, limits and qualified operator. |
+| CNC controller and actual machine | User confirmed GRBL 1.1 software target on 5 December 2026; physical machine unspecified | R06 software scope accepted against pinned 1.1h parser/fixtures; R15 actual machine, limits and qualified operator. |
 | Billing provider | User input requested; generic/reference adapter already exists | R08 and its sandbox credentials/mappings. No real invoice issuance is implied. |
 | AI provider | User input requested; local producer already exists | R09 real-provider adapter and integration evidence. |
 | TerraFlux scenario and receiver commit | Not selected for live physics | R10/R11; pin actual supported units/materials/bodies/result contract before wiring. |
@@ -65,5 +65,6 @@ physical machine trial now; R15 remains a separate gate.
 **R03 is accepted** with evidence in [R03_ACCEPTANCE.md](R03_ACCEPTANCE.md).
 **R04 is accepted** with evidence in [R04_ACCEPTANCE.md](R04_ACCEPTANCE.md).
 **R05 is accepted** for the scoped working target; see [R05_ACCEPTANCE.md](R05_ACCEPTANCE.md).
-Next: **R06**, using the user-confirmed GRBL 1.1 software target. Keep R01
+**R06 is accepted** for the user-confirmed GRBL software scope; see [R06_ACCEPTANCE.md](R06_ACCEPTANCE.md).
+Next: **R07**, resource calendars and reservations. Keep R01
 In progress and other choice-dependent integration work open as shown above.

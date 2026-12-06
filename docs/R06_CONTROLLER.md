@@ -1,6 +1,7 @@
 # R06 — controller output validation
 
-Status: **In progress; not accepted.** The user confirmed **GRBL 1.1 as the
+Status: **Accepted for the scoped GRBL software-controller target.**
+See [R06_ACCEPTANCE.md](R06_ACCEPTANCE.md) for fixed-source evidence. The user confirmed **GRBL 1.1 as the
 software target** on 5 December 2026. The existing GRBL post is the baseline;
 1.1h is the pinned upstream source reviewed below. No physical machine has been
 confirmed. Other R01 product choices remain open.
@@ -36,26 +37,18 @@ incremental IJK is the only supported arc-centre mode. G92.1 is emitted on a
 separate block from G49 to avoid combining axis-command groups. These source
 checks establish command intent, not execution evidence for a target machine.
 
-## Remaining acceptance
+## Scope and remaining physical work
 
-- Record the exact tested controller build and representative stock/tools/origin/
-  operation fixtures. GRBL 1.1 software targeting is confirmed; physical-machine
-  setup remains separate and unspecified.
-- Pin and run an independent controller parser/simulator on representative actual
-  exports, including arcs/helices, inch/mm, manual tools, face flips and rejection
-  cases. Preserve source identity and evidence; do not treat TerraTec's own path
-  reader or startup-state regression as independent consumer acceptance.
-- Reconcile controller diagnostics with machine/setup limits and document losses.
-- Keep physical clearance, fixture/holder motion, manual zeroing and R15 dry-run
-  acceptance separate from software parsing.
-
-Finish checklist remains **4/18 accepted; 14 remain**. Historical scores stay frozen.
+GRBL 1.1 software targeting is confirmed, and the independent consumer gate below
+passes for the pinned 1.1h build and source fixture. Real machine configuration,
+qualified-operator authorization and dry-run acceptance remain R15 work.
+Check-mode/parser evidence must not be presented as physical cutting evidence.
 
 ## Local validation of this increment
 
 All 882 Node tests, the production build and unchanged bundle budgets pass.
 The focused regression covers both export entry points and four units/line-number
-combinations. Independent controller consumption is still outstanding.
+combinations. Independent controller consumption now passes in CI; see the acceptance report.
 
 ## Independent consumer gate added
 
@@ -102,4 +95,5 @@ node scripts/check-grbl-controller.mjs
 ```
 
 CI now runs this same gate and retains its reports with the browser artifacts.
-R06 remains in progress until that corrected fixed-source CI run passes.
+Fixed-source Foundation 47668687914 and Container 47668687954 passed. R06 is
+accepted for this software scope; physical-machine acceptance remains in R15.

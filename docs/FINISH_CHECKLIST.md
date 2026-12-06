@@ -2,7 +2,7 @@
 
 Audit: 5 December 2026, `feature/toolset`, source commit `0464706`.
 
-**18 work packages total; 4/18 accepted; 14 remain.**
+**18 work packages total; 5/18 accepted; 13 remain.**
 R02 is **Accepted** for the scoped local workflow; see [R02_ACCEPTANCE.md](R02_ACCEPTANCE.md).
 R01 is **In progress**: the [release baseline](RELEASE_BASELINE.md) defines the
 local targets and fixtures; external target choices remain open.
@@ -47,7 +47,7 @@ increment a milestone unless they close an agreed exit criterion.
 
 ## Numbered completion packages
 
-R01 and R06 are **In progress**, R02–R05 are **Accepted**, and all other rows are **Open**. Dependency numbers identify prerequisites, not task duration.
+R01 is **In progress**, R02–R06 are **Accepted**, and all other rows are **Open**. Dependency numbers identify prerequisites, not task duration.
 Where a provider, format or machine is unspecified, R01 must name it before that
 implementation starts; arbitrary choices must not silently expand the product scope.
 
@@ -58,7 +58,7 @@ implementation starts; arbitrary choices must not silently expand the product sc
 | R03 | Accepted — solver and geometry boundaries | Exercise supported 3–32-wall rooms, constraints/locks, topology repairs and numerical boundary cases with bounded failure, residual checks, no partial commits and reproducible defect fixtures. | Accepted at 0d85a80; Foundation 47544060932 and Container 47544061052 passed. See [R03_ACCEPTANCE.md](R03_ACCEPTANCE.md). |
 | R04 | Accepted — building and quantity acceptance | Independently checked multi-room fixtures reconcile geometry, shared construction, openings, material costs and printed sheets; unsupported geometry stays explicit and rejected inputs do not mutate a project. | Accepted at b1108c0; Foundation 47546290993 and Container 47546290984 passed. See [R04_ACCEPTANCE.md](R04_ACCEPTANCE.md). |
 | R05 | Accepted — scoped building DXF/LibreCAD working target | Actual target application reads/writes the agreed scope; units, IDs, supported elements and round-trip loss are tested and documented using independent files. | Accepted at 1faf092; Foundation 47552128600 and Container 47552128661 passed. See [R05_ACCEPTANCE.md](R05_ACCEPTANCE.md). R01 product confirmation remains open; full BIM support is not implied. |
-| R06 | In progress — validate the selected controller output | Pin the controller dialect, tools, stock, origin and supported operations; software checks and simulator/controller parsing agree on valid/rejected programs and retained source identity. | R01 controller/machine choice; existing fixture/setup validation is the baseline. Startup hardening is recorded in [R06_CONTROLLER.md](R06_CONTROLLER.md); independent consumer acceptance remains open. |
+| R06 | Accepted — scoped GRBL software-controller output | For the user-confirmed GRBL 1.1 software target, pin the tested controller build, reference tools/stock/origin and operations; software checks and controller parsing agree on valid/rejected programs and retained source identity. Physical-machine validation remains R15. | Accepted at 4a6292c; Foundation 47668687914 and Container 47668687954 passed. See [R06_ACCEPTANCE.md](R06_ACCEPTANCE.md). The physical machine remains unspecified. |
 | R07 | Implement resource scheduling | Save machine/operator calendars and reservations; reject resource conflicts and stale writes; show partial/unschedulable work without invented capacity; verify deterministic replay and recovery. | R01 resource model; existing sheet-capacity snapshots remain supported. |
 | R08 | Connect the selected billing provider | Verify customer/account/tax mapping and idempotent sandbox handoff; invalid/stale/duplicate responses preserve local records and retries do not duplicate external documents. | R01 provider choice and sandbox access; no real invoice issuance is authorized by this checklist. |
 | R09 | Connect the selected assisted-design provider | A real provider produces bounded proposals with private credentials kept off the client; timeout, invalid/stale output and refusal paths are handled; existing explicit preview/review/apply/receipt gates remain enforced. | R01 provider/access choice; use fixtures plus a real integration test. |
@@ -87,4 +87,4 @@ implementation starts; arbitrary choices must not silently expand the product sc
   They require separately scoped work. The existing release-readiness 100% covers
   only the previously completed local Linux delivery scope, not R18 product acceptance.
 
-**Next: R06 — define the controller/machine target and verify its supported output. R01 external target choices remain open.**
+**Next: R07 — add resource calendars, reservations and conflict handling. R01 external target choices remain open; R15 retains physical-machine verification.**

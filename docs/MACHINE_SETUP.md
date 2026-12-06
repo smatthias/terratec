@@ -127,6 +127,6 @@ not repeated after each pause. Any zeroing commands issued during a pause are
 outside the emitted file and must be checked on the actual controller.
 
 GRBL 1.1 is the user-confirmed software target. This change hardens its existing
-post; it does not establish physical-machine or controller-parser acceptance. R06 remains
-open pending the named target and independent receiving-controller checks, and
-R15 still requires the separate qualified-operator dry run.
+post. Independent parser checks now pass under [R06 acceptance](R06_ACCEPTANCE.md).
+This does not establish physical-machine suitability; R15 still requires the
+separate qualified-operator dry run.
