@@ -12,6 +12,11 @@ jobs:
       - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build --parallel 2
       - run: ctest --test-dir build --output-on-failure
+      - name: Measure runtime limits and recovery
+        shell: bash
+        run: |
+          mkdir -p test-results
+          node scripts/check-runtime-limits.mjs | tee test-results/runtime-limits.json
       - run: npm ci
       - run: npm test
       - run: npm run build
