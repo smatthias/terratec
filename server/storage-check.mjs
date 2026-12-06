@@ -1,3 +1,4 @@
+import {workshopScheduleStore} from './workshop-schedule-store.mjs';
 import {billingReferenceStore} from './billing-reference-store.mjs';
 import {workshopAllocationStore} from './workshop-allocation-store.mjs';
 import {workshopCapacityStore} from './workshop-capacity-store.mjs';
@@ -38,6 +39,11 @@ export async function checkStorage(dataDir){
     catch(error){issues.push({code:'TIMELINE_INVALID',collection:'timelines',id:file.slice(0,36),message:`Project history cannot be read (${error instanceof SyntaxError?'invalid JSON':error.message}). The project itself is unaffected; restore the history file from a backup or delete it to start a new history.`});}
   }
   try{parseStoredProject(await readFile(join(dataDir,'project.json'),'utf8'),'Legacy project');}catch(error){if(error.code!=='ENOENT')issues.push({code:error.code||'PROJECT_INVALID',collection:'legacy-project',message:storageError(error).message});}
+  try {
+    await workshopScheduleStore(dataDir).read();
+  } catch (error) {
+    issues.push({code: 'SCHEDULE_INVALID', collection: 'workshop-schedule', message: storageError(error).message});
+  }
   try{await workshopCapacityStore(dataDir).read();}catch(error){issues.push({code:'CAPACITY_INVALID',collection:'workshop-capacity',message:storageError(error).message});}
   try{await workshopAllocationStore(dataDir).read();}catch(error){issues.push({code:'ALLOCATION_INVALID',collection:'workshop-allocation',message:storageError(error).message});}
   try{await billingReferenceStore(dataDir).read();}catch(error){issues.push({code:'BILLING_REFERENCE_INVALID',collection:'billing-reference',message:storageError(error).message});}

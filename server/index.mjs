@@ -1,3 +1,5 @@
+import {previewWorkshopSchedule} from '../shared/workshop-schedule.mjs';
+import {workshopScheduleStore} from './workshop-schedule-store.mjs';
 import {MAX_BILLING_BACKUP_BYTES} from '../shared/billing-store-backup.mjs';
 import {billingReferenceStore} from './billing-reference-store.mjs';
 import {workshopAllocationStore} from './workshop-allocation-store.mjs';
@@ -22,6 +24,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 export function makeServer({ dataDir = resolve(root, 'data'), corePath = resolve(root, 'build/terratec-core'), staticDir }  = {}) {
   const capacity=workshopCapacityStore(dataDir),billing=billingReferenceStore(dataDir);
   const projects=projectStore(dataDir),jobs=jobStore(dataDir),customers=customerStore(dataDir);
+  const schedule = workshopScheduleStore(dataDir);
   const allocations=workshopAllocationStore(dataDir,async()=>({jobs:await jobs.list(),capacity:await capacity.read()}));
   return createServer(async (req, res) => {
     const send = (status, value) => {
@@ -54,6 +57,36 @@ export function makeServer({ dataDir = resolve(root, 'data'), corePath = resolve
         const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>4096)return tooLarge('Allocation request exceeds 4 KiB');chunks.push(chunk);}
         let input;try{input=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{return send(400,{error:'Invalid allocation JSON'});}
         return send(200,await allocations.save(input));
+      }
+      if (path === '/api/workshops/schedule' || path === '/api/workshops/schedule/preview') {
+        const preview = path.endsWith('/preview');
+        if (!preview && req.method === 'GET') return send(200, await schedule.read());
+        if (req.method !== (preview ? 'POST' : 'PUT')) return send(405, {error: 'Method not allowed'});
+        if (!req.headers['content-type']?.toLowerCase().startsWith('application/json')) {
+          return send(415, {error: 'Use application/json'});
+        }
+        const chunks = [];
+        let size = 0;
+        for await (const chunk of req) {
+          size += chunk.length;
+          if (size > 1024 * 1024) return tooLarge('Schedule request exceeds 1 MiB');
+          chunks.push(chunk);
+        }
+        let input;
+        try {
+          input = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+        } catch {
+          return send(400, {error: 'Invalid schedule JSON'});
+        }
+        if (!preview) return send(200, await schedule.save(input));
+        const source = await schedule.read();
+        let jobs;
+        try {
+          jobs = previewWorkshopSchedule(source, input);
+        } catch (error) {
+          return send(400, {error: error.message});
+        }
+        return send(200, {revision: source.revision, jobs});
       }
       if(path==='/api/workshops/capacity') {
         if(req.method==='GET')return send(200,await capacity.read());
