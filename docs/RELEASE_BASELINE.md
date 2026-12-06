@@ -15,7 +15,7 @@ The inherited milestone percentages stay frozen.
 | Project model | Existing schema 1–12 read support; metres; convex 3–32-wall rooms; at most 16 rooms; 64 KiB project JSON | Boundary failures remain explicit; save/JSON round trips retain IDs, room aliases, placements and design references. |
 | Solver | Existing bounded solver and residual policy: 256 iterations, tolerance 1e-6 | Diagnostics, retained locks, repair source checks and atomic failure; no relaxed rules without an explicit user choice. |
 | Workspace | Room shell, shared furniture design, placement, material editing and history | Named fixture outcomes below, explicit copy independence, cross-room propagation, no orphan references, undo/redo and restart persistence. Designer edit stacks remain session-only. |
-| Drawings | Existing JSON, SVG, printable/tiled sheets and documented CSV reports | Units, scope and source identity remain explicit; independent expected quantities for R04. No new interchange format is claimed yet. |
+| Drawings | Existing JSON, SVG, printable/tiled sheets and documented CSV reports | Units, scope and source identity remain explicit; independent expected quantities for R04. Scoped R2000 building DXF compatibility is accepted under R05; see its acceptance report. |
 | Runtime failure | Existing 5-second native subprocess timeout and current bounded file envelopes | Validate actual timeout/storage/input-failure behavior in R14. Timeout is a guard, not a response-time performance promise; latency/memory budgets need measured fixtures. |
 
 No new runtime/platform support is claimed by this document. Additional platform
@@ -41,8 +41,8 @@ sufficient to start R02/R03 independently.
 | Target | Current state | Work blocked until selected |
 | --- | --- | --- |
 | Additional OS/architecture | Not selected; Ubuntu 22.04/x64 is the established baseline | R13 additional-target verification; no Windows/macOS support claim. |
-| Additional interchange format and target application | Working engineering target: R2000 building DXF / LibreCAD 2.2; product preference not confirmed | R05; scope must name elements, units, import/export direction and expected round-trip losses. |
-| CNC controller and actual machine | User input requested; no model/dialect assumed | R06 and R15; identify controller version, axis/tool/stock limits and qualified operator. |
+| Additional interchange format and target application | Working engineering target: R2000 building DXF / LibreCAD 2.2.1.5; R05 scoped acceptance passed, product preference not confirmed | R01 product confirmation remains open; R05 records supported elements, units, export/read-only verification and losses. |
+| CNC controller and actual machine | User confirmed GRBL 1.1 software target on 5 December 2026; physical machine unspecified | R06 independent parser/build and fixture validation; R15 actual machine, limits and qualified operator. |
 | Billing provider | User input requested; generic/reference adapter already exists | R08 and its sandbox credentials/mappings. No real invoice issuance is implied. |
 | AI provider | User input requested; local producer already exists | R09 real-provider adapter and integration evidence. |
 | TerraFlux scenario and receiver commit | Not selected for live physics | R10/R11; pin actual supported units/materials/bodies/result contract before wiring. |
@@ -64,5 +64,6 @@ physical machine trial now; R15 remains a separate gate.
 **R02 is accepted** with evidence in [R02_ACCEPTANCE.md](R02_ACCEPTANCE.md).
 **R03 is accepted** with evidence in [R03_ACCEPTANCE.md](R03_ACCEPTANCE.md).
 **R04 is accepted** with evidence in [R04_ACCEPTANCE.md](R04_ACCEPTANCE.md).
-Next: **R05**, after the interchange format and target application are selected. Keep R01
-In progress and choice-dependent integration work open as shown above.
+**R05 is accepted** for the scoped working target; see [R05_ACCEPTANCE.md](R05_ACCEPTANCE.md).
+Next: **R06**, using the user-confirmed GRBL 1.1 software target. Keep R01
+In progress and other choice-dependent integration work open as shown above.

@@ -1,0 +1,114 @@
+{
+  "id": "grbl-reference-v1",
+  "name": "GRBL 1.1 software fixture",
+  "layers": [
+    {
+      "id": "reference",
+      "name": "reference",
+      "color": "#abcdef",
+      "visible": true,
+      "locked": false,
+      "operation": "none"
+    },
+    {
+      "id": "drill",
+      "name": "drill",
+      "color": "#abcdef",
+      "visible": true,
+      "locked": false,
+      "operation": "drill"
+    },
+    {
+      "id": "pocket",
+      "name": "Pocket",
+      "color": "#abcdef",
+      "visible": true,
+      "locked": false,
+      "operation": "pocket"
+    },
+    {
+      "id": "profile",
+      "name": "Profile",
+      "color": "#abcdef",
+      "visible": true,
+      "locked": false,
+      "operation": "profile"
+    }
+  ],
+  "parts": [
+    {
+      "id": "panel",
+      "name": "Panel",
+      "shape": "panel",
+      "material": "birch",
+      "color": "#dec49a",
+      "layer": "profile",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "orientation": "horizontal",
+      "length": 100,
+      "width": 100,
+      "thickness": 18,
+      "features": [
+        {
+          "id": "hole-A",
+          "type": "drill",
+          "face": "A",
+          "layer": "drill",
+          "u": 25,
+          "v": 25,
+          "depth": 5,
+          "diameter": 10
+        },
+        {
+          "id": "hole-B",
+          "type": "drill",
+          "face": "B",
+          "layer": "drill",
+          "u": 20,
+          "v": 30,
+          "depth": 5,
+          "diameter": 5
+        },
+        {
+          "id": "peck-A",
+          "type": "drill",
+          "face": "A",
+          "layer": "drill",
+          "u": 75,
+          "v": 75,
+          "depth": 7,
+          "diameter": 5
+        },
+        {
+          "id": "pocket-A",
+          "type": "pocket",
+          "face": "A",
+          "layer": "pocket",
+          "u": 50,
+          "v": 40,
+          "length": 30,
+          "width": 20,
+          "depth": 6
+        }
+      ]
+    }
+  ],
+  "cam": {
+    "post": "grbl",
+    "safeZ": 5,
+    "machine": {
+      "travelX": 200,
+      "travelY": 200,
+      "offsetX": 10,
+      "offsetY": 10,
+      "maxDepth": 30,
+      "maxSafeZ": 20,
+      "maxFeed": 3000,
+      "maxRpm": 20000,
+      "maxToolDiameter": 10,
+      "fixtures": []
+    }
+  }
+}

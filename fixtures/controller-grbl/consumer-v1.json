@@ -1,0 +1,18 @@
+[
+  {
+    "name": "firmware",
+    "repository": "gnea/grbl",
+    "commit": "40eb439bf2afc4c6f3003836c396e183ba72c45b",
+    "url": "https://codeload.github.com/gnea/grbl/tar.gz/40eb439bf2afc4c6f3003836c396e183ba72c45b",
+    "sha256": "20847bd5c8f4cf138417c09aa5c7708a5e8e30c6ea45e2ea97bd6cd1d15fdfaf",
+    "bytes": 254088
+  },
+  {
+    "name": "simulator",
+    "repository": "grbl/grbl-sim",
+    "commit": "9bdd1654c7eb6cacf03e35340b38c962bcebe013",
+    "url": "https://codeload.github.com/grbl/grbl-sim/tar.gz/9bdd1654c7eb6cacf03e35340b38c962bcebe013",
+    "sha256": "58e3186109a2ab748b9e279d5daa537f1f106d114c45fdf6f06b21da26ae8d9b",
+    "bytes": 33247
+  }
+]
