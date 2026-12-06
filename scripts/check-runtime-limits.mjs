@@ -123,11 +123,26 @@ try {
   });
 
   const source = await readFile(new URL('../server/index.mjs', import.meta.url));
-  console.log(JSON.stringify({status: 'passed', platform: process.platform, architecture: process.arch,
-    node: process.version, sourceCommit: process.env.GITHUB_SHA ?? null, serverSha256: createHash('sha256').update(source).digest('hex'),
-    peakNodeRssKiB: process.resourceUsage().maxRSS, ...timing, nativeTimeoutMs,
+  const peakNodeRssKiB = process.resourceUsage().maxRSS;
+  // Regression budgets for this loopback drill leave headroom for shared CI runners.
+  const budgets = {
+    geometryP95Ms: {measured: timing.geometry32Walls.p95Ms, limit: 75},
+    resourcePreviewMs: {measured: timing.resourcePreview31Days128JobsMs, limit: 200},
+    peakNodeRssKiB: {measured: peakNodeRssKiB, limit: 192 * 1024}
+  };
+  const exceededBudgets = Object.entries(budgets)
+    .filter(([, {measured, limit}]) => measured > limit)
+    .map(([name]) => name);
+  console.log(JSON.stringify({status: exceededBudgets.length ? 'failed' : 'passed',
+    platform: process.platform, architecture: process.arch, node: process.version,
+    sourceCommit: process.env.GITHUB_SHA ?? null, serverSha256: createHash('sha256').update(source).digest('hex'),
+    peakNodeRssKiB, ...timing, nativeTimeoutMs, budgets, exceededBudgets,
     malformedAndOversizedPreserveStorage: true, exactProjectLimitAccepted: true,
     storageFaultPreservedFile: true, storageRecoveredAfterPathCorrection: true}, null, 2));
+  if (exceededBudgets.length) {
+    console.error('Runtime regression budgets exceeded: ' + exceededBudgets.join(', '));
+    process.exitCode = 1;
+  }
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

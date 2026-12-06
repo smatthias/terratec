@@ -18,6 +18,32 @@ commit and flags HTTP, timeout and storage behavior separately from timings.
 
 This run used Debian 13 x64 with Node 24.22.3. Peak RSS for the combined
 Node drill and loopback server was about 74 MiB. The observations come from a
-single local run and exclude native-child and browser memory. Deployment
-latency and memory budgets still need measurements on the Ubuntu/Node 22
-baseline at a fixed source revision.
+single local run and exclude native-child and browser memory.
+
+## Ubuntu baseline CI
+
+[Foundation CI](https://github.com/smatthias/terratec/actions/runs/47697713996)
+and [Container CI](https://github.com/smatthias/terratec/actions/runs/47697714006)
+passed for commit `6212ba4`. On the Ubuntu 22.04 x64 runner with Node 22.23.5,
+32-wall geometry measured 4.85 ms median and 7.4 ms p95 over 20 requests.
+The 31-day, 128-job preview took 20.1 ms. The stalled-core response arrived
+after 5003.8 ms. Peak Node RSS was 88,468 KiB. All input preservation and
+storage recovery checks passed. The [workspace artifact](https://github.com/smatthias/terratec/actions/runs/47697713996/artifacts/16007124224)
+contains the runtime report.
+
+## Provisional CI regression budgets
+
+These thresholds apply to the existing loopback fixtures. They allow for
+runner variation and are deliberately above the first Ubuntu measurements.
+
+| Metric | Ubuntu observation | Maximum in the drill |
+| --- | ---: | ---: |
+| 32-wall geometry p95 over 20 requests | 7.4 ms | 75 ms |
+| Schedule preview, 31 days and 128 jobs | 20.1 ms | 200 ms |
+| Combined Node process peak RSS | 88,468 KiB | 196,608 KiB (192 MiB) |
+
+The report includes the measured value, threshold, and any exceeded budgets.
+Exceeding a threshold fails the drill while preserving its JSON output for CI.
+These limits apply to these fixtures and the measured Node process. Production
+response times, concurrent load, browser memory, and native-child memory
+remain outside this measurement.
