@@ -31,7 +31,7 @@ after 5003.8 ms. Peak Node RSS was 88,468 KiB. All input preservation and
 storage recovery checks passed. The [workspace artifact](https://github.com/smatthias/terratec/actions/runs/47697713996/artifacts/16007124224)
 contains the runtime report.
 
-## Provisional CI regression budgets
+## Accepted CI regression budgets
 
 These thresholds apply to the existing loopback fixtures. They allow for
 runner variation and are deliberately above the first Ubuntu measurements.
@@ -47,3 +47,18 @@ Exceeding a threshold fails the drill while preserving its JSON output for CI.
 These limits apply to these fixtures and the measured Node process. Production
 response times, concurrent load, browser memory, and native-child memory
 remain outside this measurement.
+
+The budget-enabled [Foundation run](https://github.com/smatthias/terratec/actions/runs/47704183866)
+and [Container run](https://github.com/smatthias/terratec/actions/runs/47704183841)
+passed for commit `ec30b16`. Ubuntu measured 5.2 ms geometry p95, 34.3 ms
+preview time, and 87,884 KiB peak Node RSS. No budget was exceeded. The
+[workspace artifact](https://github.com/smatthias/terratec/actions/runs/47704183866/artifacts/16010664001)
+retains the results.
+
+## Acceptance
+
+R14 is accepted against `ec30b16` for the single-user Ubuntu 22.04 x64 and
+Node 22 deployment baseline and the bounded loopback fixtures above. The
+accepted checks cover project input limits, native timeout, storage failure
+and recovery, and fixture latency and Node RSS. R17 reruns the checks on the
+integrated release source.

@@ -16,7 +16,7 @@ import {furnitureLifecycle} from './furniture-lifecycle-browser.mjs';
 import {launchChromium} from './launch-browser.mjs';
 
 const temporary=await mkdtemp(join(tmpdir(),'terratec-package-browser-')),name=`terratec-${process.platform}-${process.arch}`,archive=resolve('release',name+'.tar.gz'),installation=join(temporary,name),dataDir=join(temporary,'external-data');
-const evidence={status:'running',phases:[],scope:'Focused Chromium single-origin smoke against the checksum-verified extracted package: geometry, project save/load, furniture edit/placement/linked-resize and rejection guards, JSON download, clean-context persistence after process restart and responsive screenshots. The separate production-source browser suite remains broader; no historical binaries or public hosting are tested.'};
+const evidence={status:'running',runtime:{platform:process.platform,architecture:process.arch,node:process.version},phases:[],scope:'Focused Chromium single-origin smoke against the checksum-verified extracted package: geometry, project save/load, furniture edit/placement/linked-resize and rejection guards, JSON download, clean-context persistence after process restart and responsive screenshots. The separate production-source browser suite remains broader; no historical binaries or public hosting are tested.'};
 let browser,context,page,child,base,port,logs='';
 const errors=[],unexpectedOrigins=[],assetRequests=[],apiRequests=[];
 async function stop(){if(!child||!child.pid||child.exitCode!==null||child.signalCode!==null)return;const exited=once(child,'exit'),timer=setTimeout(()=>child.kill('SIGKILL'),5000);child.kill();try{await exited;}finally{clearTimeout(timer);}}
@@ -37,6 +37,7 @@ try{
  const verified=await verifyReleaseArchive(archive);evidence.archiveSha256=verified.sha256;execFileSync('tar',['-xzf',archive,'-C',temporary]);await assert.rejects(stat(join(installation,'node_modules')),{code:'ENOENT'});await assert.rejects(stat(join(installation,'.git')),{code:'ENOENT'});
  const probe=createServer();await new Promise(r=>probe.listen(0,'127.0.0.1',r));port=probe.address().port;await new Promise(r=>probe.close(r));base='http://127.0.0.1:'+port;evidence.origin=base;await start();
  try{browser=await launchChromium(['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']);}catch(error){error.code='BROWSER_UNAVAILABLE';throw error;}
+ evidence.runtime.chromium=browser.version();
  await newPage();const calculate=()=>clickResponse(page.getByRole('button',{name:/^Calculate geometry/}),'/api/geometry','POST');assert.equal((await calculate()).area,24);await page.getByText('24.00 m²',{exact:true}).waitFor();await page.getByLabel('Project name',{exact:true}).fill('Packaged browser studio');
  const record=await clickResponse(page.getByRole('button',{name:'Save project',exact:true}),'/api/projects','POST');await page.getByText('Project saved',{exact:true}).waitFor();assert.equal(record.project.name,'Packaged browser studio');
  await page.getByLabel('width',{exact:true}).fill('8');await clickResponse(page.getByRole('button',{name:'Open saved',exact:true}),'/api/projects/'+record.id,'GET');await page.getByText('Saved project opened',{exact:true}).waitFor();assert.equal(await page.getByLabel('width',{exact:true}).inputValue(),'6');

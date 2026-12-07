@@ -15,11 +15,16 @@ for(const dir of ['server','shared','dist']) await cp(resolve(root,dir),resolve(
 await cp(resolve(root,'build/terratec-core'),resolve(output,'build/terratec-core'));
 for(const file of ['LICENSE','README.md']) await cp(resolve(root,file),resolve(output,file));
 await cp(resolve(root,'docs/RECOVERY.md'),resolve(output,'RECOVERY.md'));
+await mkdir(resolve(output,'scripts'),{recursive:true});
+await cp(resolve(root,'scripts/stripe-sandbox-draft.mjs'),resolve(output,'scripts/stripe-sandbox-draft.mjs'));
+await cp(resolve(root,'docs/BILLING_IMPORT.md'),resolve(output,'BILLING_IMPORT.md'));
+await cp(resolve(root,'scripts/propose-openai-wall-move.mjs'),resolve(output,'scripts/propose-openai-wall-move.mjs'));
+await cp(resolve(root,'docs/PROPOSAL_ADAPTER.md'),resolve(output,'PROPOSAL_ADAPTER.md'));
 await writeFile(resolve(output,'package.json'),JSON.stringify({name:'terratec-release',private:true,type:'module',engines:{node:'>=22.12.0'},scripts:{start:'node start.mjs'}},null,2)+'\n');
 await writeFile(resolve(output,'start.mjs'),`import {startConfiguredServer} from './server/index.mjs';
 try{await startConfiguredServer({production:true});}catch(error){console.error(error.code==='EADDRINUSE'?'Startup: PORT is already in use. Stop the other service or choose another PORT.':error.message);process.exitCode=1;}
 `);
-await writeFile(resolve(output,'INSTALL.txt'),`Requires Node.js >=22.12.0 and a compatible ${process.platform}/${process.arch} system.\nVerify the archive against its adjacent .sha256 first (see the distributed VERIFY.txt), then extract and run: node /path/to/${name}/start.mjs\nOpen http://127.0.0.1:3001\nOptional: PORT and TERRATEC_DATA_DIR environment variables. Default data: data/ beside start.mjs.\nNo npm install, Vite or compiler required. Back up data/ before upgrading; use TERRATEC_DATA_DIR outside this folder to retain data across upgrades.\nNative binary is built for the runner platform; cross-platform installers are not included.\nSee RECOVERY.md for the included offline archive, restore-drill, inventory and retention commands. Use direct node commands; no source checkout or npm install is required.\n`);
+await writeFile(resolve(output,'INSTALL.txt'),`Requires Node.js >=22.12.0 and a compatible ${process.platform}/${process.arch} system.\nVerify the archive against its adjacent .sha256 first (see the distributed VERIFY.txt), then extract and run: node /path/to/${name}/start.mjs\nOpen http://127.0.0.1:3001\nOptional: PORT and TERRATEC_DATA_DIR environment variables. Default data: data/ beside start.mjs.\nNo npm install, Vite or compiler required. Back up data/ before upgrading; use TERRATEC_DATA_DIR outside this folder to retain data across upgrades.\nNative binary is built for the runner platform; cross-platform installers are not included.\nSee RECOVERY.md for the included offline archive, restore-drill, inventory and retention commands. Use direct node commands; no source checkout or npm install is required.\nSee BILLING_IMPORT.md and PROPOSAL_ADAPTER.md for the included provider CLIs.\n`);
 execFileSync('tar',['-czf',resolve(root,'release',name+'.tar.gz'),'-C',resolve(root,'release'),name]);
 const archive=resolve(root,'release',name+'.tar.gz'),digest=await hashReleaseArchive(archive);
 await writeFile(archive+'.sha256',digest.sha256+'  '+name+'.tar.gz\n');

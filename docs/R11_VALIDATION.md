@@ -1,4 +1,4 @@
-# R11 closed-floor water-storage bridge
+# R11 closed-floor water-storage acceptance
 
 The source-checkout CLI accepts a verified TerraTec model export and a clean
 checkout of the [pinned R10 receiver](R10_VALIDATION.md). Check the supported
@@ -34,3 +34,18 @@ native timeout, and cancellation during compilation or native execution, then
 rebuilds and reruns the real kernel. The failed and cancelled attempts emit no
 result, the temporary workspace is removed, and the final run matches the
 original result byte-for-byte. The exported model remains unchanged.
+
+## Fixed-source evidence
+
+On 7 December 2026, the closed-floor probe, both upstream native checks, all
+22 TerraTec handoff and receiver tests, and the CLI recovery drill passed
+from a clean TerraTec checkout at
+`ec038a38d1b1f1765b6cb969e97e8b16ec7c74d7` with TerraFlux Physics
+`8fbe639f9530842dd9e76b59a58780200542c123`. The real run and post-failure
+replay yielded result checksum
+`244a1df8ff8df0955c6702ac927ead909e90de5ce4b832d30fec48fd5accecb6`.
+The test left the source checkout, export and receiver files unchanged.
+
+R11 is accepted at `ec038a3` for the source-checkout CLI and the R10 closed
+6 × 4 m floor fixture. R17 reruns the scoped checks on the integrated release
+source.

@@ -259,3 +259,26 @@ Node integration tests also cover the full local producer/review/application/
 receipt/verifier chain and reject carrying archive identity onto an edited draft.
 The browser evidence file is generated only after the complete browser path
 passes. Node tests alone do not establish browser success or authenticated proof.
+
+## R09 provider scope
+
+OpenAI Responses is the candidate provider. The first server adapter accepts
+one proposed wall move of up to 0.5 m in the active room. It sends the
+operator's instruction and the active room's wall IDs and outline. The
+project name and other rooms remain local. The key and model are server
+configuration. The adapter handles timeouts, refusals and incomplete outputs,
+then validates the move through TerraTec's proposal exporter. The resulting
+file uses the existing source-bound review and apply workflow.
+
+Simulated provider responses exercise the adapter and stale-source rejection.
+The operator command runs from the source checkout or extracted archive:
+
+```sh
+node scripts/propose-openai-wall-move.mjs project.json "Move the north wall outward by 25 cm" > proposal.json
+```
+
+Set `TERRATEC_OPENAI_API_KEY` and `TERRATEC_OPENAI_MODEL` in the operator
+environment. The command sends the instruction and active room geometry
+described above. It writes the validated adapter to standard output and
+leaves the source file unchanged. Open the adapter in TerraTec's proposal
+review before applying it. A real provider smoke run remains pending.

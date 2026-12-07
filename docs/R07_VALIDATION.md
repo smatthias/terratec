@@ -12,4 +12,15 @@ The Workshop job register supports machine and operator calendars, saved reserva
 
 Run `npm test`, then `npm run build` and `npm run test:browser:production`. The browser suite writes `test-results/workshop-resource-schedule.json` and `test-results/workshop-resource-schedule.png`. The Foundation workflow retains `test-results/` as a CI artifact.
 
-Writes are serialized by data path within one server process. The workshop pilot and resource model choices in R01 remain open.
+## Fixed-source CI evidence
+
+Both workflows passed for [commit 8391ef8](https://github.com/smatthias/terratec/commit/8391ef8efd681cf13d5cd21837dc35b49e875b04).
+
+- [Foundation checks](https://github.com/smatthias/terratec/actions/runs/47674614573) passed the production browser regression. The [workspace artifact](https://github.com/smatthias/terratec/actions/runs/47674614573/artifacts/15998487032) retains the browser evidence.
+- [Container checks](https://github.com/smatthias/terratec/actions/runs/47674614655) passed. The [container artifact](https://github.com/smatthias/terratec/actions/runs/47674614655/artifacts/15998062606) retains smoke and recovery evidence.
+
+## Accepted scope
+
+R07 is accepted for one workshop served by one TerraTec process. Each reservation pairs one named machine with one named operator. Calendars use UTC weekdays and closure dates. Operators supply planning windows, remaining work, and job priority. Actual workshop participation and the end-to-end operational pilot remain tracked under R16.
+
+Writes are serialized by data path within one server process.

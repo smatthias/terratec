@@ -100,8 +100,20 @@ try{
   assert.ok(records.jobs.revisions[0].manifest.summary.panels>0);
   capacityRecord=await json('/api/workshops/capacity',{expectedRevision:0,workshops:[{name:'Recovery workshop',sheetsPerDay:8,calendar:{workingDays:[1,2,3,4,5],closedDates:[]}}]},'PUT');
   allocationRecord=await json('/api/workshops/allocation',{expectedRevision:0,reviewer:'Install smoke',startDate:'2026-12-04',sourceSha256:await allocationSourceHash(await json('/api/jobs'),capacityRecord)},'PUT');
-  const billingAt=records.jobs.updatedAt,billingQuote={id:'00000000-0000-4000-8000-000000000022',createdAt:billingAt,details:{customer:'Recovery customer'},costing:quoteCosting(records.jobs.revisions[0].manifest,1,{currency:'EUR',sheetRates:{oak:10000,birch:20000,white:30000},handleUnitCents:250,labourHourlyCents:6000,labourMinutesPerPanel:5,markupBps:1000}),lifecycle:{status:'accepted',events:[{number:1,status:'sent',actor:'Install smoke',note:'Synthetic receipt fixture',at:billingAt},{number:2,status:'accepted',actor:'Install smoke',note:'Synthetic receipt fixture',at:billingAt}]}},billingPacket=await exportBillingImport({jobId:job.id,jobName:records.jobs.name,updatedAt:billingAt,revision:{...records.jobs.revisions[0],quotes:[billingQuote]},quote:billingQuote},billingAt);
+  const billingAt=records.jobs.updatedAt,billingQuote={id:'00000000-0000-4000-8000-000000000022',createdAt:billingAt,details:{customer:'Recovery customer',customerId:customer.id},costing:quoteCosting(records.jobs.revisions[0].manifest,1,{currency:'EUR',sheetRates:{oak:10000,birch:20000,white:30000},handleUnitCents:250,labourHourlyCents:6000,labourMinutesPerPanel:5,markupBps:1000}),lifecycle:{status:'accepted',events:[{number:1,status:'sent',actor:'Install smoke',note:'Synthetic receipt fixture',at:billingAt},{number:2,status:'accepted',actor:'Install smoke',note:'Synthetic receipt fixture',at:billingAt}]}},billingPacket=await exportBillingImport({jobId:job.id,jobName:records.jobs.name,updatedAt:billingAt,revision:{...records.jobs.revisions[0],quotes:[billingQuote]},quote:billingQuote},billingAt);
   await json('/api/billing/reference',{expectedRevision:0,packetText:billingPacket},'PUT');billingRecord=await json('/api/billing/reference');assert.equal(billingRecord.ledger[0].document.netCents,billingQuote.costing.totalCents);
+  const stripePacketPath=join(temporary,'stripe-packet.json'),stripeMappingPath=join(temporary,'stripe-mapping.json');
+  await writeFile(stripePacketPath,billingPacket);
+  await writeFile(stripeMappingPath,JSON.stringify({
+    accountId:'acct_Fixture',localCustomerId:customer.id,stripeCustomerId:'cus_Fixture',tax:{mode:'none'}
+  }));
+  const stripePreview=JSON.parse(execFileSync(process.execPath,[
+    join(installation,'scripts/stripe-sandbox-draft.mjs'),stripePacketPath,stripeMappingPath
+  ],{cwd:temporary,env:{...process.env,TERRATEC_DATA_DIR:dataDir},encoding:'utf8'}));
+  assert.equal(stripePreview.expected.totalCents,billingQuote.costing.totalCents);
+  assert.equal(stripePreview.record.revision,0);
+  assert.match(await readFile(join(installation,'BILLING_IMPORT.md'),'utf8'),/Sandbox CLI/);
+  phases.push('extracted Stripe sandbox draft preview');
   await verify('fresh installation');
   await stop();
   await start(installation,dataDir);

@@ -8,7 +8,7 @@ async function digest(value){const bytes=await crypto.subtle.digest('SHA-256',ne
 const fields=(value,allowed)=>{if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!allowed.includes(key))||allowed.some(key=>!Object.hasOwn(value,key)))throw Error('Invalid proposal fields');};
 const hash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
 export async function exportDesignProposal(input,text){
- const snapshot=JSON.parse(JSON.stringify(input)),source=validateProject(snapshot),preview=prepareDesignCommands(snapshot,text),result=applyPreparedDesignCommands(snapshot,preview);
+ const snapshot=JSON.parse(JSON.stringify(input)),source=validateProject(snapshot),preview=prepareDesignCommands(source,text),result=applyPreparedDesignCommands(source,preview);
  const payload={format:'terratec-design-proposal',version:1,source:{projectSha256:await digest(source),roomId:activeRoomId(source)},request:preview.request,resultSha256:await digest(result)};
  const output=JSON.stringify({...payload,proposalSha256:await digest(payload)},null,2)+'\n';if(new TextEncoder().encode(output).length>MAX_DESIGN_PROPOSAL_BYTES)throw Error('Design proposal exceeds 128 KiB');return output;
 }
@@ -23,7 +23,7 @@ export async function verifyDesignProposal(input,text){
  const {proposalSha256,...payload}=proposal;if(await digest(payload)!==proposalSha256)throw Error('Design proposal checksum failed');
  const source=validateProject(snapshot);
  if(proposal.source.projectSha256!==await digest(source)||proposal.source.roomId!==activeRoomId(source))throw Error('Proposal source does not match the current project and active room');
- const pretty=JSON.stringify(proposal.request,null,2),commandText=new TextEncoder().encode(pretty).length<=MAX_COMMAND_BYTES?pretty:JSON.stringify(proposal.request),preview=prepareDesignCommands(snapshot,commandText),result=applyPreparedDesignCommands(snapshot,preview);
+ const pretty=JSON.stringify(proposal.request,null,2),commandText=new TextEncoder().encode(pretty).length<=MAX_COMMAND_BYTES?pretty:JSON.stringify(proposal.request),preview=prepareDesignCommands(source,commandText),result=applyPreparedDesignCommands(source,preview);
  if(await digest(result)!==proposal.resultSha256)throw Error('Proposal result does not match the validated commands');
  return {commandText,sourceSha256:proposal.source.projectSha256,proposalSha256,count:preview.count};
 }

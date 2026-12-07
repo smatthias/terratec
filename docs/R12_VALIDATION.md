@@ -1,9 +1,8 @@
 # R12 stored-data compatibility
 
-The first candidate boundary uses the pre-R07 branch tip
+The accepted boundary uses the pre-R07 branch tip
 [`8777a6c`](https://github.com/smatthias/terratec/commit/8777a6c2f100d83977fafe72b4072bbbaa05c6d4)
-as the older runtime and the current checkout as the newer runtime. This is a
-candidate window for the release baseline.
+as the older runtime and TerraTec commit `c40693c` as the newer runtime.
 
 The drill uses generated sample records written by the actual older API. It
 creates one project with two timeline entries, one job with two revisions and
@@ -15,8 +14,7 @@ and keeps the prior job revisions and project timeline readable.
 The rollback uses a separate empty volume and the original stopped-volume
 archive. The restored archive manifest matches the original hash, and the older
 API returns the original records and histories. The drill uses disposable
-directories. Records from a deployed customer environment and the final supported
-release window remain open acceptance inputs.
+directories. Customer production records remain outside this acceptance scope.
 
 ```sh
 git worktree add --detach /tmp/terratec-pre-r07 8777a6c
@@ -41,8 +39,7 @@ rollback. Its report contains record counts and a manifest hash. The default
 generated-record drill separately exercises edits under the newer runtime.
 
 Both modes passed with records written by the pre-R07 runtime. The retained
-backup mode also rejected a malformed archive. Deployment acceptance requires
-a stopped-volume backup from the selected release window.
+backup mode also rejected a malformed archive. The retained stopped-volume backup from that release is described below.
 
 ## Retained pre-R07 container backup
 
@@ -59,3 +56,21 @@ the upgrade read and rollback preserved the six archived files byte-for-byte.
 This retained archive contains no project timeline. The separate old-API
 fixture run covered a two-entry project timeline, two job revisions, edits
 preserving IDs, and a byte-identical rollback for those records.
+
+## Fixed-source evidence
+
+On 7 December 2026 both drills and nine related regression tests passed
+from a clean checkout of `c40693c2d1c42332c504cebbb2a820764f4d3fe4`
+against `8777a6c2f100d83977fafe72b4072bbbaa05c6d4`. The six-file retained
+archive and the generated two-entry project timeline both passed rollback.
+The test verified that the original archive bytes remained unchanged.
+Archive SHA-256:
+`69d7601c096223341f326d4326aeea9a8ebc6baea368e235d6c444e01c55b7b2`.
+
+## Acceptance
+
+R12 is accepted for the `8777a6c` → `c40693c` boundary. The retained CI
+container backup covers six stored files. The separate old-runtime fixture
+covers project timeline replay, explicit saves with stable IDs, and retained
+job revisions. Both runs verified stopped-volume rollback. R17 reruns the
+drill on the integrated release source.

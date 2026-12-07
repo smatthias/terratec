@@ -16,7 +16,7 @@ The inherited milestone percentages stay frozen.
 | Solver | Existing bounded solver and residual policy: 256 iterations, tolerance 1e-6 | Diagnostics, retained locks, repair source checks and atomic failure; no relaxed rules without an explicit user choice. |
 | Workspace | Room shell, shared furniture design, placement, material editing and history | Named fixture outcomes below, explicit copy independence, cross-room propagation, no orphan references, undo/redo and restart persistence. Designer edit stacks remain session-only. |
 | Drawings | Existing JSON, SVG, printable/tiled sheets and documented CSV reports | Units, scope and source identity remain explicit; independent expected quantities for R04. Scoped R2000 building DXF compatibility is accepted under R05; see its acceptance report. |
-| Runtime failure | Existing 5-second native subprocess timeout and current bounded file envelopes | Validate actual timeout/storage/input-failure behavior in R14. Timeout is a guard, not a response-time performance promise; latency/memory budgets need measured fixtures. |
+| Runtime failure | Existing 5-second native subprocess timeout and current bounded file envelopes | R14 verifies timeout, storage, and rejected-input behavior on Ubuntu 22.04 x64 with Node 22. Fixture latency and Node memory budgets are recorded in [R14 validation](R14_VALIDATION.md). |
 
 No new runtime/platform support is claimed by this document. Additional platform
 selection belongs to the R01/R13 decision below; the current local baseline is
@@ -40,15 +40,15 @@ sufficient to start R02/R03 independently.
 
 | Target | Current state | Work blocked until selected |
 | --- | --- | --- |
-| Additional OS/architecture | Not selected; Ubuntu 22.04/x64 is the established baseline | R13 additional-target verification; no Windows/macOS support claim. |
+| Supported OS/architecture | Ubuntu 22.04 Linux x64 with Node 22 | R13 accepted at ec30b16 for Ubuntu. Debian 13 remains a tested candidate. Any platform expansion needs its own package evidence. |
 | Additional interchange format and target application | Working engineering target: R2000 building DXF / LibreCAD 2.2.1.5; R05 scoped acceptance passed, product preference not confirmed | R01 product confirmation remains open; R05 records supported elements, units, export/read-only verification and losses. |
 | CNC controller and actual machine | User confirmed GRBL 1.1 software target on 5 December 2026; physical machine unspecified | R06 software scope accepted against pinned 1.1h parser/fixtures; R15 actual machine, limits and qualified operator. |
 | Billing provider | User input requested; generic/reference adapter already exists | R08 and its sandbox credentials/mappings. No real invoice issuance is implied. |
 | AI provider | User input requested; local producer already exists | R09 real-provider adapter and integration evidence. |
-| TerraFlux scenario and receiver commit | Not selected for live physics | R10/R11; pin actual supported units/materials/bodies/result contract before wiring. |
-| Supported old-release compatibility window | Retained real releases/records not selected | R12; synthetic schema compatibility is already tested. |
-| Resource model and workshop pilot | Named machine/operator calendars, reservation rules and pilot access not fixed | R07/R16; daily sheet capacity planning remains the existing baseline. |
-| Runtime performance acceptance | Hardware, fixture sizes and response/memory budgets need measurements | R14; existing hard input/timeout limits are not benchmark results. |
+| TerraFlux scenario and receiver commit | Closed 6 × 4 m water-storage fixture on TerraFlux Physics 8fbe639 | R10 and R11 accepted at ec038a3 for the source-checkout CLI; see [receiver scope](R10_VALIDATION.md). |
+| Supported old-release compatibility window | Pre-R07 commit 8777a6c is the oldest validated source | R12 accepted through c40693c for retained container sample data and the old-runtime history fixture. R17 reruns the scoped checks. |
+| Resource model and workshop pilot | Local single-process scheduling accepted in R07. Live pilot ownership and access remain open. | R16; existing sheet-capacity planning remains supported. |
+| Runtime performance acceptance | Scoped R14 fixture budgets accepted on the Ubuntu/Node 22 baseline | Integrated release reruns under R17; broader load and browser or native-child memory require their own measurements. |
 
 Do not infer a choice from silence or close R01 because defaults were written.
 Record supplied choices here, including explicit deferrals and their effect on
@@ -66,5 +66,5 @@ physical machine trial now; R15 remains a separate gate.
 **R04 is accepted** with evidence in [R04_ACCEPTANCE.md](R04_ACCEPTANCE.md).
 **R05 is accepted** for the scoped working target; see [R05_ACCEPTANCE.md](R05_ACCEPTANCE.md).
 **R06 is accepted** for the user-confirmed GRBL software scope; see [R06_ACCEPTANCE.md](R06_ACCEPTANCE.md).
-Next: **R07**, resource calendars and reservations. Keep R01
-In progress and other choice-dependent integration work open as shown above.
+**R07 is accepted** for local resource scheduling; see [R07_VALIDATION.md](R07_VALIDATION.md).
+Next: **R08**, select a sandbox billing provider and confirm access. R01 remains in progress.

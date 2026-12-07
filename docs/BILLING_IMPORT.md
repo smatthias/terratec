@@ -148,3 +148,46 @@ bytes. The packaged smoke restores into a fresh application data directory,
 restarts it and rejects a second restore without changing the saved record.
 Browser coverage uses an isolated empty test server and verifies that the
 original reference store stays unchanged.
+
+## R08 sandbox target proposal
+
+Stripe Invoicing is the proposed first sandbox provider. The handoff starts from
+the existing verified accepted-quote packet. Map the saved customer ID to an
+explicit sandbox customer in the configured Stripe account. Preserve the quote
+currency and rounded minor-unit line amounts. Require explicit fixture tax
+mappings and reconcile the returned subtotal, tax and total before recording a
+provider receipt.
+
+Create sandbox drafts with automatic advancement disabled. Keep a durable
+record keyed by account and quote export key, with the packet hash, remote IDs
+and the state of each operation. Reuse an operation's idempotency key on retry;
+when a previous result cannot be established, reconcile before attempting
+another creation. Exercise a duplicate, a conflicting packet, a stale write
+and an interrupted handoff as part of sandbox acceptance.
+
+Provider selection and access to a test account still require confirmation.
+
+### Sandbox CLI
+
+Set `TERRATEC_DATA_DIR` to the intended local data directory. Supply the verified
+accepted-quote packet and a mapping JSON file with `accountId`, `localCustomerId`,
+`stripeCustomerId`, and `tax`. Tax is either `{"mode":"none"}` or
+`{"mode":"exclusive","rateId":"txr_…","expectedCents":123}` using sandbox values.
+The source customer must have a saved ID.
+
+```sh
+node scripts/stripe-sandbox-draft.mjs packet.json mapping.json
+node scripts/stripe-sandbox-draft.mjs packet.json mapping.json --submit EXPECTED_REVISION
+```
+
+The first command reads the expected totals and current handoff revision
+locally. The second requires a server-side `TERRATEC_STRIPE_TEST_KEY` and uses
+the displayed revision. The receiver verifies the account, creates only draft
+invoices and invoice items, and binds recovery lookups to quote and line
+metadata. An unresolved or ambiguous lookup leaves the attempt pending.
+
+The CLI regression simulates a successful remote write followed by a lost
+response, first for the invoice and then for its first item. It restarts the
+process after each failure, verifies stale revision rejection, and compares
+remote write counts before and after replay. This exercises the local CLI,
+handoff storage and recovery together using simulated Stripe responses.
