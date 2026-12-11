@@ -4,6 +4,7 @@
 // undo step for the caller.
 import {validateFurniture,cabinetFootprint,footprintInside,footprintsOverlap} from './furniture.mjs';
 import {snapPoint,rectangle} from './geometry.mjs';
+import {syncPlacedDesign} from './design-placement.mjs';
 
 export const CLIPBOARD_FORMAT='terratec-furniture-clipboard';
 // The auto-paste search covers up to 40 grid steps in every direction (81² offsets).
@@ -57,10 +58,13 @@ function offsets(step,rings) {
 // Pastes clipboard items with fresh IDs. With `point`, the group centre is placed
 // at that (snapped) point. Otherwise the original position is tried first, then
 // the nearest free grid offset. Copies are named "… (copy)"; cut items keep names.
-export function pasteFurniture(room,clipboard,{makeId,point=null,spacing=.25,snap=true}={}) {
+export function pasteFurniture(room,clipboard,{makeId,point=null,spacing=.25,snap=true,designs}={}) {
   checkClipboard(clipboard);
   if(typeof makeId!=='function') throw Error('Paste needs an ID generator');
-  const items=clipboard.items,ids=items.map(()=>makeId());
+  // A session clipboard can outlive a shared-design edit or a project switch.
+  // Resolve its links before footprint search, rather than searching stale sizes.
+  const designsById=designs===undefined?null:new Map(designs.map(d=>[d.id,d]));
+  const items=clipboard.items.map(item=>item.type==='design'&&designsById?syncPlacedDesign(item,designsById):item),ids=items.map(()=>makeId());
   const centre=selectionBounds(items),names=items.map(item=>clipboard.mode==='copy'?copyName(item.name):item.name);
   // Design parameters and mutual overlap are checked once, independent of position.
   validateFurniture(items.map((item,n)=>({...item,id:ids[n],x:item.x-centre.x,z:item.z-centre.z})),rectangle(1000,1000),Infinity);

@@ -8,6 +8,8 @@ and C++17 geometry executable. No database or login is required for local develo
 ## Run locally
 
 Requires Node.js 22.12+, npm, CMake 3.16+ and a C++17 compiler (Ubuntu 22.04 target).
+Tests additionally require Python 3 for standard-library ZIP interoperability checks;
+the packaged application does not require Python.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -538,9 +540,10 @@ build is not a production deployment; public hosting and authentication are futu
 ## Current limits
 
 Each project supports up to 16 independent convex rooms with 3–32 walls each. Multiple named projects can be saved and selected. Orthographic plan, surface selection, grid snapping, corner dragging, undo/redo and numeric endpoint editing are available. No arbitrary wall drawing,
-BIM exchange, AI design or physics integration yet. Frames, glazing and door leaves are illustrative; there is no collision, hinge animation or door-swing clearance validation. Preview is a footprint marker rather than a full 3D opening. Geometry
+BIM exchange or live AI/physics integration yet; bounded local assisted-design
+commands are available. Frames, glazing and door leaves are illustrative; there is no collision, hinge animation or door-swing clearance validation. Preview is a footprint marker rather than a full 3D opening. Geometry
 quantities come from the native core; Three.js constructs the preview from the same
-validated outline. The optional Google font falls back to the system sans-serif.
+validated outline. DM Sans is bundled locally with its license; system sans-serif is the fallback.
 
 Progress and next steps are tracked in [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -594,7 +597,9 @@ replacement and a derived project list. `GET /api/projects` lists metadata,
 one. Invalid IDs are rejected. The earlier `/api/project` endpoints remain available
 for legacy files; Open saved falls back to the legacy file if no entry is selected.
 A legacy project becomes a separate named project on its next save. Concurrent
-updates use last-write-wins semantics; deletion and version history are future work.
+project saves use last-write-wins semantics. Saved timeline history is available
+through the History workflow and `/api/projects/:id/timeline`; designer undo/redo
+stacks are separately session-only. Project deletion remains outside this workflow.
 
 Export SVG downloads a standalone measured Plan from the current validated model,
 regardless of camera/view. It includes wall sections, openings, hinge/swing symbols,
@@ -1720,13 +1725,12 @@ and `npm run preview` in separate terminals. Preview is a local verification
 server, not the production deployment setup.
 
 The Three.js core, renderer, controls and Vue runtime are separate cached chunks.
-Manufacturing and workshop-record panels, cabinet settings panels, the furniture inspector, the furniture designer (and its renderer for placed designs) and export-only modules (NC programs and DXF of designs, cabinet drawing sheets, elevation SVG, clearance print/JSON/CSV) load when first used. Budgets are 195 kB for
-the entry, 400 kB for each JavaScript chunk, 880 kB for initial JavaScript and
-1060 kB for all JavaScript apart from the furniture designer and the version-history
-panel, which must load lazily and have their own budgets (82.5 kB and 12 kB), measured
-uncompressed; CSS is limited to 15 kB per file. Recording versions is part of the entry.
-The workshop benches (workbench, drilling and cutting, with the code only they use)
-are budgeted the same way (lazy, 100 kB).
+Manufacturing and workshop-record panels, cabinet settings panels, the furniture inspector, the furniture designer (and its renderer for placed designs) and export-only modules (NC programs and DXF of designs, cabinet drawing sheets, elevation SVG, clearance print/JSON/CSV) load when first used. Budgets are 198 kB for
+the entry, 400 kB for each JavaScript chunk, 886 kB for initial JavaScript and
+1305 kB for JavaScript excluding the separately budgeted lazy designer (85 kB),
+version-history panel (12 kB) and workshop benches (165 kB). CSS is limited to
+15 kB per file. Recording versions remains part of the entry. Local WOFF2 fonts
+have a separate 60 kB allowance; non-JavaScript assets are reported separately.
 `test-results/bundle-report.json` records raw/gzip sizes and initial versus lazy
 chunks. The default Vite size warning remains enabled. These checks do not claim
 that splitting alone reduces total downloads or guarantees faster rendering.
@@ -1735,9 +1739,15 @@ that splitting alone reduces total downloads or guarantees faster rendering.
 
 After building the C++ core and running `npm run build`, run `npm run package:release` and `npm run test:package`. The platform/architecture tar archive is written to `release/`. CI builds and checks a Linux x64 archive and uploads it as `terratec-linux-release`.
 
-Extract the archive and run `node /path/to/terratec-linux-x64/start.mjs` with Node.js >=22.12.0. Open http://127.0.0.1:3001. The same local server serves the production frontend and API; no npm install, Vite or compiler is needed on the target machine. `PORT` changes the port. Set `TERRATEC_DATA_DIR` to a writable external directory to retain projects, jobs and customers across upgrades; otherwise data is stored beside the extracted app. Back up that directory before upgrading.
+Download the matching `.tar.gz`, `.tar.gz.sha256`, `VERIFY.txt` and optional Node-only `verify-release.mjs` from the release artifact. Before extraction, run `sha256sum -c terratec-linux-x64.tar.gz.sha256` on Linux, `shasum -a 256 -c terratec-linux-x64.tar.gz.sha256` on macOS, or `node verify-release.mjs terratec-linux-x64.tar.gz` with Node >=22.12. Run from the download directory and stop on failure. The standalone verifier needs no source checkout or npm install. Checksums establish byte agreement, not authenticity or safe archive contents; use a trusted release channel and keep files unchanged between verification and extraction.
+
+Extract the verified archive and run `node /path/to/terratec-linux-x64/start.mjs` with Node.js >=22.12.0. Open http://127.0.0.1:3001. The same local server serves the production frontend and API; no npm install, Vite or compiler is needed on the target machine. `PORT` changes the port. Set `TERRATEC_DATA_DIR` to a writable external directory to retain projects, jobs and customers across upgrades; otherwise data is stored beside the extracted app. Back up that directory before upgrading.
 
 The native executable targets the build machine's OS/architecture and runtime libraries. The Linux CI archive is verified on the Ubuntu runner; other Linux distributions and macOS are not yet validated. This is a portable local archive, with no Windows installer or public-hosting configuration. The extraction smoke check starts outside the installation folder and checks HTML/assets, native geometry, and project saving.
+
+`npm run test:browser:package` verifies the checksum, extracts the release into temporary storage, and launches only its packaged `start.mjs` server on an ephemeral loopback port. Playwright exercises same-origin geometry/save/load calls, furniture part/material editing, room placement/transforms, linked resizing and invalid-edit rejection, JSON export and clean-context persistence after a process restart. It captures desktop/mobile screenshots and rejects external HTTP origins and failed built assets. Build/package first and install the browser with `npm run test:browser:install`; the target application needs no npm install. Evidence is written to `test-results/package-browser.json`. This focused single-origin check supplements the broader `test:browser:production` suite, which uses the source API and Vite preview.
+
+DM Sans is pinned through Fontsource and served from local WOFF2 assets. Its OFL notice ships at `dist/fonts/DM-Sans-OFL.txt`. The build report separates a 60 kB font allowance from the existing JavaScript budgets.
 
 ### Restart, replacement and recovery
 
@@ -1834,9 +1844,207 @@ requires a receiving-system adapter; vendor-specific imports are not implemented
 
 ### Structured assisted-design commands
 
-Open **Assisted design commands** in Project, load an example or paste a v1 JSON
-batch, then preview and apply. Add, move, rotate, rename and remove furniture in
-the active room. The preview shows before/after values; valid batches apply as
+Open **Assisted design commands** in Project, choose a guided example or paste a v1 JSON
+batch, then preview and apply. Add, move, rotate, rename and remove furniture, add/update/remove doors and windows with explicit host walls,
+or use `move-wall` with a signed distance, `remove-wall` with a wall ID or `replace-wall` with 1–8 A/B lines
+in the active room. Wall previews list new/retired walls and corners, plus removed openings. Explicit `lock-point`/`unlock-point` and `set-length`/`remove-length` commands preview rule changes and solver residuals; fixed lengths may move free corners. `set-relationship` adds/replaces parallel or perpendicular wall rules; `remove-relationship` explicitly releases a saved wall-pair rule. The preview shows before/after values; valid batches apply as
 one undo step. Changes after preview require a new preview. No language model or
 external service is connected. See [Design commands v1](docs/DESIGN_COMMANDS.md)
-for the bounded request format and supported operations.
+for the bounded request format and supported operations. Failed previews identify the command index, operation and target, with solver residuals where available; request and final batch errors are labeled separately. Export valid previews as source-bound proposal files; import verifies checksums and expected results, opens ordered command review, then requires explicit draft loading and another preview before application. Adapter envelopes can supply bounded, unverified reasons; see [Proposal adapter v1](docs/PROPOSAL_ADAPTER.md). Successful confirmed application enables a session-local receipt export linking commands, reviewed archive identity and actual result hashes; receipts remain historical after undo. The archived receipt verifier compares supplied source/result project JSON and optional proposal archives without changing the workspace. Source checkouts can run `npm run check:receipt -- source.json result.json receipt.json [--archive proposal.json] [--require-archive]` for read-only JSON reports. Independently constructed [v1 interoperability fixtures](fixtures/design-exchange/README.md) freeze proposal/adapter/receipt bytes and CLI evidence reports. `npm run design:capabilities` reports supported command fields, format versions, limits and review requirements without reading a project. `npm run design:preflight -- commands.json [--capabilities capabilities.json]` checks producer/receiver syntax compatibility before adapter generation; full project validation still follows. `npm run design:produce -- project.json commands.json review.json --output new-adapter.json` generates a local, fully validated proposal without applying it or overwriting existing files.
+
+### TerraFlux model exchange
+
+Open **TerraFlux model exchange** in Project to export all rooms or verify an
+exchange file without importing it. The versioned contract carries transformed
+wall/floor/ceiling planes, opening voids, furniture bounds and source hashes in
+project-local metres with Y up. It reports overlapping rooms and preserves linked
+opening references. Geographic placement and physical simulation parameters are
+unset. The receiving TerraFlux adapter is still pending.
+
+See [TerraFlux model contract v1](docs/TERRAFLUX_MODEL.md) for coordinates, geometry,
+provenance, validation and receiving-adapter requirements.
+
+After verifying a TerraFlux model file, **Check receiver compatibility** converts
+it into a reference triangle-mesh scene without loading a physics engine. Room
+apertures remain open, furniture uses boxes, and overlapping rooms require an
+explicit opt-in. A source-checkout CLI is available through `npm run check:terraflux
+-- model.json`; see the contract documentation for scene output and placement.
+
+**Preview receiver scene** opens a separate orbitable 3D view of a verified file.
+Set receiver X/Y/Z and yaw, apply the placement, toggle ceilings or wireframe, and
+fit the camera. These controls do not alter the project or exchange file. Invalid
+placement keeps the last valid preview; closing releases its rendering resources.
+
+### Simulation material mapping
+
+After verifying a TerraFlux model, open **Simulation material mapping**. Enter
+user-supplied target materials and map source IDs or scoped furniture overrides.
+Validation reports missing/unknown mappings and requires explicit acknowledgement
+of zero-thickness surfaces and bounding-box furniture. Export includes the original
+model, reference scene, mapping and validation; it never starts a solver or infers
+mass. See [Reference simulation handoff v1](docs/SIMULATION_HANDOFF.md).
+
+Use **Verify simulation handoff file** to check archived handoffs without applying
+them. New exports include a whole-payload checksum; older v1 files receive explicit
+`derived-only` verification. **Require handoff checksum** rejects legacy or stripped
+checksums. A source-only CLI is available with `npm run check:handoff -- handoff.json`.
+
+### Concrete TerraFlux native viewer adapter
+
+Open **Native viewer adapter** inside material mapping and select a checksummed
+handoff. Download a ZIP with `terraflux.scene` v2, OBJ geometry and provenance
+sidecars for the pinned native viewer. The real engine's C++ scene/OBJ parsers
+accepted the fixture with matching triangle counts, bounds and normals. Physical
+materials and live simulation remain unsupported by this loader. See
+[Native viewer adapter](docs/NATIVE_VIEWER_ADAPTER.md) for capabilities and reproduction.
+
+Native rendering can be checked with `npm run check:native-render -- --engine-repo
+/path/to/terraflux-engine --backend osmesa --report test-results/native-render.json`
+(or `--backend xvfb`). The pinned viewer rendered the fixture in direct/offscreen
+software modes with matching OBJ coverage. See the adapter documentation for build
+requirements and the test-only headless context bootstrapper. Adapter purpose checks
+block unsupported physical simulation instead of treating a viewer export as physics.
+
+Native viewer ZIPs can also be checked read-only in the adapter panel or with
+`npm run check:native-bundle -- /path/to/terratec-native-viewer.zip`.
+This checks archive integrity and rebuilds geometry/source mappings from the
+embedded handoff. See [the adapter contract](docs/NATIVE_VIEWER_ADAPTER.md#read-only-bundle-verification)
+for the accepted archive profile and verification limits.
+
+To test that exact ZIP against the pinned engine, add `--bundle FILE.zip` to
+`check:native-viewer` or `check:native-render`. Both commands verify the archive
+before native execution and support `--report FILE.json` with its SHA-256.
+
+The native adapter panel can display these recorded reports after matching them
+to the selected ZIP's hash and source geometry. Importing a report does not rerun
+the native checks or establish report authenticity.
+
+Use **Preview native source geometry** to inspect a verified bundle in 3D. Click
+an element or select it from the list to highlight it and inspect its original
+room, wall/furniture, triangle range and material reference. This preview is
+read-only and leaves native engine picking and live simulation unchanged.
+
+The source preview also supports **Isolate selected native element** and
+**Fit selected native element**. Hidden elements are excluded from browser
+picking; uncheck isolation and fit the full geometry to return to the overview.
+
+Selected source geometry now includes a measurement inspector for bounds,
+axis-aligned spans, centre, triangulated area and native triangle range.
+Furniture bounds remain explicitly approximate; volume and mass are not inferred.
+
+Export selected or all bundle measurements as CSV or JSON from the source
+preview. Reports retain ZIP/source identity and units; all-element export
+includes hidden geometry and keeps approximation labels without inferred totals.
+
+Use **Verify native measurement report** to compare an exported JSON or canonical
+CSV report with its verified source ZIP. Edited measurements, provenance or scope
+are rejected; successful comparison establishes consistency, not authenticity.
+
+**Compare native measurements** checks a second ZIP and lists added/removed
+source IDs and measurement deltas relative to the current bundle. Export the
+comparison as JSON with both archive identities. Matching uses scoped IDs;
+unchanged measurements do not establish identical geometry or physics.
+
+Comparison rows can be filtered or searched by source ID. **View current element**
+selects and frames the baseline element in 3D; candidate-only rows are disabled.
+JSON exports retain all comparison rows regardless of the visible filters.
+
+**View candidate element** opens candidate geometry in its own read-only 3D
+preview, including added elements. The candidate keeps its own ZIP identity,
+selection and measurement exports; closing it preserves the baseline preview.
+
+Failed constraint edits now include attempted rule residuals, locked/edited
+points and affected walls. Inspect or dismiss the diagnostics in Saved room
+constraints; Plan highlights affected saved wall spans. Failures do not commit
+the attempted shape. Diagnostics identify involved rules, not a proven minimal
+conflict set, and distinguish metre residuals from normalized angle residuals.
+
+For failed fixed-length, wall-relationship, endpoint, wall-move or single-wall replacement edits, choose saved rules to relax
+and **Preview constraint repair**. The full room is validated and a schematic
+shows the proposed shape; saved geometry remains unchanged until **Apply
+constraint repair**. Apply is one undoable edit. Stale or altered previews are
+rejected. Single-wall replacements retain their wall identity and captured, snapped line coordinates; Multi-wall replacement previews list new and retired corner identities separately. Rules referencing the retired wall or corners must be explicitly relaxed; other rules remain enforced. Wall removal failures also support repair previews, showing retired/new corner identities and openings that will be removed with their host wall. Retained openings show their saved/proposed host wall, offset from wall end A and world endpoints, including offset-only changes and rotation. The preview drawing highlights saved openings with blue dashes, proposed openings in mint and removed openings with red crosses; coincident markers may overlap, with exact positions available in the details. Apply validates the complete project and remains one undoable edit.
+
+Endpoint repair retries preserve the coordinates captured after the original
+grid/snap settings. Later draft or grid changes do not alter the pending request;
+click Apply endpoints again to capture a different request. Both endpoints remain
+pinned during retry, and only explicitly selected saved rules are relaxed.
+
+Wall-move repair captures the original wall and signed distance. Later selection
+or distance-draft changes do not alter that request. A candidate must still
+satisfy every retained rule and the normal room/opening/furniture validation.
+
+Room-shell version history includes saved geometry constraints, so restoring a
+shell restores its rules together with the outline, and constraint-only edits
+are recorded before later geometry changes.
+
+### Uniform wall material take-off
+
+In Floor plan → Whole-building quantities, open **Wall material take-off** and
+enter a material label and thickness. The read-only report counts shared
+construction spans once, deducts explicitly linked opening voids once and exports
+JSON/CSV. Unresolved shared openings withhold net quantities; overlaps also
+withhold unique gross area. These are uniform planning inputs, not saved wall
+assignments or a solid-volume union. Per-wall overrides provide material/thickness grouping; mismatches on a shared span withhold grouped construction and net/volume totals. Overrides remain session-local and export as report v2; no overrides retain v1. Separate source-bound planning files save/reload the default and overrides after checksum/source validation without changing project/history data. Read-only archive checks are available in the panel and through `npm run check:wall-plan -- project.json planning.json [--require-available]`, backed by independent frozen fixtures. A lazy cost panel accepts explicit group rates and waste allowances, with integer minor-unit line totals and JSON/CSV export; missing rates or blocked quantities withhold the complete estimate. Cost inputs remain session-local unless exported separately as source/planning-bound cost settings; reload validates hashes and recomputes the estimate before replacing currency, rates and waste. Archived cost settings can be verified without applying inputs in the cost panel or with `npm run check:wall-cost -- project.json cost-settings.json [--require-available]`, backed by independent frozen compatibility files. See [wall take-off scope](docs/WALL_TAKEOFF.md).
+
+
+**Machine fixture setup.** The furniture designer's **Machine limits** panel now
+saves up to 32 rectangular fixture keep-outs. Swept cutter-envelope checks block
+panel and combined NC export on contact, including rapid moves and conservative
+arc bounds. Fixtures can target face A, face B or both; a lazy CAM overlay shows
+applicable fixtures, panel stock, paths and conflicts for the selected program. See [machine setup scope](docs/MACHINE_SETUP.md).
+
+**Machine setup reports.** The designer can check/export a read-only report with
+source identity and per-face diagnostics. Standalone design JSON also supports
+`npm run check:machine-setup -- design.json --require-clear`. Disabled checks,
+empty plans and blocked CAM never qualify as clear. Details and compatibility
+fixture scope are in [machine setup](docs/MACHINE_SETUP.md).
+
+Fixture rectangles can target a specific panel as well as a face. Read-only
+machine reports can also export standalone printable A4 setup sheets with source
+identity, fixture coordinates, machine limits and a fitted (not-to-scale) diagram.
+Panel deletion removes only its assigned fixtures; shared fixtures remain.
+
+**Workshop working calendars.** Capacity planning can save working weekdays and
+closed dates per workshop. Closed due dates are flagged, and a separate table
+estimates working-day start/finish dates from sheet capacity. Existing settings
+without calendars keep their previous behavior. Estimates do not allocate shared
+capacity; see [calendar scope](docs/WORKSHOP_CALENDARS.md).
+
+**Shared workshop allocation.** An explicit start date previews jobs across
+working days without exceeding each workshop's daily sheet limit. Existing jobs
+precede proposed work, and incomplete or late allocations are labelled. The
+preview is read-only and does not change saved assignments or due dates.
+
+**Reviewed allocation plans.** Capacity planning can save a reviewer-labelled,
+source-bound snapshot after proposed work is assigned. Server recomputation,
+revision checks and stale-source detection protect saved plans. Reloaded plans
+remain separate from the current preview; saving changes no job assignments.
+
+**Portable allocation archives.** Saved plans export as checksummed JSON.
+Read-only UI/CLI verification replays allocations and distinguishes matching,
+stale and unchecked sources. Use `npm run check:allocation-archive -- archive.json`
+or add `--source source.json --require-current` for a strict source comparison.
+
+**Reference billing import.** Accepted saved quotes can export a source-backed
+import packet for a local reference receiver. It preserves exact minor-unit
+amounts, deduplicates quote keys, rejects conflicts and exports packet-bound
+receipts with read-only verification. Drafts and receipt history persist locally with revision checks; see
+[reference billing scope](docs/BILLING_IMPORT.md).
+
+**Reference billing backups.** The saved draft/receipt store can export a portable
+checksummed backup and verify it read-only in the UI or with
+`npm run check:billing-backup -- backup.json`. Optional `--store store.json
+--require-match` checks exact loaded-record agreement. Verification replays the
+whole history and does not restore or replace data.
+
+**Empty-store billing recovery.** Verified reference-billing backups can restore
+into an empty server store. Server replay and revision checks run again before
+exclusive publication; existing data is never overwritten. Jobs and quote status
+remain unchanged. See [restore scope](docs/BILLING_IMPORT.md).
+
+**Docker deployment.** Run `docker compose up --build -d`, then open
+`http://127.0.0.1:3001`. The runtime uses a non-root user, a read-only root filesystem,
+a persistent named data volume and a health probe. See
+[container setup and recovery](docs/CONTAINERS.md). Actual image build/restart
+verification runs through `npm run test:docker` and the Container checks workflow.

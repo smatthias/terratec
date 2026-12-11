@@ -1,0 +1,141 @@
+{
+  "format": "terratec-design-exchange-fixtures",
+  "version": 1,
+  "provenance": "Hand-specified geometry and Python standard-library JSON/SHA-256; no TerraTec exporter used.",
+  "source": "source-v1.json",
+  "files": {
+    "source-v1.json": "95ea5f1684a632f3693bf7d82fef45bf3a1b74e4f80d5c3f1b62828aa13891d8",
+    "wall-result-v1.json": "9e42ee8165e709e9689ac2b75f016dd1ba59ef1e98ae43200d4fa1c9548f0c6c",
+    "wall-request-v1.json": "791b44accd68e9406e5bc341eadb81e5408ecd8047f65f08bd8d713a2ea8c4cd",
+    "wall-proposal-v1.json": "0f24028137c2cb76692479de751907d243d0eb85500101a3f513b7ec88662388",
+    "wall-adapter-v1.json": "a2956d2393a84d1528a51543807774d096d9c01db46d13b3631b8e76194239d5",
+    "wall-receipt-local-v1.json": "340ff9f879ffe5ac258e7d41d268861034db6c088d175545498c27506bc54d99",
+    "wall-receipt-proposal-v1.json": "22fb52502659c0cbf46816c3ff6e72acce29a6f996fc3171d871914094896bd8",
+    "wall-receipt-adapter-v1.json": "eb9c95ea644e2cc0c5ff3297ae71ded7bf1cb59f4befec9f25b09afca7906bba",
+    "mixed-result-v1.json": "7f0a06bfece6fb8d4b2e0c49ca87b924754c3738cec15fbee2c90c2830f1a96d",
+    "mixed-request-v1.json": "94a3e74ff93ec5a9bafdb20c77ee41493d68909053ec425f5ab10ab4b3257e76",
+    "mixed-proposal-v1.json": "78947ce2b8317f902bd6ec5400f0ed534e75f15d402afc372ab867ad05f22525",
+    "mixed-adapter-v1.json": "256242b458ca2d94c2391b976c2d547f51abd0825a2a0c6087de6966f3e7cfee",
+    "mixed-receipt-local-v1.json": "6661a89050645747c96ce8c1e722545c8be976ec4e164689919c433f7873561f",
+    "mixed-receipt-proposal-v1.json": "622c383ecc627ac5570a1c5d40d31a902640cc633e95b8a95b132fdd70175839",
+    "mixed-receipt-adapter-v1.json": "935e228e38b08d2a351bddb9d8e24fa1e61fb98f69e96ebba8527e8411d39c50",
+    "invalid-derived-proposal-v1.json": "cf77c381cd00ce00c92f7d037d9b96409a0a8d7043b080576117aec4cadfc119",
+    "invalid-checksum-receipt-v1.json": "1e1bb61fbc847c66715105bccaf820efd8a647136843b177f41949468f3cd052"
+  },
+  "cases": [
+    {
+      "name": "wall-local",
+      "result": "wall-result-v1.json",
+      "request": "wall-request-v1.json",
+      "proposal": "wall-proposal-v1.json",
+      "adapter": "wall-adapter-v1.json",
+      "receipt": "wall-receipt-local-v1.json",
+      "archive": null,
+      "report": {
+        "status": "consistent",
+        "sourceSha256": "1e60028f16efb1187ad6bb984c85d1d5cca26c3adc0fcafe32dbe536a0b131c2",
+        "resultSha256": "00bf26546f1b27f688dadfbef9018944c6bd22d00f4bcaa8eba12cf4d176df38",
+        "receiptSha256": "d63857663a30702f3ab23cf1bdea529981e9d5d34fbc9f7e35ba9cb4eb72ff58",
+        "commandCount": 1,
+        "origin": "local-draft",
+        "appliedAt": "2026-11-29T07:00:00Z",
+        "archiveStatus": "not-applicable"
+      }
+    },
+    {
+      "name": "wall-proposal",
+      "result": "wall-result-v1.json",
+      "request": "wall-request-v1.json",
+      "proposal": "wall-proposal-v1.json",
+      "adapter": "wall-adapter-v1.json",
+      "receipt": "wall-receipt-proposal-v1.json",
+      "archive": "wall-proposal-v1.json",
+      "report": {
+        "status": "consistent",
+        "sourceSha256": "1e60028f16efb1187ad6bb984c85d1d5cca26c3adc0fcafe32dbe536a0b131c2",
+        "resultSha256": "00bf26546f1b27f688dadfbef9018944c6bd22d00f4bcaa8eba12cf4d176df38",
+        "receiptSha256": "a40afd3c88432e95ba1919d6a806d75be5d4fb83177ef9fcbf74ab989ada2f00",
+        "commandCount": 1,
+        "origin": "reviewed-proposal",
+        "appliedAt": "2026-11-29T07:00:00Z",
+        "archiveStatus": "verified"
+      }
+    },
+    {
+      "name": "wall-adapter",
+      "result": "wall-result-v1.json",
+      "request": "wall-request-v1.json",
+      "proposal": "wall-proposal-v1.json",
+      "adapter": "wall-adapter-v1.json",
+      "receipt": "wall-receipt-adapter-v1.json",
+      "archive": "wall-adapter-v1.json",
+      "report": {
+        "status": "consistent",
+        "sourceSha256": "1e60028f16efb1187ad6bb984c85d1d5cca26c3adc0fcafe32dbe536a0b131c2",
+        "resultSha256": "00bf26546f1b27f688dadfbef9018944c6bd22d00f4bcaa8eba12cf4d176df38",
+        "receiptSha256": "47fadda30ac26dcb68a6317ee3de7f0f2b76830a8a500843645761d6a54a6652",
+        "commandCount": 1,
+        "origin": "reviewed-proposal",
+        "appliedAt": "2026-11-29T07:00:00Z",
+        "archiveStatus": "verified"
+      }
+    },
+    {
+      "name": "mixed-local",
+      "result": "mixed-result-v1.json",
+      "request": "mixed-request-v1.json",
+      "proposal": "mixed-proposal-v1.json",
+      "adapter": "mixed-adapter-v1.json",
+      "receipt": "mixed-receipt-local-v1.json",
+      "archive": null,
+      "report": {
+        "status": "consistent",
+        "sourceSha256": "1e60028f16efb1187ad6bb984c85d1d5cca26c3adc0fcafe32dbe536a0b131c2",
+        "resultSha256": "1ac7079c57ddfa2bee66ac2709831750eca0c598ae6a1fbf10f663fbde4f55ce",
+        "receiptSha256": "9aa793cb26a621a07c14ffca4961fb5e232a6f5627985af8a38f1c92126ef174",
+        "commandCount": 4,
+        "origin": "local-draft",
+        "appliedAt": "2026-11-29T07:00:00Z",
+        "archiveStatus": "not-applicable"
+      }
+    },
+    {
+      "name": "mixed-proposal",
+      "result": "mixed-result-v1.json",
+      "request": "mixed-request-v1.json",
+      "proposal": "mixed-proposal-v1.json",
+      "adapter": "mixed-adapter-v1.json",
+      "receipt": "mixed-receipt-proposal-v1.json",
+      "archive": "mixed-proposal-v1.json",
+      "report": {
+        "status": "consistent",
+        "sourceSha256": "1e60028f16efb1187ad6bb984c85d1d5cca26c3adc0fcafe32dbe536a0b131c2",
+        "resultSha256": "1ac7079c57ddfa2bee66ac2709831750eca0c598ae6a1fbf10f663fbde4f55ce",
+        "receiptSha256": "8bfe58a68877fb0ab422441961be00aefeefe103e16fbc0fcf7bd228bb8605da",
+        "commandCount": 4,
+        "origin": "reviewed-proposal",
+        "appliedAt": "2026-11-29T07:00:00Z",
+        "archiveStatus": "verified"
+      }
+    },
+    {
+      "name": "mixed-adapter",
+      "result": "mixed-result-v1.json",
+      "request": "mixed-request-v1.json",
+      "proposal": "mixed-proposal-v1.json",
+      "adapter": "mixed-adapter-v1.json",
+      "receipt": "mixed-receipt-adapter-v1.json",
+      "archive": "mixed-adapter-v1.json",
+      "report": {
+        "status": "consistent",
+        "sourceSha256": "1e60028f16efb1187ad6bb984c85d1d5cca26c3adc0fcafe32dbe536a0b131c2",
+        "resultSha256": "1ac7079c57ddfa2bee66ac2709831750eca0c598ae6a1fbf10f663fbde4f55ce",
+        "receiptSha256": "40fd0ff502bbcace804f74efeb76e5ca9234d16363248684b31013a4d9213f70",
+        "commandCount": 4,
+        "origin": "reviewed-proposal",
+        "appliedAt": "2026-11-29T07:00:00Z",
+        "archiveStatus": "verified"
+      }
+    }
+  ]
+}

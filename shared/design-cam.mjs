@@ -155,7 +155,7 @@ export function camPlan(input) {
       programs.push({partId:part.partId,name:part.name,face,material:part.materialLabel,sheet:part.sheet,blocks,tabs,edgeHoles:face==='A'?part.operations.filter(op=>op.edge).length:0});
     }
   }
-  issues.push(...machineLimitIssues(programs,cam.machine));
+  issues.push(...machineLimitIssues(programs,cam.machine,cam.safeZ));
   return {cam,tools,programs,issues:[...plan.issues.filter(i=>i.severity==='error'),...issues],ready:plan.ready&&!issues.some(i=>i.severity==='error')};
 }
 

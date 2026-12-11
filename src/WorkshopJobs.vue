@@ -6,7 +6,8 @@ import {exportJobBackup,MAX_JOB_BACKUP_BYTES} from '../shared/job-backup.mjs';
 import {filterJobs,jobRollup} from '../shared/job-register.mjs';
 import {verifyJobManifest} from '../shared/job-manifest.mjs';
 const WorkshopCapacity=defineAsyncComponent(()=>import('./WorkshopCapacity.vue'));
-const capacityOpen=ref(false);
+const WorkshopSchedulePreview=defineAsyncComponent(()=>import('./WorkshopSchedulePreview.vue'));
+const capacityOpen=ref(false),scheduleOpen=ref(false);
 const props=defineProps({project:{type:Object,required:true}}),emit=defineEmits(['export','record','quote','quotePrint']);
 const jobs=ref([]),choice=ref(''),record=ref(null),revision=ref(1),name=ref(''),reviewer=ref(''),note=ref(''),message=ref(''),busy=ref(false),comparison=ref('');
 const quoteFocus=ref(''),registerVersion=ref(0);
@@ -40,6 +41,8 @@ onMounted(()=>run(refresh));
     <h3>Workshop job records</h3><p class="hint">Stored by this local service, independently of project saves. Revisions keep immutable model snapshots. Reviewed records document a local review, not production approval.</p>
     <button type="button" :aria-expanded="capacityOpen" @click="capacityOpen=!capacityOpen">Workshop capacity planning</button>
     <WorkshopCapacity v-if="capacityOpen" :jobs="jobs" :candidate="capacityCandidate"/>
+    <button type="button" :aria-expanded="scheduleOpen" @click="scheduleOpen=!scheduleOpen">Resource schedule</button>
+    <WorkshopSchedulePreview v-if="scheduleOpen" :jobs="jobs"/>
     <QuoteRegister :refresh-key="registerVersion" :busy="busy" @open="openQuote"/><fieldset :disabled="busy"><label>Workshop job name<input v-model="name" maxlength="80"></label><button :disabled="!name.trim()" @click="create">Create workshop job</button>
     <label>Restore workshop job backup<input type="file" accept=".json,application/json" aria-label="Restore workshop job backup file" @change="restoreFile"></label><p class="hint">Restore verifies all snapshots and history, creates a new job ID and renames name conflicts. Existing jobs stay intact. Restored review/tracking claims are not authenticated.</p><button @click="run(refresh)">Refresh workshop jobs</button>
     <section aria-label="Workshop job register">

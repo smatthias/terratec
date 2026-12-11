@@ -44,3 +44,11 @@ add_test(NAME polygon_three_walls COMMAND terratec-core --polygon 3 0 -2 3 2 -3 
 set_tests_properties(polygon_three_walls PROPERTIES PASS_REGULAR_EXPRESSION "\"area\":12,")
 add_test(NAME polygon_rejects_two_corners COMMAND terratec-core --polygon 3 0 0 1 1)
 set_tests_properties(polygon_rejects_two_corners PROPERTIES WILL_FAIL TRUE)
+
+add_test(NAME polygon_rejects_self_intersecting_star COMMAND terratec-core --polygon 3 0 -3 2 3 -3 -1 3 -1 -2 3)
+set_tests_properties(polygon_rejects_self_intersecting_star PROPERTIES WILL_FAIL TRUE)
+add_test(NAME polygon_translated_minimum_span COMMAND terratec-core --polygon 3 900.2 900.2 900.3 900.2 900.3 900.3 900.2 900.3)
+set_tests_properties(polygon_translated_minimum_span PROPERTIES PASS_REGULAR_EXPRESSION "area")
+
+add_test(NAME polygon_rejects_double_wound_square COMMAND terratec-core --polygon 3 -3 -2 3 -2 3 2 -3 2 -3 -2 3 -2 3 2 -3 2)
+set_tests_properties(polygon_rejects_double_wound_square PROPERTIES WILL_FAIL TRUE)

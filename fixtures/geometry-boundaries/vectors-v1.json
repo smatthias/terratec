@@ -1,0 +1,242 @@
+{
+  "format": "terratec-geometry-boundaries",
+  "version": 1,
+  "height": 3,
+  "cases": [
+    {
+      "id": "triangle",
+      "accepted": true,
+      "outline": [
+        {
+          "x": 0,
+          "z": -2
+        },
+        {
+          "x": 3,
+          "z": 2
+        },
+        {
+          "x": -3,
+          "z": 2
+        }
+      ],
+      "area": 12
+    },
+    {
+      "id": "translated-minimum-span",
+      "accepted": true,
+      "outline": [
+        {
+          "x": 900.2,
+          "z": 900.2
+        },
+        {
+          "x": 900.3,
+          "z": 900.2
+        },
+        {
+          "x": 900.3,
+          "z": 900.3
+        },
+        {
+          "x": 900.2,
+          "z": 900.3
+        }
+      ],
+      "area": 0.01
+    },
+    {
+      "id": "maximum-span",
+      "accepted": true,
+      "outline": [
+        {
+          "x": -500,
+          "z": -500
+        },
+        {
+          "x": 500,
+          "z": -500
+        },
+        {
+          "x": 500,
+          "z": 500
+        },
+        {
+          "x": -500,
+          "z": 500
+        }
+      ],
+      "area": 1000000
+    },
+    {
+      "id": "self-intersecting-star",
+      "accepted": false,
+      "outline": [
+        {
+          "x": 0,
+          "z": -3
+        },
+        {
+          "x": 2,
+          "z": 3
+        },
+        {
+          "x": -3,
+          "z": -1
+        },
+        {
+          "x": 3,
+          "z": -1
+        },
+        {
+          "x": -2,
+          "z": 3
+        }
+      ]
+    },
+    {
+      "id": "below-minimum-span",
+      "accepted": false,
+      "outline": [
+        {
+          "x": 0,
+          "z": 0
+        },
+        {
+          "x": 0.099,
+          "z": 0
+        },
+        {
+          "x": 0.099,
+          "z": 1
+        },
+        {
+          "x": 0,
+          "z": 1
+        }
+      ]
+    },
+    {
+      "id": "above-maximum-span",
+      "accepted": false,
+      "outline": [
+        {
+          "x": -500.1,
+          "z": -1
+        },
+        {
+          "x": 500.1,
+          "z": -1
+        },
+        {
+          "x": 500.1,
+          "z": 1
+        },
+        {
+          "x": -500.1,
+          "z": 1
+        }
+      ]
+    },
+    {
+      "id": "out-of-coordinate-range",
+      "accepted": false,
+      "outline": [
+        {
+          "x": 999,
+          "z": 0
+        },
+        {
+          "x": 1000.1,
+          "z": 0
+        },
+        {
+          "x": 1000.1,
+          "z": 1
+        },
+        {
+          "x": 999,
+          "z": 1
+        }
+      ]
+    },
+    {
+      "id": "reversed-winding",
+      "accepted": false,
+      "outline": [
+        {
+          "x": -3,
+          "z": -2
+        },
+        {
+          "x": -3,
+          "z": 2
+        },
+        {
+          "x": 3,
+          "z": 2
+        },
+        {
+          "x": 3,
+          "z": -2
+        }
+      ]
+    },
+    {
+      "id": "collinear",
+      "accepted": false,
+      "outline": [
+        {
+          "x": -1,
+          "z": 0
+        },
+        {
+          "x": 0,
+          "z": 0
+        },
+        {
+          "x": 1,
+          "z": 0
+        }
+      ]
+    },
+    {
+      "id": "double-wound-square",
+      "accepted": false,
+      "outline": [
+        {
+          "x": -3,
+          "z": -2
+        },
+        {
+          "x": 3,
+          "z": -2
+        },
+        {
+          "x": 3,
+          "z": 2
+        },
+        {
+          "x": -3,
+          "z": 2
+        },
+        {
+          "x": -3,
+          "z": -2
+        },
+        {
+          "x": 3,
+          "z": -2
+        },
+        {
+          "x": 3,
+          "z": 2
+        },
+        {
+          "x": -3,
+          "z": 2
+        }
+      ]
+    }
+  ]
+}

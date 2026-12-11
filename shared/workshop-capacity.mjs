@@ -1,3 +1,4 @@
+import {validateWorkshopCalendar,workshopDateOpen} from './workshop-calendar.mjs';
 const key=name=>name.trim().toLowerCase();
 export function validateWorkshopCapacity(value) {
   if(!Array.isArray(value)||value.length>32)throw Error('Choose at most 32 workshop capacities');
@@ -7,11 +8,11 @@ export function validateWorkshopCapacity(value) {
     const name=entry.name.trim(),id=key(name);
     if(names.has(id))throw Error('Capacity workshop names must be unique');names.add(id);
     if(!Number.isInteger(entry.sheetsPerDay)||entry.sheetsPerDay<1||entry.sheetsPerDay>10000)throw Error('Workshop daily capacity must be 1–10000 whole sheets');
-    return {name,sheetsPerDay:entry.sheetsPerDay};
+    return {name,sheetsPerDay:entry.sheetsPerDay,...(entry.calendar!==undefined?{calendar:validateWorkshopCalendar(entry.calendar)}:{})};
   });
 }
 // Advisory due-date buckets. Each active job reserves its full sheet count on
-// its due date; no duration, work-calendar, machine or labour estimate is implied.
+// its due date. Explicit calendars close due-date buckets; durations are separate.
 export function workshopCapacityPlan(jobs,settings,candidate=null) {
   const limits=validateWorkshopCapacity(settings),groups=new Map(limits.map(p=>[key(p.name),{...p,days:new Map()}]));
   const add=(job,proposed=false)=>{
@@ -20,10 +21,13 @@ export function workshopCapacityPlan(jobs,settings,candidate=null) {
     const group=groups.get(id),date=job.dueDate||'';
     if(!group.days.has(date))group.days.set(date,{date,sheets:0,jobs:0,proposedSheets:0});
     const day=group.days.get(date),sheets=job.summary.sheets;
-    if(!Number.isInteger(sheets)||sheets<0)throw Error('Job sheet counts must be nonnegative integers');
+    if(!Number.isSafeInteger(sheets)||sheets<0||!Number.isSafeInteger(day.sheets+sheets))throw Error('Job sheet counts must be nonnegative integers');
     day.sheets+=sheets;day.jobs++;if(proposed)day.proposedSheets+=sheets;
   };
   for(const job of jobs)if(['assigned','in-production'].includes(job.workflowState))add(job);
   if(candidate&&!jobs.some(j=>j.id===candidate.id&&['assigned','in-production'].includes(j.workflowState)))add(candidate,true);
-  return [...groups.values()].sort((a,b)=>a.name.localeCompare(b.name)).map(group=>({name:group.name,sheetsPerDay:group.sheetsPerDay,days:[...group.days.values()].sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')).map(day=>({...day,utilization:day.date&&group.sheetsPerDay?Math.round(day.sheets/group.sheetsPerDay*100):null,overbooked:!!day.date&&group.sheetsPerDay!==null&&day.sheets>group.sheetsPerDay}))}));
+  return [...groups.values()].sort((a,b)=>a.name.localeCompare(b.name)).map(group=>({name:group.name,sheetsPerDay:group.sheetsPerDay,days:[...group.days.values()].sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')).map(day=>{
+    const workingDay=group.calendar?workshopDateOpen(day.date,group.calendar):true,capacity=workingDay?group.sheetsPerDay:0;
+    return {...day,...(group.calendar?{workingDay,availableSheets:capacity}:{}),utilization:day.date&&capacity?Math.round(day.sheets/capacity*100):null,overbooked:!!day.date&&capacity!==null&&day.sheets>capacity};
+  })}));
 }

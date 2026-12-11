@@ -1,0 +1,48 @@
+{
+  "format": "terratec-design-receipt",
+  "version": 1,
+  "appliedAt": "2026-11-29T07:00:00Z",
+  "origin": "reviewed-proposal",
+  "source": {
+    "projectSha256": "1e60028f16efb1187ad6bb984c85d1d5cca26c3adc0fcafe32dbe536a0b131c2",
+    "roomId": "room-1"
+  },
+  "request": {
+    "version": 1,
+    "units": "m",
+    "roomId": "room-1",
+    "commands": [
+      {
+        "op": "move-wall",
+        "wall": "north",
+        "distance": 0.5
+      },
+      {
+        "op": "add-opening",
+        "opening": {
+          "id": "fixture-door",
+          "type": "door",
+          "wall": "north",
+          "offset": 1,
+          "width": 0.9,
+          "height": 2,
+          "sill": 0
+        }
+      },
+      {
+        "op": "lock-point",
+        "corner": "south-west"
+      },
+      {
+        "op": "set-length",
+        "wall": "south",
+        "length": 6
+      }
+    ]
+  },
+  "proposalSha256": "4ca103de68a029a9d027959bf0d0c9c8b65b3e9ce538803f2d35690d3e41995a",
+  "adapterSha256": "f6710503a6365b162ba5848a29a28e15da1504aa07a4a17af7864453ae963751",
+  "resultSha256": "1ac7079c57ddfa2bee66ac2709831750eca0c598ae6a1fbf10f663fbde4f55ce",
+  "commandCount": 1,
+  "receiptSha256": "40fd0ff502bbcace804f74efeb76e5ca9234d16363248684b31013a4d9213f70"
+}

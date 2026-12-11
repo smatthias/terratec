@@ -1,0 +1,27 @@
+{
+  "format": "terratec-design-receipt",
+  "version": 1,
+  "appliedAt": "2026-11-29T07:00:00Z",
+  "origin": "local-draft",
+  "source": {
+    "projectSha256": "1e60028f16efb1187ad6bb984c85d1d5cca26c3adc0fcafe32dbe536a0b131c2",
+    "roomId": "room-1"
+  },
+  "request": {
+    "version": 1,
+    "units": "m",
+    "roomId": "room-1",
+    "commands": [
+      {
+        "op": "move-wall",
+        "wall": "north",
+        "distance": 0.5
+      }
+    ]
+  },
+  "proposalSha256": "8b27a84666b42baeb63a9122aa6e1ff427b7c30995505b9b52fc2739465e9e93",
+  "adapterSha256": null,
+  "resultSha256": "00bf26546f1b27f688dadfbef9018944c6bd22d00f4bcaa8eba12cf4d176df38",
+  "commandCount": 1,
+  "receiptSha256": "d63857663a30702f3ab23cf1bdea529981e9d5d34fbc9f7e35ba9cb4eb72ff58"
+}

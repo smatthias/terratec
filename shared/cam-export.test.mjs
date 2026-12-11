@@ -240,3 +240,61 @@ test('holding tabs keep a through-cut part in the sheet',()=>{
   assert.match(camPlan(D.updateCam(small,{tabs:8})).issues.find(i=>i.code==='TABS').message,/only \d of 8 tabs fit the outline/);
   assert.throws(()=>D.updateCam(design,{tabs:20}),/0 to 16/);assert.throws(()=>D.updateCam(design,{units:'cm'}),/mm or inch/);
 });
+
+// A startup-state model, deliberately separate from the path reader above.
+// It models only the modal commands before the first axis move, not a controller.
+function grblFirstMove(text,initial) {
+  const state=structuredClone(initial);
+  for(const raw of text.split(/\r?\n/)) {
+    const code=raw.replace(/\([^)]*\)/g,'').trim();
+    const words=[...code.matchAll(/([A-Z])(-?\d+(?:\.\d+)?)/g)].map(([,letter,v])=>[letter,Number(v)]);
+    for(const [letter,value] of words) {
+      if(letter==='M'&&value===5) state.spindle=false;
+      if(letter==='M'&&value===9) state.coolant=false;
+      if(letter!=='G') continue;
+      if(value===20) state.scale=25.4;
+      if(value===21) state.scale=1;
+      if(value===90) state.absolute=true;
+      if(value===17) state.plane='XY';
+      if(value===94) state.perMinute=true;
+      if(value===49) state.toolOffset=0;
+      if(value===92.1) state.temporary=[0,0,0];
+      if(value>=54&&value<=59) state.frame=value;
+    }
+    const z=words.find(([letter])=>letter==='Z');
+    if(z) return {...state,machineZ:(state.absolute?state.offsets[state.frame][2]+state.temporary[2]+state.toolOffset:state.positionZ)+z[1]*state.scale};
+  }
+  throw Error('No first Z move');
+}
+
+test('GRBL startup clears inherited frame/offset/spindle state before its first clearance move',()=>{
+  const initial={scale:25.4,absolute:false,plane:'XZ',perMinute:false,
+    frame:55,offsets:{54:[100,200,-20],55:[900,800,-100]},
+    temporary:[9,8,7],toolOffset:33,positionZ:42,spindle:true,coolant:true};
+  const {design,partId}=machined();
+  const before=JSON.stringify(design);
+  for(const units of ['mm','inch']) for(const lineNumbers of [false,true]) {
+    const current=D.updateCam(design,{post:'grbl',units,lineNumbers});
+    for(const text of [partProgram(current,partId,'A'),designProgram(current)]) {
+      const state=grblFirstMove(text,initial);
+      assert.equal(state.frame,54);
+      assert.deepEqual(state.temporary,[0,0,0]);
+      assert.equal(state.toolOffset,0);
+      assert.equal(state.spindle,false);
+      assert.equal(state.coolant,false);
+      assert.equal(state.absolute,true);
+      assert.equal(state.plane,'XY');
+      assert.equal(state.perMinute,true);
+      assert.ok(Math.abs(state.machineZ-(-20+CAM_DEFAULTS.safeZ))<.002,`${units}: first Z is relative to G54 only`);
+      const commands=text.replace(/\([^)]*\)/g,'');
+      assert.match(commands,/G91\.1/,'explicit incremental arc centres');
+      assert.doesNotMatch(commands,/G10|G28|G30|G53/,'startup does not write stored offsets or request machine/home motion');
+    }
+  }
+  assert.equal(JSON.stringify(design),before);
+  assert.equal(initial.toolOffset,33,'startup model preserves its input');
+  // The old startup demonstrably selected the inherited frame and offsets.
+  const old=grblFirstMove('G21 G90 G17 G94\nG0 Z5.000\n',initial);
+  assert.equal(old.machineZ,-55);
+  assert.equal(old.spindle,true);
+});

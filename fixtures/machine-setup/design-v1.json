@@ -1,0 +1,86 @@
+{
+  "id": "frozen-machine",
+  "name": "Frozen setup",
+  "layers": [
+    {
+      "id": "reference",
+      "name": "reference",
+      "color": "#abcdef",
+      "visible": true,
+      "locked": false,
+      "operation": "none"
+    },
+    {
+      "id": "drill",
+      "name": "drill",
+      "color": "#abcdef",
+      "visible": true,
+      "locked": false,
+      "operation": "drill"
+    }
+  ],
+  "parts": [
+    {
+      "id": "panel",
+      "name": "Panel",
+      "shape": "panel",
+      "material": "birch",
+      "color": "#dec49a",
+      "layer": "reference",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "orientation": "horizontal",
+      "length": 100,
+      "width": 100,
+      "thickness": 18,
+      "features": [
+        {
+          "id": "hole-A",
+          "type": "drill",
+          "face": "A",
+          "layer": "drill",
+          "u": 25,
+          "v": 25,
+          "depth": 5,
+          "diameter": 5
+        },
+        {
+          "id": "hole-B",
+          "type": "drill",
+          "face": "B",
+          "layer": "drill",
+          "u": 25,
+          "v": 25,
+          "depth": 5,
+          "diameter": 5
+        }
+      ]
+    }
+  ],
+  "cam": {
+    "machine": {
+      "travelX": 2500,
+      "travelY": 1300,
+      "offsetX": 40,
+      "offsetY": 40,
+      "maxDepth": 50,
+      "maxSafeZ": 100,
+      "maxFeed": 6000,
+      "maxRpm": 24000,
+      "maxToolDiameter": 20,
+      "fixtures": [
+        {
+          "id": "clamp",
+          "x": 20,
+          "y": 20,
+          "width": 10,
+          "height": 10,
+          "topZ": 10,
+          "face": "A"
+        }
+      ]
+    },
+    "safeZ": 5
+  }
+}

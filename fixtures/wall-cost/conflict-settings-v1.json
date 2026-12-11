@@ -1,0 +1,41 @@
+{
+  "format": "terratec-wall-cost-settings",
+  "version": 1,
+  "planning": {
+    "format": "terratec-wall-profile-plan",
+    "version": 1,
+    "sourceSha256": "0138e036e89484ac8f88de7e9031e4eb2e90c256390a416d51b9f8a92557ed40",
+    "defaultProfile": {
+      "material": "Block",
+      "thicknessM": 0.125
+    },
+    "assignments": [
+      {
+        "roomId": "room-1",
+        "wallId": "east",
+        "material": "Brick",
+        "thicknessM": 0.25
+      }
+    ],
+    "planSha256": "db30454518432e0be79fa829ccfca1892b188777500fe07cf3388696bf5e0168"
+  },
+  "pricing": {
+    "currency": "AUD",
+    "rates": [
+      {
+        "material": "Block",
+        "thicknessM": 0.125,
+        "wasteBps": 1000,
+        "unitRateCentsPerM3": 100
+      },
+      {
+        "material": "Brick",
+        "thicknessM": 0.25,
+        "wasteBps": 2000,
+        "unitRateCentsPerM3": 200
+      }
+    ]
+  },
+  "estimateSha256": "5acddc49a0caee9573917a10048058e5cce22bf60aedd3500f04bad8056f69d1",
+  "settingsSha256": "9df8ad6da6ffbdc3c9fd3ff697abb4601ef6d0dcaf5570fa16053e49ff37e116"
+}

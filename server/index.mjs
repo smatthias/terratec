@@ -1,3 +1,8 @@
+import {previewWorkshopSchedule} from '../shared/workshop-schedule.mjs';
+import {workshopScheduleStore} from './workshop-schedule-store.mjs';
+import {MAX_BILLING_BACKUP_BYTES} from '../shared/billing-store-backup.mjs';
+import {billingReferenceStore} from './billing-reference-store.mjs';
+import {workshopAllocationStore} from './workshop-allocation-store.mjs';
 import {workshopCapacityStore} from './workshop-capacity-store.mjs';
 import {startupConfig,checkStartup} from './startup-check.mjs';
 import {checkStorage,parseStoredProject,storageError} from './storage-check.mjs';
@@ -17,8 +22,10 @@ import { validateProject } from './project.mjs';
 const run = promisify(execFile);
 const root = fileURLToPath(new URL('../', import.meta.url));
 export function makeServer({ dataDir = resolve(root, 'data'), corePath = resolve(root, 'build/terratec-core'), staticDir }  = {}) {
-  const capacity=workshopCapacityStore(dataDir);
+  const capacity=workshopCapacityStore(dataDir),billing=billingReferenceStore(dataDir);
   const projects=projectStore(dataDir),jobs=jobStore(dataDir),customers=customerStore(dataDir);
+  const schedule = workshopScheduleStore(dataDir);
+  const allocations=workshopAllocationStore(dataDir,async()=>({jobs:await jobs.list(),capacity:await capacity.read()}));
   return createServer(async (req, res) => {
     const send = (status, value) => {
       res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
@@ -28,6 +35,59 @@ export function makeServer({ dataDir = resolve(root, 'data'), corePath = resolve
     const tooLarge=error=>{res.setHeader('Connection','close');res.once('finish',()=>req.socket?.destroy());send(413,{error});};
     try {
       const path = new URL(req.url, 'http://localhost').pathname;
+      if(path==='/api/billing/reference/restore'){
+        if(req.method!=='POST')return send(405,{error:'Method not allowed'});
+        if(!req.headers['content-type']?.toLowerCase().startsWith('application/json'))return send(415,{error:'Use application/json'});
+        const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>MAX_BILLING_BACKUP_BYTES*2+4096)return tooLarge('Billing restore request exceeds its backup envelope limit');chunks.push(chunk);}
+        let input;try{input=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{return send(400,{error:'Invalid billing restore JSON'});}
+        return send(200,await billing.restore(input));
+      }
+      if(path==='/api/billing/reference'){
+        if(req.method==='GET')return send(200,await billing.read());
+        if(req.method!=='PUT')return send(405,{error:'Method not allowed'});
+        if(!req.headers['content-type']?.toLowerCase().startsWith('application/json'))return send(415,{error:'Use application/json'});
+        const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>4198400)return tooLarge('Reference billing request exceeds 4 MiB plus envelope');chunks.push(chunk);}
+        let input;try{input=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{return send(400,{error:'Invalid reference billing JSON'});}
+        return send(200,await billing.import(input));
+      }
+      if(path==='/api/workshops/allocation'){
+        if(req.method==='GET')return send(200,await allocations.current());
+        if(req.method!=='PUT')return send(405,{error:'Method not allowed'});
+        if(!req.headers['content-type']?.toLowerCase().startsWith('application/json'))return send(415,{error:'Use application/json'});
+        const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>4096)return tooLarge('Allocation request exceeds 4 KiB');chunks.push(chunk);}
+        let input;try{input=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{return send(400,{error:'Invalid allocation JSON'});}
+        return send(200,await allocations.save(input));
+      }
+      if (path === '/api/workshops/schedule' || path === '/api/workshops/schedule/preview') {
+        const preview = path.endsWith('/preview');
+        if (!preview && req.method === 'GET') return send(200, await schedule.read());
+        if (req.method !== (preview ? 'POST' : 'PUT')) return send(405, {error: 'Method not allowed'});
+        if (!req.headers['content-type']?.toLowerCase().startsWith('application/json')) {
+          return send(415, {error: 'Use application/json'});
+        }
+        const chunks = [];
+        let size = 0;
+        for await (const chunk of req) {
+          size += chunk.length;
+          if (size > 1024 * 1024) return tooLarge('Schedule request exceeds 1 MiB');
+          chunks.push(chunk);
+        }
+        let input;
+        try {
+          input = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+        } catch {
+          return send(400, {error: 'Invalid schedule JSON'});
+        }
+        if (!preview) return send(200, await schedule.save(input));
+        const source = await schedule.read();
+        let jobs;
+        try {
+          jobs = previewWorkshopSchedule(source, input);
+        } catch (error) {
+          return send(400, {error: error.message});
+        }
+        return send(200, {revision: source.revision, jobs});
+      }
       if(path==='/api/workshops/capacity') {
         if(req.method==='GET')return send(200,await capacity.read());
         if(req.method!=='PUT')return send(405,{error:'Method not allowed'});
@@ -43,7 +103,7 @@ export function makeServer({ dataDir = resolve(root, 'data'), corePath = resolve
         if (!target.startsWith(base + sep)) return send(404, {error:'File not found'});
         try {
           const body = await readFile(target);
-          const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon'};
+          const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8'};
           res.writeHead(200, {'Content-Type':types[extname(target)] || 'application/octet-stream','Cache-Control': target.includes(sep+'assets'+sep) ? 'public, max-age=31536000, immutable' : 'no-cache'});
           return res.end(req.method === 'HEAD' ? undefined : body);
         } catch (error) { if (error.code === 'ENOENT' || error.code === 'EISDIR') return send(404,{error:'File not found'}); throw error; }
@@ -134,8 +194,8 @@ export async function startConfiguredServer(options={}) {
   for(const issue of report.issues)console.error(`Startup ${issue.code}: ${issue.message}`);
   if(report.status==='error')throw Error('Startup checks failed. Correct the configuration before restarting.');
   const server=makeServer(config);
-  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(config.port,'127.0.0.1',resolve);});
-  console.log(`${options.production?'TerraTec':'TerraTec API'}: http://127.0.0.1:${config.port}`);return server;
+  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(config.port,config.host,resolve);});
+  console.log(`${options.production?'TerraTec':'TerraTec API'}: http://${config.host}:${config.port}`);return server;
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try{await startConfiguredServer();}catch(error){console.error(error.code==='EADDRINUSE'?'Startup: PORT is already in use. Stop the other service or choose another PORT.':error.message);process.exitCode=1;}

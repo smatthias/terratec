@@ -1,0 +1,593 @@
+{
+  "schemaVersion": 10,
+  "presets": [],
+  "furnitureDesigns": [
+    {
+      "id": "acceptance-box",
+      "name": "Acceptance cabinet",
+      "layers": [
+        {
+          "id": "source-part-1",
+          "name": "Drilling",
+          "color": "#d9534f",
+          "visible": true,
+          "locked": false,
+          "operation": "drill"
+        },
+        {
+          "id": "source-part-2",
+          "name": "Grooves",
+          "color": "#f0ad4e",
+          "visible": true,
+          "locked": false,
+          "operation": "groove"
+        },
+        {
+          "id": "source-part-3",
+          "name": "Pockets",
+          "color": "#5bc0de",
+          "visible": true,
+          "locked": false,
+          "operation": "pocket"
+        },
+        {
+          "id": "source-part-4",
+          "name": "Parts",
+          "color": "#2e7d5b",
+          "visible": true,
+          "locked": false,
+          "operation": "profile"
+        },
+        {
+          "id": "source-part-5",
+          "name": "Reference",
+          "color": "#8a8f98",
+          "visible": true,
+          "locked": false,
+          "operation": "none"
+        }
+      ],
+      "parts": [
+        {
+          "id": "source-part-9",
+          "name": "Left side",
+          "shape": "panel",
+          "material": "birch",
+          "color": "#dec49a",
+          "layer": "source-part-4",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "orientation": "side",
+          "length": 560,
+          "width": 720,
+          "thickness": 18,
+          "features": [
+            {
+              "id": "source-part-6",
+              "type": "drill",
+              "face": "A",
+              "layer": "source-part-1",
+              "u": 60,
+              "v": 346,
+              "depth": 12,
+              "diameter": 5
+            },
+            {
+              "id": "source-part-7",
+              "type": "drill",
+              "face": "A",
+              "layer": "source-part-1",
+              "u": 500,
+              "v": 346,
+              "depth": 12,
+              "diameter": 5
+            },
+            {
+              "id": "source-part-8",
+              "type": "groove",
+              "face": "A",
+              "layer": "source-part-2",
+              "u": 10,
+              "v": 18,
+              "depth": 10,
+              "length": 6,
+              "width": 684
+            }
+          ]
+        },
+        {
+          "id": "source-part-13",
+          "name": "Right side",
+          "shape": "panel",
+          "material": "birch",
+          "color": "#dec49a",
+          "layer": "source-part-4",
+          "x": 582,
+          "y": 0,
+          "z": 0,
+          "orientation": "side",
+          "length": 560,
+          "width": 720,
+          "thickness": 18,
+          "features": [
+            {
+              "id": "source-part-10",
+              "type": "drill",
+              "face": "B",
+              "layer": "source-part-1",
+              "u": 60,
+              "v": 346,
+              "depth": 12,
+              "diameter": 5
+            },
+            {
+              "id": "source-part-11",
+              "type": "drill",
+              "face": "B",
+              "layer": "source-part-1",
+              "u": 500,
+              "v": 346,
+              "depth": 12,
+              "diameter": 5
+            },
+            {
+              "id": "source-part-12",
+              "type": "groove",
+              "face": "B",
+              "layer": "source-part-2",
+              "u": 10,
+              "v": 18,
+              "depth": 10,
+              "length": 6,
+              "width": 684
+            }
+          ]
+        },
+        {
+          "id": "source-part-14",
+          "name": "Bottom",
+          "shape": "panel",
+          "material": "birch",
+          "color": "#dec49a",
+          "layer": "source-part-4",
+          "x": 18,
+          "y": 0,
+          "z": 0,
+          "orientation": "horizontal",
+          "length": 564,
+          "width": 560,
+          "thickness": 18,
+          "features": []
+        },
+        {
+          "id": "source-part-15",
+          "name": "Top",
+          "shape": "panel",
+          "material": "birch",
+          "color": "#dec49a",
+          "layer": "source-part-4",
+          "x": 18,
+          "y": 702,
+          "z": 0,
+          "orientation": "horizontal",
+          "length": 564,
+          "width": 560,
+          "thickness": 18,
+          "features": []
+        },
+        {
+          "id": "source-part-16",
+          "name": "Shelf",
+          "shape": "panel",
+          "material": "birch",
+          "color": "#dec49a",
+          "layer": "source-part-4",
+          "x": 18,
+          "y": 351,
+          "z": 20,
+          "orientation": "horizontal",
+          "length": 564,
+          "width": 540,
+          "thickness": 18,
+          "features": []
+        },
+        {
+          "id": "source-part-17",
+          "name": "Back",
+          "shape": "panel",
+          "material": "birch",
+          "color": "#dec49a",
+          "layer": "source-part-4",
+          "x": 8,
+          "y": 18,
+          "z": 10,
+          "orientation": "front",
+          "length": 584,
+          "width": 684,
+          "thickness": 6,
+          "features": []
+        }
+      ]
+    },
+    {
+      "id": "acceptance-copy",
+      "name": "Acceptance cabinet (copy)",
+      "layers": [
+        {
+          "id": "copy-part-18",
+          "name": "Drilling",
+          "color": "#d9534f",
+          "visible": true,
+          "locked": false,
+          "operation": "drill"
+        },
+        {
+          "id": "copy-part-19",
+          "name": "Grooves",
+          "color": "#f0ad4e",
+          "visible": true,
+          "locked": false,
+          "operation": "groove"
+        },
+        {
+          "id": "copy-part-20",
+          "name": "Pockets",
+          "color": "#5bc0de",
+          "visible": true,
+          "locked": false,
+          "operation": "pocket"
+        },
+        {
+          "id": "copy-part-21",
+          "name": "Parts",
+          "color": "#2e7d5b",
+          "visible": true,
+          "locked": false,
+          "operation": "profile"
+        },
+        {
+          "id": "copy-part-22",
+          "name": "Reference",
+          "color": "#8a8f98",
+          "visible": true,
+          "locked": false,
+          "operation": "none"
+        }
+      ],
+      "parts": [
+        {
+          "id": "copy-part-23",
+          "name": "Left side",
+          "shape": "panel",
+          "material": "birch",
+          "color": "#dec49a",
+          "layer": "copy-part-21",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "orientation": "side",
+          "length": 560,
+          "width": 720,
+          "thickness": 18,
+          "features": [
+            {
+              "id": "copy-part-24",
+              "type": "drill",
+              "face": "A",
+              "layer": "copy-part-18",
+              "u": 60,
+              "v": 346,
+              "depth": 12,
+              "diameter": 5
+            },
+            {
+              "id": "copy-part-25",
+              "type": "drill",
+              "face": "A",
+              "layer": "copy-part-18",
+              "u": 500,
+              "v": 346,
+              "depth": 12,
+              "diameter": 5
+            },
+            {
+              "id": "copy-part-26",
+              "type": "groove",
+              "face": "A",
+              "layer": "copy-part-19",
+              "u": 10,
+              "v": 18,
+              "depth": 10,
+              "length": 6,
+              "width": 684
+            }
+          ]
+        },
+        {
+          "id": "copy-part-27",
+          "name": "Right side",
+          "shape": "panel",
+          "material": "birch",
+          "color": "#dec49a",
+          "layer": "copy-part-21",
+          "x": 582,
+          "y": 0,
+          "z": 0,
+          "orientation": "side",
+          "length": 560,
+          "width": 720,
+          "thickness": 18,
+          "features": [
+            {
+              "id": "copy-part-28",
+              "type": "drill",
+              "face": "B",
+              "layer": "copy-part-18",
+              "u": 60,
+              "v": 346,
+              "depth": 12,
+              "diameter": 5
+            },
+            {
+              "id": "copy-part-29",
+              "type": "drill",
+              "face": "B",
+              "layer": "copy-part-18",
+              "u": 500,
+              "v": 346,
+              "depth": 12,
+              "diameter": 5
+            },
+            {
+              "id": "copy-part-30",
+              "type": "groove",
+              "face": "B",
+              "layer": "copy-part-19",
+              "u": 10,
+              "v": 18,
+              "depth": 10,
+              "length": 6,
+              "width": 684
+            }
+          ]
+        },
+        {
+          "id": "copy-part-31",
+          "name": "Bottom",
+          "shape": "panel",
+          "material": "birch",
+          "color": "#dec49a",
+          "layer": "copy-part-21",
+          "x": 18,
+          "y": 0,
+          "z": 0,
+          "orientation": "horizontal",
+          "length": 564,
+          "width": 560,
+          "thickness": 18,
+          "features": []
+        },
+        {
+          "id": "copy-part-32",
+          "name": "Top",
+          "shape": "panel",
+          "material": "birch",
+          "color": "#dec49a",
+          "layer": "copy-part-21",
+          "x": 18,
+          "y": 702,
+          "z": 0,
+          "orientation": "horizontal",
+          "length": 564,
+          "width": 560,
+          "thickness": 18,
+          "features": []
+        },
+        {
+          "id": "copy-part-33",
+          "name": "Shelf",
+          "shape": "panel",
+          "material": "birch",
+          "color": "#dec49a",
+          "layer": "copy-part-21",
+          "x": 18,
+          "y": 351,
+          "z": 20,
+          "orientation": "horizontal",
+          "length": 564,
+          "width": 540,
+          "thickness": 18,
+          "features": []
+        },
+        {
+          "id": "copy-part-34",
+          "name": "Back",
+          "shape": "panel",
+          "material": "birch",
+          "color": "#dec49a",
+          "layer": "copy-part-21",
+          "x": 8,
+          "y": 18,
+          "z": 10,
+          "orientation": "front",
+          "length": 584,
+          "width": 684,
+          "thickness": 6,
+          "features": []
+        }
+      ]
+    }
+  ],
+  "workshopProfiles": [],
+  "units": "m",
+  "name": "Local workshop acceptance v1",
+  "room": {
+    "width": 6,
+    "depth": 4,
+    "height": 2.8,
+    "outline": [
+      {
+        "x": -3,
+        "z": -2
+      },
+      {
+        "x": 3,
+        "z": -2
+      },
+      {
+        "x": 3,
+        "z": 2
+      },
+      {
+        "x": -3,
+        "z": 2
+      }
+    ],
+    "openings": [],
+    "furniture": [
+      {
+        "id": "studio-original",
+        "type": "design",
+        "name": "Acceptance cabinet",
+        "designId": "acceptance-box",
+        "width": 0.6,
+        "depth": 0.56,
+        "height": 0.72,
+        "x": -1,
+        "z": 0,
+        "rotation": 0
+      }
+    ]
+  },
+  "rooms": [
+    {
+      "id": "room-1",
+      "name": "Room 1",
+      "room": {
+        "width": 6,
+        "depth": 4,
+        "height": 2.8,
+        "outline": [
+          {
+            "x": -3,
+            "z": -2
+          },
+          {
+            "x": 3,
+            "z": -2
+          },
+          {
+            "x": 3,
+            "z": 2
+          },
+          {
+            "x": -3,
+            "z": 2
+          }
+        ],
+        "openings": [],
+        "furniture": [
+          {
+            "id": "studio-original",
+            "type": "design",
+            "name": "Acceptance cabinet",
+            "designId": "acceptance-box",
+            "width": 0.6,
+            "depth": 0.56,
+            "height": 0.72,
+            "x": -1,
+            "z": 0,
+            "rotation": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "room-kitchen",
+      "name": "Kitchen",
+      "room": {
+        "width": 6,
+        "depth": 4,
+        "height": 1,
+        "outline": [
+          {
+            "x": -3,
+            "z": -2
+          },
+          {
+            "x": 3,
+            "z": -2
+          },
+          {
+            "x": 3,
+            "z": 2
+          },
+          {
+            "x": -3,
+            "z": 2
+          }
+        ],
+        "openings": [],
+        "furniture": [
+          {
+            "id": "kitchen-original",
+            "type": "design",
+            "name": "Acceptance cabinet",
+            "designId": "acceptance-box",
+            "width": 0.6,
+            "depth": 0.56,
+            "height": 0.72,
+            "x": 0,
+            "z": 0,
+            "rotation": 90
+          }
+        ]
+      }
+    },
+    {
+      "id": "room-store",
+      "name": "Store",
+      "room": {
+        "width": 6,
+        "depth": 4,
+        "height": 2.8,
+        "outline": [
+          {
+            "x": -3,
+            "z": -2
+          },
+          {
+            "x": 3,
+            "z": -2
+          },
+          {
+            "x": 3,
+            "z": 2
+          },
+          {
+            "x": -3,
+            "z": 2
+          }
+        ],
+        "openings": [],
+        "furniture": [
+          {
+            "id": "store-copy",
+            "type": "design",
+            "name": "Acceptance cabinet (copy)",
+            "designId": "acceptance-copy",
+            "width": 0.6,
+            "depth": 0.56,
+            "height": 0.72,
+            "x": 1,
+            "z": 0,
+            "rotation": 0
+          }
+        ]
+      }
+    }
+  ],
+  "activeRoomId": "room-1"
+}
+

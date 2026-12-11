@@ -1,5 +1,11 @@
+import {verifyReleaseArchive} from '../server/release-checksum.mjs';
+import {createHash} from 'node:crypto';
+import {exportBillingStoreBackup} from '../shared/billing-store-backup.mjs';
+import {exportBillingImport} from '../shared/billing-import-adapter.mjs';
+import {quoteCosting} from '../shared/quote.mjs';
+import {allocationSourceHash} from '../shared/workshop-allocation-snapshot.mjs';
 import assert from 'node:assert/strict';
-import {mkdtemp,rm,readFile,cp,mkdir,writeFile} from 'node:fs/promises';
+import {mkdtemp,rm,readFile,cp,mkdir,writeFile,stat,readdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {resolve,join} from 'node:path';
 import {execFileSync,spawn} from 'node:child_process';
@@ -44,9 +50,9 @@ async function json(path,body,method='POST',expected=200){
   const response=await fetch(base+path,body===undefined?{}:{method,headers:{'content-type':'application/json'},body:JSON.stringify(body)});
   assert.equal(response.status,expected,await response.clone().text());return response.json();
 }
-function extract(destination){execFileSync('tar',['-xzf',archive,'-C',destination]);return join(destination,name);}
+async function extract(destination,sourceArchive=archive){await verifyReleaseArchive(sourceArchive);execFileSync('tar',['-xzf',sourceArchive,'-C',destination]);return join(destination,name);}
 const fixture={schemaVersion:1,units:'m',name:'Installed studio',room:{width:6,depth:4,height:2.8}};
-let records,capacityRecord;
+let records,capacityRecord,allocationRecord,billingRecord;
 async function verify(phase){
   const html=await (await fetch(base)).text();assert.match(html,/<div id="app">/);
   for(const asset of [...html.matchAll(/(?:src|href)="(\/assets\/[^" ]+)"/g)])assert.equal((await fetch(base+asset[1])).status,200);
@@ -64,11 +70,21 @@ async function verify(phase){
   assert.deepEqual(await json('/api/project'),compatibility[0].expected);
   assert.equal(await readFile(join(currentStorage,'project.json'),'utf8'),JSON.stringify(compatibility[0].project)+'\n');
   assert.deepEqual(await json('/api/workshops/capacity'),capacityRecord,phase+': workshop capacity changed');
+  assert.deepEqual(await json('/api/workshops/allocation'),allocationRecord,phase+': reviewed allocation changed');
+  assert.deepEqual(await json('/api/billing/reference'),billingRecord,phase+': reference billing changed');
   const storage=await json('/api/storage/check',{});assert.equal(storage.status,'ok');assert.equal(storage.writable,true);assert.equal(storage.counts.projects,compatibility.length+1);
   phases.push(phase);console.log('Extracted release passed: '+phase);
 }
 try{
-  const installation=extract(temporary);
+  const releaseIntegrity=await verifyReleaseArchive(archive),download=join(temporary,'download'),rejected=join(temporary,'rejected');await mkdir(download);await mkdir(rejected);
+  const downloadedArchive=join(download,name+'.tar.gz');for(const file of [name+'.tar.gz',name+'.tar.gz.sha256','verify-release.mjs','VERIFY.txt'])await cp(resolve('release',file),join(download,file));
+  const standalone=JSON.parse(execFileSync(process.execPath,[join(download,'verify-release.mjs'),downloadedArchive],{cwd:tmpdir(),encoding:'utf8'}));assert.equal(standalone.sha256,releaseIntegrity.sha256);assert.match(await readFile(join(download,'VERIFY.txt'),'utf8'),/before extracting/);
+  const tampered=await readFile(downloadedArchive);tampered[4]^=1;await writeFile(downloadedArchive,tampered);await assert.rejects(extract(rejected,downloadedArchive),/checksum mismatch/);assert.deepEqual(await readdir(rejected),[]);
+  await rm(downloadedArchive+'.sha256');await assert.rejects(extract(rejected,downloadedArchive),{code:'ENOENT'});assert.deepEqual(await readdir(rejected),[]);
+  await writeFile(downloadedArchive+'.sha256',releaseIntegrity.sha256+'  other.tar.gz\n');await assert.rejects(extract(rejected,downloadedArchive),/supplied archive basename/);assert.deepEqual(await readdir(rejected),[]);
+  const checksumVerification={sha256:releaseIntegrity.sha256,bytes:releaseIntegrity.bytes,standaloneVerifier:true,tamperedRejectedBeforeExtraction:true,missingRejectedBeforeExtraction:true,wrongFilenameRejectedBeforeExtraction:true};
+  phases.push('release checksum verification before extraction');console.log('Release checksums passed: standalone verifier and pre-extraction rejection checks');
+  const installation=await extract(temporary);
   await mkdir(join(dataDir,'projects'),{recursive:true});
   for(const {fixture,bytes} of frozenRecords)await writeFile(join(dataDir,'projects',fixture.id+'.json'),bytes);
   await writeFile(join(dataDir,'project.json'),JSON.stringify(compatibility[0].project)+'\n');
@@ -79,9 +95,25 @@ try{
   const source={...project.project,room:{...project.project.room,furniture:[cabinet]}};
   const job=await json('/api/jobs',{name:'Recovery workshop job',project:source},'POST',201);
   await json(`/api/jobs/${job.id}/review`,{revision:1,expectedRevision:1,reviewer:'Install smoke',note:'Verified before backup'});
+  await json(`/api/jobs/${job.id}/fulfilment`,{revision:1,expectedRevision:1,expectedEvent:0,status:'assigned',workshop:'Recovery workshop',dueDate:'2026-12-10',actor:'Install smoke',note:'Allocation recovery fixture'});
   records={projects:project,customers:customer,jobs:await json('/api/jobs/'+job.id)};
   assert.ok(records.jobs.revisions[0].manifest.summary.panels>0);
-  capacityRecord=await json('/api/workshops/capacity',{expectedRevision:0,workshops:[{name:'Recovery workshop',sheetsPerDay:8}]},'PUT');
+  capacityRecord=await json('/api/workshops/capacity',{expectedRevision:0,workshops:[{name:'Recovery workshop',sheetsPerDay:8,calendar:{workingDays:[1,2,3,4,5],closedDates:[]}}]},'PUT');
+  allocationRecord=await json('/api/workshops/allocation',{expectedRevision:0,reviewer:'Install smoke',startDate:'2026-12-04',sourceSha256:await allocationSourceHash(await json('/api/jobs'),capacityRecord)},'PUT');
+  const billingAt=records.jobs.updatedAt,billingQuote={id:'00000000-0000-4000-8000-000000000022',createdAt:billingAt,details:{customer:'Recovery customer',customerId:customer.id},costing:quoteCosting(records.jobs.revisions[0].manifest,1,{currency:'EUR',sheetRates:{oak:10000,birch:20000,white:30000},handleUnitCents:250,labourHourlyCents:6000,labourMinutesPerPanel:5,markupBps:1000}),lifecycle:{status:'accepted',events:[{number:1,status:'sent',actor:'Install smoke',note:'Synthetic receipt fixture',at:billingAt},{number:2,status:'accepted',actor:'Install smoke',note:'Synthetic receipt fixture',at:billingAt}]}},billingPacket=await exportBillingImport({jobId:job.id,jobName:records.jobs.name,updatedAt:billingAt,revision:{...records.jobs.revisions[0],quotes:[billingQuote]},quote:billingQuote},billingAt);
+  await json('/api/billing/reference',{expectedRevision:0,packetText:billingPacket},'PUT');billingRecord=await json('/api/billing/reference');assert.equal(billingRecord.ledger[0].document.netCents,billingQuote.costing.totalCents);
+  const stripePacketPath=join(temporary,'stripe-packet.json'),stripeMappingPath=join(temporary,'stripe-mapping.json');
+  await writeFile(stripePacketPath,billingPacket);
+  await writeFile(stripeMappingPath,JSON.stringify({
+    accountId:'acct_Fixture',localCustomerId:customer.id,stripeCustomerId:'cus_Fixture',tax:{mode:'none'}
+  }));
+  const stripePreview=JSON.parse(execFileSync(process.execPath,[
+    join(installation,'scripts/stripe-sandbox-draft.mjs'),stripePacketPath,stripeMappingPath
+  ],{cwd:temporary,env:{...process.env,TERRATEC_DATA_DIR:dataDir},encoding:'utf8'}));
+  assert.equal(stripePreview.expected.totalCents,billingQuote.costing.totalCents);
+  assert.equal(stripePreview.record.revision,0);
+  assert.match(await readFile(join(installation,'BILLING_IMPORT.md'),'utf8'),/Sandbox CLI/);
+  phases.push('extracted Stripe sandbox draft preview');
   await verify('fresh installation');
   await stop();
   await start(installation,dataDir);
@@ -95,7 +127,7 @@ try{
   // Reinstall the current archive into a new directory, remove the old application,
   // then reuse external data. This is installation replacement, not schema migration.
   const replacementRoot=join(temporary,'replacement');await mkdir(replacementRoot);
-  const replacement=extract(replacementRoot);await rm(installation,{recursive:true});
+  const replacement=await extract(replacementRoot);await rm(installation,{recursive:true});
   await start(replacement,dataDir);
   await verify('replacement installation with external data');
   await stop();
@@ -104,6 +136,7 @@ try{
   const restored=join(temporary,'restored-data');await cp(backupDir,restored,{recursive:true});
   await start(replacement,restored);
   await verify('offline backup recovery');
+  const portableBillingBackup=await exportBillingStoreBackup(billingRecord),restoreStoreDir=join(temporary,'portable-billing-restore');await stop();await start(replacement,restoreStoreDir);await json('/api/billing/reference/restore',{expectedRevision:0,backupText:portableBillingBackup});assert.deepEqual(await json('/api/billing/reference'),billingRecord);await stop();await start(replacement,restoreStoreDir);assert.deepEqual(await json('/api/billing/reference'),billingRecord);await json('/api/billing/reference/restore',{expectedRevision:billingRecord.revision,backupText:portableBillingBackup},'POST',409);assert.deepEqual(await json('/api/billing/reference'),billingRecord);await stop();await start(replacement,restored);
   const offlineReport=JSON.parse(execFileSync(process.execPath,[join(replacement,'server/storage-check.mjs')],{cwd:tmpdir(),env:{...process.env,TERRATEC_DATA_DIR:restored},encoding:'utf8'}));assert.equal(offlineReport.status,'ok');
   for(const [collection,record] of Object.entries(records))assert.deepEqual(JSON.parse(await readFile(join(restored,collection,record.id+'.json'),'utf8')),record);
   // Reading is non-destructive; only an explicit save upgrades the stored project.
@@ -116,6 +149,19 @@ try{
   await json('/api/projects/'+oldest.id,{...oldest.expected,schemaVersion:13},'PUT',400);
   assert.equal(await readFile(join(restored,'projects',oldest.id+'.json'),'utf8'),upgradedBytes);
   assert.equal(await readFile(join(backupDir,'projects',oldest.id+'.json'),'utf8'),frozenRecords[0].bytes);
-  await mkdir('test-results' ,{recursive:true});
-  await writeFile('test-results/package-recovery.json',JSON.stringify({platform:process.platform,architecture:process.arch,phases,collections:Object.keys(records),projectSchemaVersions:compatibility.map(f=>f.project.schemaVersion),explicitSaveUpgrade:true,scope:'Synthetic project schema 1–12 compatibility, non-destructive reads, explicit schema-6 save and current-archive recovery. Historical release binaries are not tested.'},null,2)+'\n');
+  await stop();
+  await assert.rejects(stat(join(replacement,'node_modules')),{code:'ENOENT'});
+  assert.match(await readFile(join(replacement,'dist/fonts/DM-Sans-OFL.txt'),'utf8'),/SIL OPEN FONT LICENSE/);
+  const recoveryGuide=await readFile(join(replacement,'RECOVERY.md'),'utf8');for(const command of ['volume-archive.mjs','restore-drill.mjs','backup-retention.mjs','--preserve-drilled'])assert.ok(recoveryGuide.includes(command),'Included recovery guide: '+command);assert.match(await readFile(join(replacement,'INSTALL.txt'),'utf8'),/RECOVERY.md/);
+  const recoveryRoot=join(temporary,'packaged-recovery'),packageBackups=join(recoveryRoot,'backups'),packageReports=join(recoveryRoot,'reports'),extraSource=join(recoveryRoot,'untested-source');for(const path of [recoveryRoot,packageBackups,packageReports,extraSource])await mkdir(path);
+  const invoke=(module,args=[],options={})=>execFileSync(process.execPath,[join(replacement,'server',module),...args],{cwd:tmpdir(),env:{...process.env,TERRATEC_CORE:join(replacement,'build/terratec-core'),TERRATEC_STATIC_DIR:join(replacement,'dist')},maxBuffer:16777216,...options});
+  const oldArchive='terratec-20261201T120000Z.ttbackup.gz',packageArchive=join(packageBackups,oldArchive),volumeBytes=invoke('volume-archive.mjs',['export',restored]);await writeFile(packageArchive,volumeBytes);const verifiedArchive=JSON.parse(invoke('volume-archive.mjs',['verify'],{input:volumeBytes,encoding:'utf8'}));assert.equal(verifiedArchive.status,'ok');
+  const packageDrillPath=join(packageReports,'packaged-drill.json'),drillResult=JSON.parse(invoke('restore-drill.mjs',[packageArchive,packageDrillPath],{encoding:'utf8'}));assert.equal(drillResult.status,'passed');const packageDrill=JSON.parse(await readFile(packageDrillPath,'utf8'));assert.equal(packageDrill.cleanup.removed,true);assert.equal(packageDrill.checks.sourceUnchanged,true);assert.equal(packageDrill.checks.copyUnchanged,true);for(const collection of ['projects','jobs','customers'])assert.equal(packageDrill.checks.runtime.collections[collection],offlineReport.counts[collection]);assert.equal(packageDrill.runtime.coreSha256,createHash('sha256').update(await readFile(join(replacement,'build/terratec-core'))).digest('hex'));assert.deepEqual(await readFile(packageArchive),volumeBytes);
+  const packageInventory=JSON.parse(invoke('backup-retention.mjs',['list',packageBackups,'--reports',packageReports],{encoding:'utf8'}));assert.equal(packageInventory.archives[0].restoreDrill.status,'passed');
+  const middleArchive='terratec-20261202T120000Z.ttbackup.gz',newArchive='terratec-20261203T120000Z.ttbackup.gz';for(const name of [middleArchive,newArchive]){await writeFile(join(extraSource,'note.txt'),name);await writeFile(join(packageBackups,name),invoke('volume-archive.mjs',['export',extraSource]));}
+  const policyArgs=['prune',packageBackups,'--keep','1','--preserve-drilled','--reports',packageReports],packagePlan=JSON.parse(invoke('backup-retention.mjs',policyArgs,{encoding:'utf8'}));assert.deepEqual(packagePlan.retained,[newArchive,oldArchive]);assert.deepEqual(packagePlan.remove,[middleArchive]);const packageApplied=JSON.parse(invoke('backup-retention.mjs',[...policyArgs,'--apply','--plan',packagePlan.planSha256],{encoding:'utf8'}));assert.deepEqual(packageApplied.removed,[middleArchive]);assert.deepEqual(await readFile(packageArchive),volumeBytes);
+  phases.push('extracted recovery guide and archive/drill/inventory/protected-retention CLIs');console.log('Packaged recovery tools passed from extracted installation');
+  await mkdir('test-results' ,{recursive:true});await writeFile('test-results/packaged-restore-drill.json',JSON.stringify(packageDrill,null,2)+'\n');
+  const packagedRecoveryTools={guideIncluded:true,archiveVerified:true,drillStatus:packageDrill.status,reportLinked:true,protectedRetained:packagePlan.retained,removed:packageApplied.removed,sourcePreserved:true,scope:'Extracted package CLI invocation with cwd outside the application; no npm installation in the extracted directory.'};
+  await writeFile('test-results/package-recovery.json',JSON.stringify({platform:process.platform,architecture:process.arch,phases,collections:Object.keys(records),projectSchemaVersions:compatibility.map(f=>f.project.schemaVersion),explicitSaveUpgrade:true,packagedRecoveryTools,checksumVerification,scope:'Synthetic project schema 1–12 compatibility, non-destructive reads, explicit schema-6 save and current-archive recovery. Historical release binaries are not tested.'},null,2)+'\n');
 }finally{await stop();await rm(temporary,{recursive:true,force:true});}

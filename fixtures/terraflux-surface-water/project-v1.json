@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "units": "m",
+  "name": "Closed floor rainfall fixture",
+  "room": {"width": 6, "depth": 4, "height": 3}
+}

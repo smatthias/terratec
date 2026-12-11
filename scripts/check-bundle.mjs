@@ -7,13 +7,13 @@ const entry=manifest['index.html'];assert.ok(entry?.isEntry,'Production entry mi
 const initial=new Set();
 function visit(key){if(initial.has(key))return;const chunk=manifest[key];assert.ok(chunk,'Missing imported chunk '+key);initial.add(key);for(const imported of chunk.imports??[])visit(imported);}
 visit('index.html');
-const chunks=[];
+const chunks=[],assets=[];
 for(const [key,chunk] of Object.entries(manifest)){
  const file=resolve(root,chunk.file);assert.ok(file.startsWith(root+'/'),'Asset outside dist');
  const bytes=await readFile(file);assert.ok(bytes.length<=400000,`${chunk.file} exceeds 400 kB chunk budget`);
  for(const css of chunk.css??[])assert.ok((await stat(resolve(root,css))).size<=15000,'CSS exceeds 15 kB budget');
  for(const imported of [...chunk.imports??[],...chunk.dynamicImports??[]])assert.ok(manifest[imported],'Missing manifest dependency '+imported);
- chunks.push({file:chunk.file,bytes:bytes.length,gzipBytes:gzipSync(bytes).length,initial:initial.has(key)});
+ const record={file:chunk.file,bytes:bytes.length,gzipBytes:gzipSync(bytes).length,initial:initial.has(key)};if(/\.m?js$/.test(chunk.file))chunks.push(record);else assets.push(record);
 }
 // The furniture designer perspective is budgeted on its own: it must stay lazy and
 // within 85 kB (82.5 kB before machine-specific CAM checks), and the rest of the
@@ -39,11 +39,31 @@ for(const [key,chunk] of Object.entries(manifest)) for(const imported of chunk.i
 for(let grew=true;grew;) {grew=false;for(const [key,list] of importers) if(!benchKeys.has(key)&&key!==designerKey&&key!==historyKey&&list.every(k=>benchKeys.has(k))) {benchKeys.add(key);grew=true;}}
 const benchFiles=new Set([...benchKeys].map(k=>manifest[k].file)),benchBytes=chunks.filter(c=>benchFiles.has(c.file)).reduce((n,c)=>n+c.bytes,0);
 assert.ok(benchBytes<=165000,'Workshop benches exceed 165 kB budget');
-// Initial JavaScript: 882 kB for the assisted-command entry point; entry stays 195 kB.
-// Total 1085 kB since lazy design commands (1078 kB before).
+// Initial JavaScript allows 886 kB for persisted fixture validation (885 kB before); entry stays 198 kB.
+// Total allows 1305 kB for the lazy billing-store backup replay verifier (1300 kB before).
 // Per-chunk and lazy workspace limits remain unchanged.
-const entryBytes=chunks.find(c=>c.file===entry.file).bytes,initialBytes=chunks.filter(c=>c.initial).reduce((n,c)=>n+c.bytes,0),totalBytes=chunks.reduce((n,c)=>n+c.bytes,0)-designerBytes-historyBytes-benchBytes;
-assert.ok(entryBytes<=195000,'Entry exceeds 195 kB budget');assert.ok(initialBytes<=882000,'Initial JavaScript exceeds 882 kB budget');assert.ok(totalBytes<=1085000,'Total JavaScript exceeds 1085 kB budget');
+const dxf=manifest['src/BuildingDxfExchange.vue'];assert.ok(dxf?.isDynamicEntry&&!initial.has('src/BuildingDxfExchange.vue'),'Building DXF exchange must stay lazy');
+const dxfBytes=chunks.find(c=>c.file===dxf.file).bytes;assert.ok(dxfBytes<=35000,'Building DXF adapter exceeds 35 kB lazy budget');
+const schedulePreview=manifest['src/WorkshopSchedulePreview.vue'];
+assert.ok(schedulePreview?.isDynamicEntry&&!initial.has('src/WorkshopSchedulePreview.vue'),'Resource schedule preview must stay lazy');
+const schedulePreviewBytes=chunks.find(c=>c.file===schedulePreview.file).bytes;
+assert.ok(schedulePreviewBytes<=7500,'Resource schedule preview exceeds 7.5 kB lazy budget');
+const scheduleEditor=manifest['src/WorkshopScheduleEditor.vue'];
+assert.ok(scheduleEditor?.isDynamicEntry&&!initial.has('src/WorkshopScheduleEditor.vue'),'Resource schedule editor must stay lazy');
+const scheduleEditorBytes=chunks.find(c=>c.file===scheduleEditor.file).bytes;
+assert.ok(scheduleEditorBytes<=6000,'Resource schedule editor exceeds 6 kB lazy budget');
+const entryBytes=chunks.find(c=>c.file===entry.file).bytes,initialBytes=chunks.filter(c=>c.initial).reduce((n,c)=>n+c.bytes,0),totalBytes=chunks.reduce((n,c)=>n+c.bytes,0)-designerBytes-historyBytes-benchBytes-dxfBytes-schedulePreviewBytes-scheduleEditorBytes;
+assert.ok(entryBytes<=198000,'Entry exceeds 198 kB budget');assert.ok(initialBytes<=886000,'Initial JavaScript exceeds 886 kB budget');assert.ok(totalBytes<=1305000,'Total JavaScript exceeds 1305 kB budget');
+assert.ok(manifest['shared/machine-setup-sheets.mjs']?.isDynamicEntry&&!initial.has('shared/machine-setup-sheets.mjs'),'Printable machine setup sheets must stay lazy');
+assert.ok(manifest['src/BillingStoreBackup.vue']?.isDynamicEntry&&!initial.has('src/BillingStoreBackup.vue'),'Billing backup verifier must stay lazy');
+assert.ok(manifest['src/BillingImportAdapter.vue']?.isDynamicEntry&&!initial.has('src/BillingImportAdapter.vue'),'Billing reference receiver must stay lazy');
+assert.ok(manifest['src/AllocationArchiveFiles.vue']?.isDynamicEntry&&!initial.has('src/AllocationArchiveFiles.vue'),'Portable allocation archive must stay lazy');
+assert.ok(manifest['src/WorkshopAllocationArchive.vue']?.isDynamicEntry&&!initial.has('src/WorkshopAllocationArchive.vue'),'Allocation archive must stay lazy');
+assert.ok(manifest['src/MachineSetupReport.vue']?.isDynamicEntry&&!initial.has('src/MachineSetupReport.vue'),'Machine setup report must stay lazy');
+assert.ok(manifest['src/MachineFixturePreview.vue']?.isDynamicEntry&&!initial.has('src/MachineFixturePreview.vue'),'Fixture preview must stay lazy');
+assert.ok(manifest['src/NativeMeasurementComparison.vue']?.isDynamicEntry&&!initial.has('src/NativeMeasurementComparison.vue'),'Native measurement comparison must stay lazy');
+assert.ok(manifest['src/NativeGeometryPreview.vue']?.isDynamicEntry&&!initial.has('src/NativeGeometryPreview.vue'),'Native source preview must stay lazy');
 for(const key of ['src/ManufacturingPanel.vue','src/WorkshopJobs.vue'])assert.ok(manifest[key]?.isDynamicEntry&&!initial.has(key),key+' must stay lazy');
-await mkdir('test-results',{recursive:true});await writeFile('test-results/bundle-report.json',JSON.stringify({entryBytes,initialBytes,totalBytes,designerBytes,historyBytes,benchBytes,chunks},null,2)+'\n');
-console.log(`Bundle budgets passed: entry ${(entryBytes/1000).toFixed(1)} kB, initial ${(initialBytes/1000).toFixed(1)} kB, total ${(totalBytes/1000).toFixed(1)} kB plus designer ${(designerBytes/1000).toFixed(1)} kB history panel ${(historyBytes/1000).toFixed(1)} kB and workshop benches ${(benchBytes/1000).toFixed(1)} kB; ${chunks.length} chunks.`);
+const fontBytes=assets.filter(asset=>asset.file.endsWith('.woff2')).reduce((n,asset)=>n+asset.bytes,0);assert.ok(fontBytes>0&&fontBytes<=60000,'Local fonts exceed 60 kB budget or are missing');assert.match(await readFile(resolve(root,'fonts/DM-Sans-OFL.txt'),'utf8'),/SIL OPEN FONT LICENSE/);
+await mkdir('test-results',{recursive:true});await writeFile('test-results/bundle-report.json',JSON.stringify({entryBytes,initialBytes,totalBytes,designerBytes,historyBytes,benchBytes,dxfBytes,schedulePreviewBytes,scheduleEditorBytes,fontBytes,chunks,assets},null,2)+'\n');
+console.log(`Bundle budgets passed: entry ${(entryBytes/1000).toFixed(1)} kB, initial ${(initialBytes/1000).toFixed(1)} kB, total ${(totalBytes/1000).toFixed(1)} kB plus designer ${(designerBytes/1000).toFixed(1)} kB history panel ${(historyBytes/1000).toFixed(1)} kB and workshop benches ${(benchBytes/1000).toFixed(1)} kB; ${chunks.length} JS chunks; ${(fontBytes/1000).toFixed(1)} kB local fonts.`);

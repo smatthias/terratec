@@ -8,5 +8,19 @@ export function validateMachineLimits(value) {
     out[key]=n;
   }
   if(out.offsetX>=out.travelX||out.offsetY>=out.travelY)throw Error('Machine work offsets must lie inside its travel');
+  if(value.fixtures!==undefined){
+    if(!Array.isArray(value.fixtures)||value.fixtures.length>32)throw Error('Machine fixture limit: 32 rectangles');
+    const ids=new Set();out.fixtures=value.fixtures.map(f=>{
+      const keys=['id','x','y','width','height','topZ'];
+      if(!f||typeof f!=='object'||Array.isArray(f)||Object.keys(f).some(k=>!keys.includes(k)&&k!=='face'&&k!=='partId')||typeof f.id!=='string'||!f.id.trim()||f.id!==f.id.trim()||f.id.length>64||ids.has(f.id))throw Error('Machine fixture ID or fields invalid');
+      if(f.face!==undefined&&!['A','B'].includes(f.face))throw Error('Machine fixture face invalid');
+      if(f.partId!==undefined&&(typeof f.partId!=='string'||! /^[a-zA-Z0-9_-]{1,64}$/.test(f.partId)))throw Error('Machine fixture panel invalid');
+      ids.add(f.id);const rect={id:f.id,...(f.face?{face:f.face}:{}),...(f.partId?{partId:f.partId}:{})};for(const key of keys.slice(1)){const n=f[key];if(typeof n!=='number'||!Number.isFinite(n)||Math.abs(n)>1000000||(['width','height','topZ'].includes(key)&&n<=0))throw Error('Machine fixture '+key+' invalid');rect[key]=n;}
+      if(rect.x+out.offsetX<0||rect.y+out.offsetY<0||rect.x+rect.width+out.offsetX>out.travelX||rect.y+rect.height+out.offsetY>out.travelY)throw Error('Machine fixture outside XY travel');
+      return rect;
+    });
+  }
   return out;
 }
+
+export const fixtureApplies=(fixture,program)=>(!fixture.face||fixture.face===program.face)&&(!fixture.partId||fixture.partId===program.partId);

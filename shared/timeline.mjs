@@ -71,7 +71,7 @@ export function applyPatch(a,patch) {
 
 // ---- Project elements: the units whose versions are tracked and restorable.
 export const ELEMENT_KINDS=Object.freeze({project:'Project',roomEntry:'Room',activeRoom:'Active room',openingLink:'Opening connection',room:'Room shell',opening:'Opening',furniture:'Furniture',design:'Design',preset:'Opening preset',furniturePreset:'Furniture preset',workshopProfile:'Workshop profile'});
-const SHELL_KEYS=['width','depth','height','outline','walls','locked'];
+const SHELL_KEYS=['width','depth','height','outline','walls','locked','constraints'];
 export function projectElements(project) {
   const elements=new Map(),add=(kind,id,name,value)=>elements.set(id===null?kind:kind+':'+id,{kind,id,name,value});
   add('project',null,project.name,{name:project.name});
