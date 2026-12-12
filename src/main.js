@@ -3,9 +3,10 @@ import App from './App.vue';
 import './style.css';
 async function start(){
   const props={}
-  if(new URLSearchParams(location.search).get('demo')==='studio'){
+  const demo=new URLSearchParams(location.search).get('demo')
+  if(['studio','kitchen','living','office'].includes(demo)){
     try {
-      const file=await fetch('/showroom.json')
+      const file=await fetch(demo==='studio'?'/showroom.json':'/gallery/'+demo+'.json')
       if(!file.ok)throw Error()
       props.sample=await file.json()
     } catch {

@@ -1,0 +1,622 @@
+{
+  "schemaVersion": 7,
+  "presets": [],
+  "furnitureDesigns": [
+    {
+      "id": "sample-46",
+      "name": "Media console",
+      "layers": [
+        {
+          "id": "sample-47",
+          "name": "Drilling",
+          "color": "#d9534f",
+          "visible": true,
+          "locked": false,
+          "operation": "drill"
+        },
+        {
+          "id": "sample-48",
+          "name": "Grooves",
+          "color": "#f0ad4e",
+          "visible": true,
+          "locked": false,
+          "operation": "groove"
+        },
+        {
+          "id": "sample-49",
+          "name": "Pockets",
+          "color": "#5bc0de",
+          "visible": true,
+          "locked": false,
+          "operation": "pocket"
+        },
+        {
+          "id": "sample-50",
+          "name": "Parts",
+          "color": "#2e7d5b",
+          "visible": true,
+          "locked": false,
+          "operation": "profile"
+        },
+        {
+          "id": "sample-51",
+          "name": "Reference",
+          "color": "#8a8f98",
+          "visible": true,
+          "locked": false,
+          "operation": "none"
+        }
+      ],
+      "parts": [
+        {
+          "id": "sample-52",
+          "name": "Base",
+          "shape": "panel",
+          "material": "walnut",
+          "color": "#704632",
+          "layer": "sample-50",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "orientation": "horizontal",
+          "length": 2100,
+          "width": 550,
+          "thickness": 60,
+          "features": []
+        },
+        {
+          "id": "sample-53",
+          "name": "Top",
+          "shape": "panel",
+          "material": "walnut",
+          "color": "#704632",
+          "layer": "sample-50",
+          "x": 0,
+          "y": 460,
+          "z": 0,
+          "orientation": "horizontal",
+          "length": 2100,
+          "width": 550,
+          "thickness": 60,
+          "features": []
+        },
+        {
+          "id": "sample-54",
+          "name": "Side",
+          "shape": "panel",
+          "material": "walnut",
+          "color": "#704632",
+          "layer": "sample-50",
+          "x": 0,
+          "y": 60,
+          "z": 0,
+          "orientation": "side",
+          "length": 550,
+          "width": 400,
+          "thickness": 30,
+          "features": []
+        },
+        {
+          "id": "sample-55",
+          "name": "Side",
+          "shape": "panel",
+          "material": "walnut",
+          "color": "#704632",
+          "layer": "sample-50",
+          "x": 690,
+          "y": 60,
+          "z": 0,
+          "orientation": "side",
+          "length": 550,
+          "width": 400,
+          "thickness": 30,
+          "features": []
+        },
+        {
+          "id": "sample-56",
+          "name": "Side",
+          "shape": "panel",
+          "material": "walnut",
+          "color": "#704632",
+          "layer": "sample-50",
+          "x": 1380,
+          "y": 60,
+          "z": 0,
+          "orientation": "side",
+          "length": 550,
+          "width": 400,
+          "thickness": 30,
+          "features": []
+        },
+        {
+          "id": "sample-57",
+          "name": "Side",
+          "shape": "panel",
+          "material": "walnut",
+          "color": "#704632",
+          "layer": "sample-50",
+          "x": 2070,
+          "y": 60,
+          "z": 0,
+          "orientation": "side",
+          "length": 550,
+          "width": 400,
+          "thickness": 30,
+          "features": []
+        },
+        {
+          "id": "sample-58",
+          "name": "Front",
+          "shape": "panel",
+          "material": "walnut",
+          "color": "#704632",
+          "layer": "sample-50",
+          "x": 30,
+          "y": 60,
+          "z": 510,
+          "orientation": "front",
+          "length": 660,
+          "width": 400,
+          "thickness": 35,
+          "features": []
+        },
+        {
+          "id": "sample-59",
+          "name": "Front",
+          "shape": "panel",
+          "material": "walnut",
+          "color": "#704632",
+          "layer": "sample-50",
+          "x": 1410,
+          "y": 60,
+          "z": 510,
+          "orientation": "front",
+          "length": 660,
+          "width": 400,
+          "thickness": 35,
+          "features": []
+        },
+        {
+          "id": "sample-60",
+          "name": "Stand",
+          "shape": "panel",
+          "material": "white",
+          "color": "#25494a",
+          "layer": "sample-50",
+          "x": 970,
+          "y": 520,
+          "z": 160,
+          "orientation": "front",
+          "length": 160,
+          "width": 130,
+          "thickness": 80,
+          "features": []
+        },
+        {
+          "id": "sample-61",
+          "name": "Screen surround",
+          "shape": "panel",
+          "material": "walnut",
+          "color": "#704632",
+          "layer": "sample-50",
+          "x": 325,
+          "y": 650,
+          "z": 160,
+          "orientation": "front",
+          "length": 1450,
+          "width": 820,
+          "thickness": 48,
+          "features": []
+        },
+        {
+          "id": "sample-62",
+          "name": "Screen",
+          "shape": "panel",
+          "material": "white",
+          "color": "#25494a",
+          "layer": "sample-50",
+          "x": 348,
+          "y": 673,
+          "z": 208,
+          "orientation": "front",
+          "length": 1404,
+          "width": 774,
+          "thickness": 10,
+          "features": []
+        }
+      ]
+    },
+    {
+      "id": "sample-66",
+      "name": "Coffee table",
+      "layers": [
+        {
+          "id": "sample-67",
+          "name": "Drilling",
+          "color": "#d9534f",
+          "visible": true,
+          "locked": false,
+          "operation": "drill"
+        },
+        {
+          "id": "sample-68",
+          "name": "Grooves",
+          "color": "#f0ad4e",
+          "visible": true,
+          "locked": false,
+          "operation": "groove"
+        },
+        {
+          "id": "sample-69",
+          "name": "Pockets",
+          "color": "#5bc0de",
+          "visible": true,
+          "locked": false,
+          "operation": "pocket"
+        },
+        {
+          "id": "sample-70",
+          "name": "Parts",
+          "color": "#2e7d5b",
+          "visible": true,
+          "locked": false,
+          "operation": "profile"
+        },
+        {
+          "id": "sample-71",
+          "name": "Reference",
+          "color": "#8a8f98",
+          "visible": true,
+          "locked": false,
+          "operation": "none"
+        }
+      ],
+      "parts": [
+        {
+          "id": "sample-72",
+          "name": "Top",
+          "shape": "panel",
+          "material": "oak",
+          "color": "#bd905e",
+          "layer": "sample-70",
+          "x": 0,
+          "y": 370,
+          "z": 0,
+          "orientation": "horizontal",
+          "length": 1150,
+          "width": 600,
+          "thickness": 40,
+          "features": []
+        },
+        {
+          "id": "sample-73",
+          "name": "Leg",
+          "shape": "panel",
+          "material": "walnut",
+          "color": "#704632",
+          "layer": "sample-70",
+          "x": 50,
+          "y": 0,
+          "z": 50,
+          "orientation": "front",
+          "length": 50,
+          "width": 370,
+          "thickness": 50,
+          "features": []
+        },
+        {
+          "id": "sample-74",
+          "name": "Leg",
+          "shape": "panel",
+          "material": "walnut",
+          "color": "#704632",
+          "layer": "sample-70",
+          "x": 50,
+          "y": 0,
+          "z": 500,
+          "orientation": "front",
+          "length": 50,
+          "width": 370,
+          "thickness": 50,
+          "features": []
+        },
+        {
+          "id": "sample-75",
+          "name": "Leg",
+          "shape": "panel",
+          "material": "walnut",
+          "color": "#704632",
+          "layer": "sample-70",
+          "x": 1050,
+          "y": 0,
+          "z": 50,
+          "orientation": "front",
+          "length": 50,
+          "width": 370,
+          "thickness": 50,
+          "features": []
+        },
+        {
+          "id": "sample-76",
+          "name": "Leg",
+          "shape": "panel",
+          "material": "walnut",
+          "color": "#704632",
+          "layer": "sample-70",
+          "x": 1050,
+          "y": 0,
+          "z": 500,
+          "orientation": "front",
+          "length": 50,
+          "width": 370,
+          "thickness": 50,
+          "features": []
+        }
+      ]
+    },
+    {
+      "id": "sample-78",
+      "name": "Lounge bench",
+      "layers": [
+        {
+          "id": "sample-79",
+          "name": "Drilling",
+          "color": "#d9534f",
+          "visible": true,
+          "locked": false,
+          "operation": "drill"
+        },
+        {
+          "id": "sample-80",
+          "name": "Grooves",
+          "color": "#f0ad4e",
+          "visible": true,
+          "locked": false,
+          "operation": "groove"
+        },
+        {
+          "id": "sample-81",
+          "name": "Pockets",
+          "color": "#5bc0de",
+          "visible": true,
+          "locked": false,
+          "operation": "pocket"
+        },
+        {
+          "id": "sample-82",
+          "name": "Parts",
+          "color": "#2e7d5b",
+          "visible": true,
+          "locked": false,
+          "operation": "profile"
+        },
+        {
+          "id": "sample-83",
+          "name": "Reference",
+          "color": "#8a8f98",
+          "visible": true,
+          "locked": false,
+          "operation": "none"
+        }
+      ],
+      "parts": [
+        {
+          "id": "sample-84",
+          "name": "Plinth",
+          "shape": "panel",
+          "material": "walnut",
+          "color": "#704632",
+          "layer": "sample-82",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "orientation": "horizontal",
+          "length": 2100,
+          "width": 810,
+          "thickness": 200,
+          "features": []
+        },
+        {
+          "id": "sample-85",
+          "name": "Seat",
+          "shape": "panel",
+          "material": "white",
+          "color": "#25494a",
+          "layer": "sample-82",
+          "x": 100,
+          "y": 200,
+          "z": 0,
+          "orientation": "horizontal",
+          "length": 1900,
+          "width": 670,
+          "thickness": 200,
+          "features": []
+        },
+        {
+          "id": "sample-86",
+          "name": "Back",
+          "shape": "panel",
+          "material": "white",
+          "color": "#25494a",
+          "layer": "sample-82",
+          "x": 100,
+          "y": 200,
+          "z": 670,
+          "orientation": "front",
+          "length": 1900,
+          "width": 650,
+          "thickness": 140,
+          "features": []
+        },
+        {
+          "id": "sample-87",
+          "name": "Arm",
+          "shape": "panel",
+          "material": "white",
+          "color": "#25494a",
+          "layer": "sample-82",
+          "x": 0,
+          "y": 200,
+          "z": 0,
+          "orientation": "side",
+          "length": 810,
+          "width": 390,
+          "thickness": 100,
+          "features": []
+        },
+        {
+          "id": "sample-88",
+          "name": "Arm",
+          "shape": "panel",
+          "material": "white",
+          "color": "#25494a",
+          "layer": "sample-82",
+          "x": 2000,
+          "y": 200,
+          "z": 0,
+          "orientation": "side",
+          "length": 810,
+          "width": 390,
+          "thickness": 100,
+          "features": []
+        }
+      ]
+    }
+  ],
+  "workshopProfiles": [],
+  "units": "m",
+  "name": "Living room · Reading lounge",
+  "room": {
+    "width": 5,
+    "depth": 4,
+    "height": 2.5,
+    "outline": [
+      {
+        "x": -2.5,
+        "z": -2
+      },
+      {
+        "x": 2.5,
+        "z": -2
+      },
+      {
+        "x": 2.5,
+        "z": 2
+      },
+      {
+        "x": -2.5,
+        "z": 2
+      }
+    ],
+    "openings": [
+      {
+        "hinge": "A",
+        "swing": "in",
+        "id": "door",
+        "type": "door",
+        "wall": "west",
+        "offset": 0.35,
+        "width": 0.9,
+        "height": 2.1,
+        "sill": 0
+      },
+      {
+        "id": "window",
+        "type": "window",
+        "wall": "west",
+        "offset": 1.55,
+        "width": 1.65,
+        "height": 1.2,
+        "sill": 0.9
+      }
+    ],
+    "furniture": [
+      {
+        "id": "sample-63",
+        "type": "design",
+        "name": "Media console",
+        "designId": "sample-46",
+        "width": 2.1,
+        "depth": 0.55,
+        "height": 1.47,
+        "x": 0,
+        "z": -1.65,
+        "rotation": 0
+      },
+      {
+        "columnFronts": [
+          "open"
+        ],
+        "columns": 1,
+        "id": "sample-64",
+        "type": "cabinet",
+        "name": "Bookcase",
+        "width": 0.85,
+        "depth": 0.55,
+        "height": 2.1,
+        "x": -1.6,
+        "z": -1.65,
+        "rotation": 0,
+        "thickness": 0.018,
+        "shelves": 5,
+        "material": "oak",
+        "lengthAllowanceMm": 0,
+        "widthAllowanceMm": 0,
+        "stockLengthMm": 2440,
+        "stockWidthMm": 1220,
+        "stockTrimMm": 0,
+        "stockAllowRotation": true,
+        "stockKerfMm": 3
+      },
+      {
+        "columnFronts": [
+          "open"
+        ],
+        "columns": 1,
+        "id": "sample-65",
+        "type": "cabinet",
+        "name": "Bookcase",
+        "width": 0.85,
+        "depth": 0.55,
+        "height": 2.1,
+        "x": 1.6,
+        "z": -1.65,
+        "rotation": 0,
+        "thickness": 0.018,
+        "shelves": 5,
+        "material": "oak",
+        "lengthAllowanceMm": 0,
+        "widthAllowanceMm": 0,
+        "stockLengthMm": 2440,
+        "stockWidthMm": 1220,
+        "stockTrimMm": 0,
+        "stockAllowRotation": true,
+        "stockKerfMm": 3
+      },
+      {
+        "id": "sample-77",
+        "type": "design",
+        "name": "Coffee table",
+        "designId": "sample-66",
+        "width": 1.15,
+        "depth": 0.6,
+        "height": 0.41,
+        "x": 0,
+        "z": -0.22,
+        "rotation": 0
+      },
+      {
+        "id": "sample-89",
+        "type": "design",
+        "name": "Lounge bench",
+        "designId": "sample-78",
+        "width": 2.1,
+        "depth": 0.81,
+        "height": 0.85,
+        "x": 0,
+        "z": 1.05,
+        "rotation": 0
+      }
+    ]
+  }
+}

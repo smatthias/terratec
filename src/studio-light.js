@@ -23,6 +23,11 @@ export function studioLights(scene,renderer,{ground=0x3a4a44,catcher=false}={}) 
   renderer.shadowMap.enabled=shadows;renderer.shadowMap.type=THREE.PCFShadowMap;
   const hemi=new THREE.HemisphereLight(0xffffff,ground,1.5);
   const key=new THREE.DirectionalLight(0xfff1dc,2.8),fill=new THREE.DirectionalLight(0xdde8ff,.9);
+  if(!catcher){
+    hemi.color.setHex(0xe4efff);hemi.intensity=1.28
+    key.color.setHex(0xffead1);key.intensity=3.15
+    fill.intensity=1.05;key.shadow.radius=3
+  }
   key.castShadow=shadows;key.shadow.mapSize.set(2048,2048);
   scene.add(hemi,key,key.target,fill,fill.target);
   let floor=null;

@@ -2058,3 +2058,16 @@ Choose **Demo ↗** to open a separate workspace at `/?demo=studio`. Each visit 
 ![Presentation of the furnished showroom](docs/showroom.jpg)
 
 After building, run `node scripts/showroom-smoke.mjs` to check the workflow against a temporary data directory. Set `CHROMIUM_PATH` to use an installed Chromium executable.
+
+### Room gallery and camera views
+
+Choose **Gallery ↗** to open three editable examples in a separate tab. Use **3D → Present** in Room to show camera controls. **Overview** frames the room, **Interior** looks towards the rear wall, and **Detail** frames the selected item or the first item in the furniture list. Drag to orbit and press Escape to return to the editor. Interior views use the room bounds and can intersect objects in custom layouts.
+
+| Kitchen | Living room | Office |
+| --- | --- | --- |
+| ![Kitchen](public/gallery/kitchen.jpg) | ![Lounge](public/gallery/living.jpg) | ![Office](public/gallery/office.jpg) |
+| [Interior](docs/kitchenInterior.jpg) · [Detail](docs/kitchenDetail.jpg) | [Interior](docs/livingInterior.jpg) · [Detail](docs/livingDetail.jpg) | [Interior](docs/officeInterior.jpg) · [Detail](docs/officeDetail.jpg) |
+
+The examples use standard editable cabinet and panel geometry. Screens, the keyboard and seating are simplified panel models and count as parts in manufacturing estimates. Floorboards and contact shadows are visual only and use a bounded texture for rooms up to 40 m across. Plan view keeps the plain floor.
+
+Run `node scripts/gallery-projects.mjs` to regenerate the sample JSON. After building, run `node scripts/gallery-smoke.mjs` to exercise all nine views. Add `--capture` to refresh the pictures and rebuild to package the new thumbnails.
