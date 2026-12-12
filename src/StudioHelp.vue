@@ -1,46 +1,88 @@
 <script setup>
 import {computed,ref,onMounted,onUnmounted,watch,nextTick} from 'vue'
 const props=defineProps({perspective:String})
-const room=[
- ['Window Room & walls','Size your first room','Open Room & walls from the bottom bar if hidden. Try a width of 5 m and depth of 4 m. Choose Calculate geometry and check the floor area. A rectangular room should read 20 m².'],
- ['Plan','Read the floor plan','Choose Plan for a top view. Use Fit room to centre the drawing. Turn on Snap endpoints to grid in Room & walls for regular spacing.'],
- ['Window Surfaces','Add a door or window','Select a wall in Surfaces. In Room & walls, unlock walls if needed using the view toolbar. Choose Place door or Place window and click the selected wall. Adjust the offset from end A and choose Apply opening.'],
- ['Window Furniture','Place a cabinet','Open Furniture. Choose Place cabinet and click inside the room in Plan. Select the cabinet, adjust its dimensions and choose Apply cabinet.'],
- ['3D','Check the layout','Switch to 3D and drag empty space to orbit. Walls facing you disappear so you can see inside. Return to Plan to check the door swing and furniture clearance.'],
- ['Furniture designer','Build custom furniture','Select a cabinet first, then switch to Furniture designer. Start its tour from Help or follow the next chapter below.']
-]
-const design=[
- ['Window Designs and parts','Create a design','Open Designs and parts. Choose Design from selected cabinet if available, or New box carcass for a starting model. Choose a part to edit.'],
- ['Window Design properties','Adjust a piece','Open Design properties and check the dimensions and material of the selected part. Use Move or Rotate in the viewport toolbar to change its position or orientation.'],
- ['Window Machining layers','Review layers','Open Machining layers. Use Colour by layer to distinguish groups in the model. Select the piece you want to inspect and choose Fit design to reframe the model.'],
- ['Window CNC and CAM','Inspect manufacturing data','Open CNC and CAM to review operations for the design. Compare the preview with the intended part dimensions and check any warnings before exporting.']
-]
-const files=[
- ['Save project','Save and reopen','Give the project a name and choose Save project. To return later, select it in Choose project and click Open saved. If the server is unavailable, download a JSON copy.'],
- ['Export JSON','Back up or transfer','Choose Export JSON to download an editable project file. Save current edits before using Import JSON to load a different file.'],
- ['Export SVG','Print a scaled drawing','In Room, open Project and choose SVG print scale, paper size and orientation. Check that the plan fits. Choose Export SVG and print at 100% without fitting to the page.'],
- ['History','Recover earlier work','Use Undo and Redo for recent room edits. Open History to inspect versions. If a local recovery draft appears in Project, check its name and date before choosing Recover draft.'],
- ['Reset layout','Find a missing panel','Use the bottom bar to restore a minimised window. Drag its title bar to reposition it or choose Reset layout to restore the initial arrangement.']
-]
-const topics=[...room,...design,...files]
-const tips=new Map(topics.map(([label,,body])=>[label,body.split('. ')[0]+'.']))
+import guideUrl from './studio-guide.txt?url'
+const topics=ref([]), section=ref(''), current=ref(''), notice=ref('')
+const sections=computed(()=>[...new Set(topics.value.map(t=>t.group))])
+const article=computed(()=>topics.value.find(t=>t.id===current.value))
+const tips=new Map()
 Object.entries({'Fit room':'Centre the entire room in the current view','Place cabinet':'Click the floor to choose a position','New box carcass':'Start with a basic cabinet shell','Fit design':'Bring the complete design back into view','Room':'Return to the building and furniture layout','Plan':'Look straight down to place furniture and edit walls','3D':'Inspect heights and spacing from different angles','Furniture designer':'Build and edit individual furniture parts','Save project':'Store the current project on the server','History':'Browse earlier project versions','Open saved':'Load the project selected in the list'}).forEach(([key,value])=>tips.set(key,value))
 const dialog=ref(),search=ref(),query=ref(''),step=ref(-1),box=ref(),tip=ref(null)
-const tour=computed(()=>[...(props.perspective==='room'?room:design),files[0]])
-const results=computed(()=>topics.filter(row=>query.value.trim().toLowerCase().split(/\s+/).every(word=>row.join(' ').toLowerCase().includes(word))))
+const tour=computed(()=>(props.perspective==='room'
+ ? ['room','plan','openings','cabinet','clearance','design','save']
+ : ['carcass','parts','layers','cnc','save']).map(id=>topics.value.find(t=>t.id===id)))
+const results=computed(()=>topics.value.filter(t=>(!section.value||t.group===section.value)&&
+ query.value.toLowerCase().trim().split(/\s+/).every(w=>t.words.includes(w))))
+const hash=id=>'#help/'+id
+function readLink(){
+ if(location.hash.startsWith('#help/'))help(location.hash.slice(6))
+ else if(dialog.value.open)dialog.value.close()
+}
+function removeLink(){
+ if(location.hash.startsWith('#help/'))history.replaceState(history.state,'',location.pathname+location.search)
+}
+async function load(){
+ try{
+  const response=await fetch(guideUrl)
+  if(!response.ok)throw Error()
+  let group
+  const rows=[]
+  for(const line of (await response.text()).trim().split(/\r?\n/)){
+   if(line.startsWith('# ')){group=line.slice(2);continue}
+   const [id,title,key,body,example]=line.split('|')
+   if(!example)throw Error()
+   rows.push({id,title,key,body,example,group,words:(group+' '+line).toLowerCase()})
+   if(!tips.has(key))tips.set(key,body.split('. ')[0]+'.')
+  }
+  topics.value=rows
+  notice.value=''
+  if(location.hash.startsWith('#help/'))readLink()
+ }catch{notice.value='Guide unavailable. Check your connection and retry.'}
+}
+async function copyLink(id){
+ const url=location.origin+location.pathname+hash(id)
+ try{await navigator.clipboard.writeText(url);notice.value='Link copied'}
+ catch{notice.value=url;dialog.value.scrollTop=0}
+}
+function browse(group=''){
+ current.value=''
+ notice.value=''
+ section.value=group
+ query.value=''
+ removeLink()
+ search.value.focus()
+ dialog.value.scrollTop=0
+}
+function locate(){
+ const key=article.value.key
+ const button=find(key)
+ if(!button){notice.value='Switch to '+(article.value.group==='Furniture designer'&&key!=='Furniture designer'?'Furniture designer':'Room')+' and try again.';return}
+ dialog.value.close()
+ clear()
+ target=button
+ button.scrollIntoView({block:'nearest',inline:'nearest'})
+ button.focus()
+ button.classList.add('guided-control')
+ spotlight=setTimeout(clear,4500)
+}
+const find=key=>[...document.querySelectorAll('.workspace button')].find(b=>b.offsetWidth&&label(b)===key)
+let spotlight
 const label=b=>b.getAttribute('aria-label')||b.textContent.trim()
 let target,timer
 function clear(){
+ clearTimeout(spotlight)
  target?.classList.remove('guided-control')
  target=null
 }
 function stop(){step.value=-1;clear()}
-function help(){
+function help(id=''){
+ current.value=id
+ section.value=''
+ if(topics.value.length)notice.value=id&&!article.value?'Topic not found. Browse the guide below.':''
  stop()
  query.value=''
  dialog.value.showModal()
- search.value.focus()
- dialog.value.scrollTop=0
+ nextTick(()=>{(article.value?dialog.value.querySelector('.topic-title'):search.value)?.focus();dialog.value.scrollTop=0})
 }
 async function go(index){
  dialog.value.close()
@@ -48,8 +90,8 @@ async function go(index){
  if(index>=tour.value.length)return stop()
  step.value=index
  await nextTick()
- const key=tour.value[index]?.[0]
- target=[...document.querySelectorAll('.workspace button')].find(b=>b.offsetWidth&&label(b)===key)
+ const key=tour.value[index]?.key
+ target=find(key)
  target?.scrollIntoView({block:'nearest',inline:'nearest'})
  target?.classList.add('guided-control')
  box.value?.focus()
@@ -70,36 +112,49 @@ function explain(e){
 function keys(e){
  if(e.key==='F1'||(e.key==='Escape'&&(step.value>=0||tip.value))){
  e.preventDefault();e.stopPropagation();hide()
- if(e.key==='F1')help()
+ if(e.key==='F1'){removeLink();help()}
  else stop()
  }else if(dialog.value.open && e.key!=='Tab')e.stopPropagation()
 }
-const events={keydown:keys,pointerover:explain,focusin:explain,focusout:hide,pointerout:hide,pointerdown:hide,scroll:hide}
+onMounted(load)
+const events={hashchange:readLink,keydown:keys,pointerover:explain,focusin:explain,focusout:hide,pointerout:hide,pointerdown:hide,scroll:hide}
 onMounted(()=>Object.entries(events).forEach(([k,f])=>window.addEventListener(k,f,true)))
 onUnmounted(()=>{clear();hide();Object.entries(events).forEach(([k,f])=>window.removeEventListener(k,f,true))})
 </script>
 <template>
-<button class="guide-launch" title="Tutorial and search (F1)" @click="help">? Help</button>
+<button class="guide-launch" title="Tutorial and search (F1)" @click="help()">? Help</button>
 <Teleport to=".workspace">
-<dialog ref="dialog" class="guide" aria-label="TerraTec help">
+<dialog ref="dialog" @close="removeLink" class="guide" aria-label="TerraTec help">
 <div class="tools"><button style="float:right" @click="dialog.close()">Close</button>
 <small>TERRATEC / STUDIO GUIDE</small>
-<h2>From room to finished design</h2>
-<button class="start" @click="go(0)">Start {{ perspective==='room'?'room':'designer' }} tour →</button>
-<input ref="search" v-model="query" type="search" aria-label="Search help" placeholder="Search e.g. cabinet, walls, SVG…" />
+<h2>Studio help</h2>
+<button class="start" :disabled="!topics.length" @click="go(0)">Start {{ perspective==='room'?'room':'designer' }} tour →</button>
+<input ref="search" v-model="query" type="search" aria-label="Search help" placeholder="Search all topics, tools and examples…" @input="current='';section='';notice='';removeLink();dialog.scrollTop=0" />
 </div>
-<p v-if="!results.length">No matching topics. Try a shorter search. <button @click="query=''">Show all</button></p>
-<div v-for="row in results" :key="row[0]" class="lesson">
-<small>{{room.includes(row)?'ROOM':design.includes(row)?'FURNITURE DESIGNER':'PROJECT'}} / {{topics.indexOf(row)+1}}</small>
-<h3>{{row[1]}}</h3>{{row[2]}}
-</div>
+<p role="status" v-if="notice">{{notice}} <button v-if="!topics.length" @click="load">Retry</button></p>
+<template v-if="article">
+<button @click="browse()">All topics</button><button @click="browse(article.group)">{{article.group}}</button>
+<h2 class="topic-title" tabindex="-1">{{article.title}}</h2>
+<p>{{article.body}}</p>
+<div class="example"><small>WORKED EXAMPLE</small><br>{{article.example}}</div>
+<button class="start" @click="locate">Highlight {{article.key.replace('Window ','')}}</button>
+<button @click="copyLink(article.id)">Copy link</button>
+<h3>Related topics</h3>
+<a v-for="t in topics.filter(t=>t.group===article.group&&t!==article)" :key="t.id" :href="hash(t.id)">{{t.title}}</a>
+</template>
+<template v-else>
+<button :aria-pressed="!section" @click="browse()">All topics</button>
+<button v-for="g in sections" :key="g" :aria-pressed="section===g" @click="browse(g)">{{g}}</button>
+<p aria-live="polite">{{results.length}} topics {{results.length?'':'· Try a shorter search'}}</p>
+<a v-for="t in results" :key="t.id" :href="hash(t.id)" class="lesson"><small>{{t.group}}</small><br>{{t.title}} →</a>
+</template>
 </dialog>
 <div v-if="step>=0" ref="box" class="guide coach" role="region" aria-label="Guided tour" tabindex="-1" aria-live="polite">
 <button style="float:right" @click="stop">Exit</button>
 <small>STEP {{step+1}} / {{tour.length}}</small>
-<h3>{{tour[step][1]}}</h3>
-<p>{{tour[step][2]}}</p>
-<button @click="help">Guide</button>
+<h3>{{tour[step].title}}</h3>
+<p>{{tour[step].body}}</p>
+<button @click="help()">Guide</button>
 <button :disabled="!step" @click="go(step-1)">Back</button>
 <button class="start" @click="go(step+1)">{{step===tour.length-1?'Finish':'Next →'}}</button>
 </div>
@@ -117,6 +172,7 @@ dialog.guide{width:min(650px,95vw);max-height:86dvh;padding-top:0}
 .guide button{padding:7px 12px;margin-right:5px}
 .guide .start{background:#215943;color:white}
 .guide input{display:block;width:100%;margin-top:14px;padding:10px}
+.guide a{display:block;color:#175642;font-weight:600;padding:7px 0;text-decoration:none}.guide a:hover{text-decoration:underline}.guide button{margin-bottom:5px}.guide button[aria-pressed=true],.example{background:#deefe6}.example{padding:16px;border-radius:10px;margin:12px 0}.guide p{overflow-wrap:anywhere}
 .lesson{border-top:1px solid #ccd9cf;padding:16px 0}
 .coach,.hint{position:fixed;z-index:100000}
 .coach{top:64px;left:50%;transform:translateX(-50%);width:min(350px,94vw);max-height:55dvh;overflow:auto;border-top:5px solid #42936d}
