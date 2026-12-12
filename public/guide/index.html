@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio 20 · TerraTec project tutorial</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5ef;color:#193936;font:17px/1.55 system-ui,sans-serif}
+main,nav{max-width:1120px;margin:auto;padding:20px}header{background:#163734;color:white;position:sticky;top:0;z-index:1}
+nav{display:flex;align-items:center;gap:8px;padding-block:12px}nav strong{margin-right:auto;letter-spacing:-.7px}a{color:inherit;text-underline-offset:4px}nav a{font-size:14px;text-decoration:none;padding:6px 11px;border:1px solid #ffffff44;border-radius:20px}
+a:hover,a:focus-visible,nav a[aria-current]{background:#ffbf56;color:#153431}
+section{display:grid;grid-template-columns:1fr 1.24fr;gap:4%;align-items:center;border-bottom:1px solid #becbc1;padding:52px 0;scroll-margin-top:60px}
+h1,h2{font-size:clamp(28px,3vw,40px);line-height:1.12;letter-spacing:-1.3px;margin:12px 0}
+h1{font-size:clamp(40px,5vw,65px)}small{font-size:12px;color:#246854;font-weight:750;letter-spacing:2px}
+img{width:100%;border-radius:14px;box-shadow:0 12px 28px #152d2620}#intro img{max-height:380px;object-fit:cover}
+aside{background:#daeae0;border-left:4px solid #38765e;padding:12px 15px;margin-bottom:20px;font-size:15px}
+.next{display:inline-block;background:#205748;color:white;border-radius:8px;padding:9px 16px;text-decoration:none;font-weight:600}
+@media(max-width:760px){section{display:block;padding:28px 0}img{margin-top:24px}nav{gap:4px;padding-inline:8px}nav a{padding:5px 8px}nav strong{font-size:14px}}
+@media print{header,.next{display:none}section{break-inside:avoid;padding:16px 0}body{font-size:12px}h1,h2{font-size:21px}}
+</style>
+<header><nav aria-label="Project steps"><strong>terraTEC</strong><a href="#intro">Start</a><a href="#room">1</a><a href="#carcass">2</a><a href="#placement">3</a><a href="#batches">4</a><a href="#jobs">5</a><a href="#costs">6</a><a href="#quotes">7</a></nav></header>
+<main>
+<section id="intro"><div><small>STUDIO 20 &nbsp; / &nbsp; PROJECT TUTORIAL</small>
+<h1>From an empty room to a quote</h1>
+<p>Build a birch cabinet, check its sheet layout and prepare a printable estimate. Keep this tab beside TerraTec. Match each amber marker to the control in your workspace.</p>
+<aside>Save existing work before starting. Use a demo server for practice. Steps 5 and 6 save a job and a quote to that server.</aside>
+<a class="next" href="#room">Start the project →</a></div><img src="model.jpg" alt="The finished birch box carcass with a central shelf"></section>
+<section id="room"><div><small>01 / 07 &nbsp; ROOM &amp; WALLS</small><h2>Make a 20 m² studio</h2>
+<p>Choose <b>New</b> for an empty project. Open <b>Room &amp; walls</b> on the bottom bar. Set width to 5, depth to 4 and height to 2.5 metres. Press Tab after each entry.</p>
+<aside>Choose Calculate geometry. Expect 20 m² of floor and 50 m³ of volume. If the fields are locked, unlock walls in the viewport toolbar.</aside>
+<a class="next" href="#carcass">Design the cabinet →</a></div><img src="1.jpg" alt="Width highlighted above depth and height in Room and walls"></section>
+<section id="carcass"><div><small>02 / 07 &nbsp; FURNITURE DESIGNER</small><h2>Build the cabinet</h2>
+<p>Switch to <b>Furniture designer</b>. In <b>Designs and parts</b>, choose <b>New box carcass</b> once. Use Fit design to frame the model.</p>
+<aside>Look for the central shelf. Keep the original material and dimensions to reproduce the estimate.</aside>
+<a class="next" href="#placement">Place the model →</a></div><img src="2.jpg" alt="New box carcass beside New empty design"></section>
+<section id="placement"><div><small>03 / 07 &nbsp; DESIGNS AND PARTS</small><h2>Place one copy</h2>
+<p>Choose <b>Place in room</b>. TerraTec finds a free position and switches back to Room. Use Plan to inspect the footprint and 3D to see its height.</p>
+<aside>Check that only one box was placed. Additional copies change the manufacturing quantities.</aside>
+<a class="next" href="#batches">Review materials →</a></div><img src="3.jpg" alt="Place in room below the Box carcass design name"></section>
+<section id="batches"><div><small>04 / 07 &nbsp; PROJECT</small><h2>Check the sheet layout</h2>
+<p>Open <b>Project</b> on the bottom bar. Scroll to <b>Project manufacturing</b> and expand it. Review the batches, sheet count and handoff warnings.</p>
+<aside>Expect three sheets with the sample settings. If any parts are unplaced, review stock dimensions, trim and rotation before continuing.</aside>
+<a class="next" href="#jobs">Create a job →</a></div><img src="4.jpg" alt="Project manufacturing below Assisted design commands"></section>
+<section id="jobs"><div><small>05 / 07 &nbsp; WORKSHOP</small><h2>Capture revision one</h2>
+<p>Scroll down to <b>Workshop job name</b>. Enter <b>Studio 20</b> and choose <b>Create workshop job</b>. Wait for the confirmation before entering prices.</p>
+<aside>If you already created this job, open the existing record and select revision 1. Keep the project and job names distinct when trying variants.</aside>
+<a class="next" href="#costs">Price the work →</a></div><img src="5.jpg" alt="Studio 20 job name and Create workshop job button"></section>
+<section id="costs"><div><small>06 / 07 &nbsp; REVISION COSTING</small><h2>Check the €165 estimate</h2>
+<p>Use EUR and quote reference <b>Q-020</b>. Set sheet prices to €40, hourly labour to €60, minutes per panel to 5 and markup to 10%. Leave other charges at zero.</p>
+<aside>3 sheets × €40 = €120. Six panels take 30 minutes at €60/hour, adding €30. A 10% markup on €150 gives <b>€165 before tax</b>. These are sample rates.</aside>
+<p>Check the total, then choose <b>Save revision quote snapshot</b>.</p>
+<a class="next" href="#quotes">Export the quote →</a></div><img src="6.jpg" alt="Materials €120 and labour €30 above Save revision quote snapshot"></section>
+<section id="quotes"><div><small>07 / 07 &nbsp; SAVED QUOTES</small><h2>Print or save the quote</h2>
+<p>Select the saved quote. Check the revision and total, then choose <b>Export printable quote</b>. Open the downloaded document and use your browser’s print dialog to save a PDF.</p>
+<aside>The saved quote should show €165 for revision 1. The export leaves the quote in draft. You can also download its JSON record.</aside>
+<a class="next" href="#intro">Return to the beginning ↑</a></div><img src="7.jpg" alt="Saved total of 165 EUR for revision 1 and Export printable quote"></section>
+</main>
+<script>
+const links=document.querySelectorAll('nav a')
+function mark(){for(const a of links)a.toggleAttribute('aria-current',a.hash===(location.hash||'#intro'))}
+addEventListener('hashchange',mark)
+mark()
+</script></html>

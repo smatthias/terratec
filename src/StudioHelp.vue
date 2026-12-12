@@ -128,6 +128,7 @@ onUnmounted(()=>{clear();hide();Object.entries(events).forEach(([k,f])=>window.r
 <div class="tools"><button style="float:right" @click="dialog.close()">Close</button>
 <small>TERRATEC / STUDIO GUIDE</small>
 <h2>Studio help</h2>
+<a href="/guide/index.html" target="_blank" rel="noopener">Illustrated project · Room to quote ↗</a>
 <button class="start" :disabled="!topics.length" @click="go(0)">Start {{ perspective==='room'?'room':'designer' }} tour →</button>
 <input ref="search" v-model="query" type="search" aria-label="Search help" placeholder="Search all topics, tools and examples…" @input="current='';section='';notice='';removeLink();dialog.scrollTop=0" />
 </div>
@@ -136,6 +137,7 @@ onUnmounted(()=>{clear();hide();Object.entries(events).forEach(([k,f])=>window.r
 <button @click="browse()">All topics</button><button @click="browse(article.group)">{{article.group}}</button>
 <h2 class="topic-title" tabindex="-1">{{article.title}}</h2>
 <p>{{article.body}}</p>
+<a v-if="['room','carcass','placement','batches','jobs','costs','quotes'].includes(article.id)" :href="'/guide/index.html#'+article.id" target="_blank" rel="noopener">See this step in pictures ↗</a>
 <div class="example"><small>WORKED EXAMPLE</small><br>{{article.example}}</div>
 <button class="start" @click="locate">Highlight {{article.key.replace('Window ','')}}</button>
 <button @click="copyLink(article.id)">Copy link</button>
