@@ -256,7 +256,7 @@ function createInteraction() {
     onSelect:(hit,{toggle}={})=>{if(toggle) togglePart(hit.partId);else if(hit?.featureId) selectFeature(hit.partId,hit.featureId);else if(hit) selectPart(hit.partId);else clearSelection();}});
 }
 // A right-button press that moves pans the view; one that does not opens the menu.
-const pointerDown=event=>{if(event.button===2) {rightPress={x:event.clientX,y:event.clientY,moved:false};return;}menu.value=null;interaction?.pointerDown(event);};
+const pointerDown=event=>{if(event.target.closest('.presenting'))return;if(event.button===2) {rightPress={x:event.clientX,y:event.clientY,moved:false};return;}menu.value=null;interaction?.pointerDown(event);};
 const pointerMove=event=>{if(rightPress&&Math.hypot(event.clientX-rightPress.x,event.clientY-rightPress.y)>5) {rightPress.moved=true;menu.value=null;}interaction?.pointerMove(event);};
 const pointerUp=event=>interaction?.pointerUp(event);
 function cancelDrag() {if(interaction?.cancel()) say('Drag cancelled');}

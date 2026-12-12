@@ -1,4 +1,18 @@
 import { createApp } from 'vue';
 import App from './App.vue';
 import './style.css';
-createApp(App).mount('#app');
+async function start(){
+  const props={}
+  if(new URLSearchParams(location.search).get('demo')==='studio'){
+    try {
+      const file=await fetch('/showroom.json')
+      if(!file.ok)throw Error()
+      props.sample=await file.json()
+    } catch {
+      document.querySelector('#app').textContent='The showroom could not load. Reload to try again or return to your original tab.'
+      return
+    }
+  }
+  createApp(App,props).mount('#app')
+}
+start()

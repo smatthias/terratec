@@ -14,7 +14,7 @@ await p.getByRole('tooltip').waitFor()
 await click('? Help')
 await p.locator('.lesson').first().waitFor()
 const links=await p.locator('.lesson').evaluateAll(nodes=>nodes.map(a=>a.hash))
-assert.equal(new Set(links).size,54)
+assert.equal(new Set(links).size,55)
 for(const link of links){
  await p.evaluate(hash=>location.hash=hash,link)
  await p.locator('.topic-title').waitFor()

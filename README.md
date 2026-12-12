@@ -2048,3 +2048,13 @@ remain unchanged. See [restore scope](docs/BILLING_IMPORT.md).
 a persistent named data volume and a health probe. See
 [container setup and recovery](docs/CONTAINERS.md). Actual image build/restart
 verification runs through `npm run test:docker` and the Container checks workflow.
+
+### Showroom and presentation
+
+Choose **Demo ↗** to open a separate workspace at `/?demo=studio`. Each visit starts with a fresh furnished sample. Use **Save project** to keep changes, then use **Open saved** to return to that copy. The demo uses the same server as your regular workspace. Jobs, saves and quotes are real records. For the illustrated €165 exercise, start with an empty project instead.
+
+**Checklist** tracks five steps in the current workspace session. Select a step to open its help article. The furniture step reflects the active room. **Present** hides editing panels and expands the viewport. Press Escape or choose **Exit presentation** to restore the layout.
+
+![Presentation of the furnished showroom](docs/showroom.jpg)
+
+After building, run `node scripts/showroom-smoke.mjs` to check the workflow against a temporary data directory. Set `CHROMIUM_PATH` to use an installed Chromium executable.

@@ -1,6 +1,26 @@
 <script setup>
 import {computed,ref,onMounted,onUnmounted,watch,nextTick} from 'vue'
-const props=defineProps({perspective:String})
+const props=defineProps({perspective:String,view:String,items:Number,manufacturing:Boolean,session:Number,demo:Boolean})
+const checklist=ref(props.demo), presenting=ref(false)
+const visited=ref(new Set())
+watch(()=>props.session,()=>{visited.value.clear();checklist.value=false})
+watch(()=>props.view,v=>{if(v==='Plan')visited.value.add('plan')},{immediate:true})
+watch(()=>props.perspective,v=>{if(v==='designer')visited.value.add('design')},{immediate:true})
+watch(()=>props.manufacturing,v=>{if(v)visited.value.add('batches')},{immediate:true})
+const tasks=computed(()=>[
+ ['plan','Switch to Plan'],
+ ['design','Open Furniture designer'],
+ ['cabinet','Place furniture'],
+ ['batches','Open Project manufacturing'],
+ ['present','Try presentation mode']
+].map(([id,title])=>({id,title,done:id==='cabinet'?props.items>0:visited.value.has(id)})))
+const completed=computed(()=>tasks.value.filter(t=>t.done).length)
+function present(active){
+ presenting.value=active
+ if(active){stop();hide();visited.value.add('present')}
+}
+onUnmounted(()=>document.querySelector('.workspace')?.classList.remove('presenting'))
+watch(presenting,v=>document.querySelector('.workspace')?.classList.toggle('presenting',v))
 import guideUrl from './studio-guide.txt?url'
 const topics=ref([]), section=ref(''), current=ref(''), notice=ref('')
 const sections=computed(()=>[...new Set(topics.value.map(t=>t.group))])
@@ -110,6 +130,15 @@ function explain(e){
  },350)
 }
 function keys(e){
+ if(presenting.value){
+  if(e.key==='Escape'||e.key==='F1'){
+   present(false)
+   if(e.key==='F1')help()
+   e.preventDefault()
+  }
+  e.stopImmediatePropagation()
+  return
+ }
  if(e.key==='F1'||(e.key==='Escape'&&(step.value>=0||tip.value))){
  e.preventDefault();e.stopPropagation();hide()
  if(e.key==='F1'){removeLink();help()}
@@ -123,7 +152,18 @@ onUnmounted(()=>{clear();hide();Object.entries(events).forEach(([k,f])=>window.r
 </script>
 <template>
 <button class="guide-launch" title="Tutorial and search (F1)" @click="help()">? Help</button>
+<a class="demo-link" href="/?demo=studio" target="_blank" rel="noopener" title="Open a furnished sample in a new tab">Demo ↗</a>
+<button @click="checklist=!checklist" :aria-expanded="checklist">Checklist {{completed}}/5</button>
+<button @click="present(true)">Present</button>
 <Teleport to=".workspace">
+<button v-if="presenting" class="exit-show" @click="present(false)">Exit presentation · Esc</button>
+<aside v-else-if="checklist" class="guide checklist" aria-label="Getting started">
+<button style="float:right" @click="checklist=false" aria-label="Hide checklist">×</button>
+<small>{{demo?'SHOWROOM':'GETTING STARTED'}}</small>
+<h3 aria-live="polite">{{completed===5?'All steps complete':completed+' of 5 complete'}}</h3>
+<progress :value="completed" max="5" aria-label="Onboarding progress"/>
+<a v-for="t in tasks" :key="t.id" :href="hash(t.id)" :class="{done:t.done}">{{t.done?'✓':'○'}} {{t.title}}</a>
+</aside>
 <dialog ref="dialog" @close="removeLink" class="guide" aria-label="TerraTec help">
 <div class="tools"><button style="float:right" @click="dialog.close()">Close</button>
 <small>TERRATEC / STUDIO GUIDE</small>
@@ -164,6 +204,16 @@ onUnmounted(()=>{clear();hide();Object.entries(events).forEach(([k,f])=>window.r
 </Teleport>
 </template>
 <style scoped>
+.demo-link{color:#fff;font-size:12px;padding:5px;text-decoration:none}
+.checklist,.exit-show{position:fixed;right:16px;z-index:10000}
+.checklist{right:50%;transform:translateX(50%);bottom:52px;width:min(280px,92vw);max-height:70dvh;overflow:auto}
+.checklist progress{width:100%;accent-color:#287458}
+.checklist a.done{color:#527264;font-weight:400}
+.exit-show{top:12px;background:#193936;color:white;padding:8px 14px}
+:global(.workspace.presenting){grid-template-rows:0 minmax(0,1fr) 0}
+:global(.presenting :is(.app-bar,.taskbar,.timeline-panel,.desk-window,.desk-taskbar,.room-stage nav,.furniture-toolbar,.canvas-note,.designer-views,.selection-hud,.designer-summary,.dimension-layer,.corner-layer)){display:none!important}
+:global(.presenting :is(.room-stage,.designer-stage)){inset:0!important}
+
 .guide-launch{position:sticky;left:0;background:#38765e!important;z-index:2}
 .guide,.hint{color:#203d37;background:#fafbf6;border:0;border-radius:14px;box-shadow:0 12px 50px #122e3644;font:14px/1.5 'DM Sans Variable',sans-serif;white-space:normal;padding:20px}
 dialog.guide{width:min(650px,95vw);max-height:86dvh;padding-top:0}
