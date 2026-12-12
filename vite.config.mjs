@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 const proxy={ '/api': 'http://127.0.0.1:3001' };
 export default defineConfig({
+ define:{__VUE_OPTIONS_API__:false},
  plugins:[vue()],server:{proxy},preview:{host:'127.0.0.1',proxy},
  build:{manifest:true,rolldownOptions:{output:{codeSplitting:{groups:[
   {name:'three-core',test:/node_modules[\\/]three[\\/]build[\\/]three\.core\.js$/,priority:30},
