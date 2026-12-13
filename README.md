@@ -2071,3 +2071,18 @@ Choose **Gallery ↗** to open three editable examples in a separate tab. Use **
 The examples use standard editable cabinet and panel geometry. Screens, the keyboard and seating are simplified panel models and count as parts in manufacturing estimates. Floorboards and contact shadows are visual only and use a bounded texture for rooms up to 40 m across. Plan view keeps the plain floor.
 
 Run `node scripts/gallery-projects.mjs` to regenerate the sample JSON. After building, run `node scripts/gallery-smoke.mjs` to exercise all nine views. Add `--capture` to refresh the pictures and rebuild to package the new thumbnails.
+
+### Automatic round trip
+
+Open a gallery project in 3D and choose **Present**, or launch directly after starting Docker Compose.
+
+- [Showroom tour](http://127.0.0.1:3001/?demo=studio&tour=1)
+- [Kitchen tour](http://127.0.0.1:3001/?demo=kitchen&tour=1)
+- [Living room tour](http://127.0.0.1:3001/?demo=living&tour=1)
+- [Office tour](http://127.0.0.1:3001/?demo=office&tour=1)
+
+A single circuit takes about 20 seconds. The camera moves from Overview to Interior, then Detail and back to Overview. Select a piece before presenting to choose the detail subject. Empty rooms skip Detail. Pause and Resume hold the current view. Stop, dragging the scene or choosing a preset cancels the tour. Switching tabs pauses playback. Escape restores editing. With reduced motion enabled, choose Start tour to advance through static views. Custom rooms can have obstructed camera paths.
+
+The 3D presentation adds rounded cabinet edges, mounted pulls, textile finishes on the supplied lounge bench and desk chair, illustrated outdoor views and simulated daylight on the floor. These are visual treatments only. Geometry for manufacturing, dimensions and quote data remain unchanged.
+
+Run `node scripts/tour-smoke.mjs` after building to exercise the full route and controls in Chromium.

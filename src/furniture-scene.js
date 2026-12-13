@@ -22,6 +22,9 @@ function addPlacedDesign(group,item,design,designScene,add) {
     const material=[object.material].flat()[0],geometry=object.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(placement,object.matrixWorld));
     geometry.clearGroups();
     const mesh=add(geometry,[0,0,0],material.color.getHex());
+    const part=design.parts.find(p=>p.id===object.userData.partId)
+    if(part?.shape==='panel'&&!part.features.length&&!part.rotation&&['Lounge bench','Desk chair'].includes(design.name)&&['Seat','Back','Arm','Top'].includes(part.name))
+      mesh.userData.upholstery=item.rotation
     mesh.material.metalness=material.metalness;mesh.material.roughness=material.roughness;mesh.material.map=material.map;mesh.material.bumpMap=material.bumpMap;mesh.material.bumpScale=material.bumpScale;
   });
   designScene.disposeDesignGroup(pieces);
@@ -39,6 +42,7 @@ export function addFurnitureVisuals(group,room,{designs=[],designScene=null}={})
     };
     const panel=(w,h,d,x,y,z,color=0xb88c59,material=null)=>{
       const mesh=add(new THREE.BoxGeometry(w,h,d),[item.x+c*x+s*z,y,item.z-s*x+c*z],color);mesh.rotation.y=angle;
+      if(material===item.hardwareMaterial||material===DEFAULT_METAL)mesh.userData.pull=true;
       if(textures&&material) {textures.projectUVs(mesh.geometry,{length:textures.grainAxis({x:w,y:h,z:d}),unit:1000});mesh.material.map=mesh.material.bumpMap=textures.faceTexture(material);}
     };
     if(item.type==='design') addPlacedDesign(group,item,designs.find(d=>d.id===item.designId),designScene,add);
