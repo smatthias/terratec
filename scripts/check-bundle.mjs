@@ -52,8 +52,14 @@ const scheduleEditor=manifest['src/WorkshopScheduleEditor.vue'];
 assert.ok(scheduleEditor?.isDynamicEntry&&!initial.has('src/WorkshopScheduleEditor.vue'),'Resource schedule editor must stay lazy');
 const scheduleEditorBytes=chunks.find(c=>c.file===scheduleEditor.file).bytes;
 assert.ok(scheduleEditorBytes<=6000,'Resource schedule editor exceeds 6 kB lazy budget');
+// Keep the workspace budget separate from the on-demand guide, as for the designer.
+// Reserve 1298 kB for the workspace and 10 kB for Studio Help and presentation controls.
+const guideKey='src/StudioHelp.vue'
+assert.ok(manifest[guideKey]?.isDynamicEntry&&!initial.has(guideKey),'Studio help must stay lazy')
+const guideBytes=chunks.find(c=>c.file===manifest[guideKey].file).bytes
+assert.ok(guideBytes<=10000,'Studio help exceeds 10 kB')
 const entryBytes=chunks.find(c=>c.file===entry.file).bytes,initialBytes=chunks.filter(c=>c.initial).reduce((n,c)=>n+c.bytes,0),totalBytes=chunks.reduce((n,c)=>n+c.bytes,0)-designerBytes-historyBytes-benchBytes-dxfBytes-schedulePreviewBytes-scheduleEditorBytes;
-assert.ok(entryBytes<=198000,'Entry exceeds 198 kB budget');assert.ok(initialBytes<=886000,'Initial JavaScript exceeds 886 kB budget');assert.ok(totalBytes<=1305000,'Total JavaScript exceeds 1305 kB budget');
+assert.ok(entryBytes<=198000,'Entry exceeds 198 kB budget');assert.ok(initialBytes<=886000,'Initial JavaScript exceeds 886 kB budget');assert.ok(totalBytes-guideBytes<=1298000,'Workspace JavaScript exceeds 1298 kB budget');
 assert.ok(manifest['shared/machine-setup-sheets.mjs']?.isDynamicEntry&&!initial.has('shared/machine-setup-sheets.mjs'),'Printable machine setup sheets must stay lazy');
 assert.ok(manifest['src/BillingStoreBackup.vue']?.isDynamicEntry&&!initial.has('src/BillingStoreBackup.vue'),'Billing backup verifier must stay lazy');
 assert.ok(manifest['src/BillingImportAdapter.vue']?.isDynamicEntry&&!initial.has('src/BillingImportAdapter.vue'),'Billing reference receiver must stay lazy');
@@ -65,5 +71,5 @@ assert.ok(manifest['src/NativeMeasurementComparison.vue']?.isDynamicEntry&&!init
 assert.ok(manifest['src/NativeGeometryPreview.vue']?.isDynamicEntry&&!initial.has('src/NativeGeometryPreview.vue'),'Native source preview must stay lazy');
 for(const key of ['src/ManufacturingPanel.vue','src/WorkshopJobs.vue'])assert.ok(manifest[key]?.isDynamicEntry&&!initial.has(key),key+' must stay lazy');
 const fontBytes=assets.filter(asset=>asset.file.endsWith('.woff2')).reduce((n,asset)=>n+asset.bytes,0);assert.ok(fontBytes>0&&fontBytes<=60000,'Local fonts exceed 60 kB budget or are missing');assert.match(await readFile(resolve(root,'fonts/DM-Sans-OFL.txt'),'utf8'),/SIL OPEN FONT LICENSE/);
-await mkdir('test-results',{recursive:true});await writeFile('test-results/bundle-report.json',JSON.stringify({entryBytes,initialBytes,totalBytes,designerBytes,historyBytes,benchBytes,dxfBytes,schedulePreviewBytes,scheduleEditorBytes,fontBytes,chunks,assets},null,2)+'\n');
-console.log(`Bundle budgets passed: entry ${(entryBytes/1000).toFixed(1)} kB, initial ${(initialBytes/1000).toFixed(1)} kB, total ${(totalBytes/1000).toFixed(1)} kB plus designer ${(designerBytes/1000).toFixed(1)} kB history panel ${(historyBytes/1000).toFixed(1)} kB and workshop benches ${(benchBytes/1000).toFixed(1)} kB; ${chunks.length} JS chunks; ${(fontBytes/1000).toFixed(1)} kB local fonts.`);
+await mkdir('test-results',{recursive:true});await writeFile('test-results/bundle-report.json',JSON.stringify({entryBytes,initialBytes,totalBytes,guideBytes,designerBytes,historyBytes,benchBytes,dxfBytes,schedulePreviewBytes,scheduleEditorBytes,fontBytes,chunks,assets},null,2)+'\n');
+console.log(`Bundle budgets passed: entry ${(entryBytes/1000).toFixed(1)} kB, initial ${(initialBytes/1000).toFixed(1)} kB, total ${(totalBytes/1000).toFixed(1)} kB including guide ${(guideBytes/1000).toFixed(1)} kB plus designer ${(designerBytes/1000).toFixed(1)} kB history panel ${(historyBytes/1000).toFixed(1)} kB and workshop benches ${(benchBytes/1000).toFixed(1)} kB; ${chunks.length} JS chunks; ${(fontBytes/1000).toFixed(1)} kB local fonts.`);

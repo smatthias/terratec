@@ -1,0 +1,395 @@
+{
+  "schemaVersion": 7,
+  "presets": [],
+  "furnitureDesigns": [
+    {
+      "id": "18750c3b-d0a4-44f3-9da2-054b290aa884",
+      "name": "Birch display unit",
+      "layers": [
+        {
+          "id": "c220d09e-3f1f-4be5-8d71-bd5e56919f2b",
+          "name": "Drilling",
+          "color": "#d9534f",
+          "visible": true,
+          "locked": false,
+          "operation": "drill"
+        },
+        {
+          "id": "c172dc95-f95a-4699-b18d-acc32f8f4d8d",
+          "name": "Grooves",
+          "color": "#f0ad4e",
+          "visible": true,
+          "locked": false,
+          "operation": "groove"
+        },
+        {
+          "id": "6079350d-790a-4f84-a036-b999a59e19ac",
+          "name": "Pockets",
+          "color": "#5bc0de",
+          "visible": true,
+          "locked": false,
+          "operation": "pocket"
+        },
+        {
+          "id": "1cde5ccf-a51a-48aa-a076-3f3d45a7042e",
+          "name": "Parts",
+          "color": "#2e7d5b",
+          "visible": true,
+          "locked": false,
+          "operation": "profile"
+        },
+        {
+          "id": "5e9c1d6f-a00f-46bc-a0ae-bdc7ef7fc10a",
+          "name": "Reference",
+          "color": "#8a8f98",
+          "visible": true,
+          "locked": false,
+          "operation": "none"
+        }
+      ],
+      "parts": [
+        {
+          "id": "f7309056-2454-4c14-91cd-0a3888a1c9dc",
+          "name": "Left side",
+          "shape": "panel",
+          "material": "birch",
+          "color": "#dec49a",
+          "layer": "1cde5ccf-a51a-48aa-a076-3f3d45a7042e",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "orientation": "side",
+          "length": 560,
+          "width": 720,
+          "thickness": 18,
+          "features": [
+            {
+              "id": "e56352b4-4dfc-4a1b-a4f4-ad2daf2b55f0",
+              "type": "drill",
+              "face": "A",
+              "layer": "c220d09e-3f1f-4be5-8d71-bd5e56919f2b",
+              "u": 60,
+              "v": 346,
+              "depth": 12,
+              "diameter": 5
+            },
+            {
+              "id": "6bb6d498-1e5e-400b-94aa-bd237ece4001",
+              "type": "drill",
+              "face": "A",
+              "layer": "c220d09e-3f1f-4be5-8d71-bd5e56919f2b",
+              "u": 500,
+              "v": 346,
+              "depth": 12,
+              "diameter": 5
+            },
+            {
+              "id": "a5b92b04-d08b-460a-a995-4d83ebab1e5b",
+              "type": "groove",
+              "face": "A",
+              "layer": "c172dc95-f95a-4699-b18d-acc32f8f4d8d",
+              "u": 10,
+              "v": 18,
+              "depth": 10,
+              "length": 6,
+              "width": 684
+            }
+          ]
+        },
+        {
+          "id": "ac14f337-1c17-4693-b229-c900450d57f0",
+          "name": "Right side",
+          "shape": "panel",
+          "material": "birch",
+          "color": "#dec49a",
+          "layer": "1cde5ccf-a51a-48aa-a076-3f3d45a7042e",
+          "x": 582,
+          "y": 0,
+          "z": 0,
+          "orientation": "side",
+          "length": 560,
+          "width": 720,
+          "thickness": 18,
+          "features": [
+            {
+              "id": "fec00acf-3c11-427f-8a25-69f3813ddb10",
+              "type": "drill",
+              "face": "B",
+              "layer": "c220d09e-3f1f-4be5-8d71-bd5e56919f2b",
+              "u": 60,
+              "v": 346,
+              "depth": 12,
+              "diameter": 5
+            },
+            {
+              "id": "bc8f156c-75ee-4a5d-a00f-b009ea05ddea",
+              "type": "drill",
+              "face": "B",
+              "layer": "c220d09e-3f1f-4be5-8d71-bd5e56919f2b",
+              "u": 500,
+              "v": 346,
+              "depth": 12,
+              "diameter": 5
+            },
+            {
+              "id": "e7160c69-91d6-4e70-b089-0ed7866d3fd3",
+              "type": "groove",
+              "face": "B",
+              "layer": "c172dc95-f95a-4699-b18d-acc32f8f4d8d",
+              "u": 10,
+              "v": 18,
+              "depth": 10,
+              "length": 6,
+              "width": 684
+            }
+          ]
+        },
+        {
+          "id": "d0bc27e9-39ba-4bed-99f4-b38b4bdc7218",
+          "name": "Bottom",
+          "shape": "panel",
+          "material": "birch",
+          "color": "#dec49a",
+          "layer": "1cde5ccf-a51a-48aa-a076-3f3d45a7042e",
+          "x": 18,
+          "y": 0,
+          "z": 0,
+          "orientation": "horizontal",
+          "length": 564,
+          "width": 560,
+          "thickness": 18,
+          "features": []
+        },
+        {
+          "id": "d9b07eb4-1340-4035-8f7b-6348d073acb1",
+          "name": "Top",
+          "shape": "panel",
+          "material": "birch",
+          "color": "#dec49a",
+          "layer": "1cde5ccf-a51a-48aa-a076-3f3d45a7042e",
+          "x": 18,
+          "y": 702,
+          "z": 0,
+          "orientation": "horizontal",
+          "length": 564,
+          "width": 560,
+          "thickness": 18,
+          "features": []
+        },
+        {
+          "id": "4903e860-ac07-40dd-8981-f785473da7fc",
+          "name": "Shelf",
+          "shape": "panel",
+          "material": "birch",
+          "color": "#dec49a",
+          "layer": "1cde5ccf-a51a-48aa-a076-3f3d45a7042e",
+          "x": 18,
+          "y": 351,
+          "z": 20,
+          "orientation": "horizontal",
+          "length": 564,
+          "width": 540,
+          "thickness": 18,
+          "features": []
+        },
+        {
+          "id": "7072e3e0-0443-483d-9ee9-9af503d97862",
+          "name": "Back",
+          "shape": "panel",
+          "material": "birch",
+          "color": "#dec49a",
+          "layer": "1cde5ccf-a51a-48aa-a076-3f3d45a7042e",
+          "x": 8,
+          "y": 18,
+          "z": 10,
+          "orientation": "front",
+          "length": 584,
+          "width": 684,
+          "thickness": 6,
+          "features": []
+        }
+      ]
+    }
+  ],
+  "workshopProfiles": [],
+  "units": "m",
+  "name": "Studio 20 · Showroom",
+  "room": {
+    "width": 5,
+    "depth": 4,
+    "height": 2.5,
+    "outline": [
+      {
+        "x": -2.5,
+        "z": -2
+      },
+      {
+        "x": 2.5,
+        "z": -2
+      },
+      {
+        "x": 2.5,
+        "z": 2
+      },
+      {
+        "x": -2.5,
+        "z": 2
+      }
+    ],
+    "openings": [
+      {
+        "hinge": "A",
+        "swing": "in",
+        "id": "door",
+        "type": "door",
+        "wall": "west",
+        "offset": 0.35,
+        "width": 0.9,
+        "height": 2.1,
+        "sill": 0
+      },
+      {
+        "id": "window",
+        "type": "window",
+        "wall": "west",
+        "offset": 1.55,
+        "width": 1.65,
+        "height": 1.2,
+        "sill": 0.9
+      }
+    ],
+    "furniture": [
+      {
+        "id": "a05e8167-99ca-4de6-94cb-bbf56107dad2",
+        "type": "design",
+        "name": "Birch display unit",
+        "designId": "18750c3b-d0a4-44f3-9da2-054b290aa884",
+        "width": 0.6,
+        "depth": 0.56,
+        "height": 0.72,
+        "x": 0,
+        "z": -1.6,
+        "rotation": 0
+      },
+      {
+        "id": "7c58d68c-3d7b-4f23-b8d2-32397071042d",
+        "type": "cabinet",
+        "name": "Oak tower 1",
+        "width": 0.69,
+        "depth": 0.55,
+        "height": 2.1,
+        "x": -1.45,
+        "z": -1.6,
+        "rotation": 0,
+        "thickness": 0.018,
+        "shelves": 3,
+        "material": "oak",
+        "lengthAllowanceMm": 0,
+        "widthAllowanceMm": 0,
+        "stockLengthMm": 2440,
+        "stockWidthMm": 1220,
+        "stockTrimMm": 0,
+        "stockAllowRotation": true,
+        "stockKerfMm": 3
+      },
+      {
+        "columnFronts": [
+          "open"
+        ],
+        "columns": 1,
+        "id": "fb235497-e835-4495-98d1-9fe14eede735",
+        "type": "cabinet",
+        "name": "Oak tower 2",
+        "width": 0.69,
+        "depth": 0.55,
+        "height": 1.45,
+        "x": -0.75,
+        "z": -1.6,
+        "rotation": 0,
+        "thickness": 0.018,
+        "shelves": 3,
+        "material": "oak",
+        "lengthAllowanceMm": 0,
+        "widthAllowanceMm": 0,
+        "stockLengthMm": 2440,
+        "stockWidthMm": 1220,
+        "stockTrimMm": 0,
+        "stockAllowRotation": true,
+        "stockKerfMm": 3
+      },
+      {
+        "columnFronts": [
+          "open"
+        ],
+        "columns": 1,
+        "id": "fd8a872f-affe-46cd-8c0f-7c06522fc25e",
+        "type": "cabinet",
+        "name": "Oak tower 3",
+        "width": 0.69,
+        "depth": 0.55,
+        "height": 1.45,
+        "x": 0.75,
+        "z": -1.6,
+        "rotation": 0,
+        "thickness": 0.018,
+        "shelves": 3,
+        "material": "oak",
+        "lengthAllowanceMm": 0,
+        "widthAllowanceMm": 0,
+        "stockLengthMm": 2440,
+        "stockWidthMm": 1220,
+        "stockTrimMm": 0,
+        "stockAllowRotation": true,
+        "stockKerfMm": 3
+      },
+      {
+        "id": "761ec94f-661b-458b-88a8-20fd0d912f24",
+        "type": "cabinet",
+        "name": "Oak tower 4",
+        "width": 0.69,
+        "depth": 0.55,
+        "height": 2.1,
+        "x": 1.45,
+        "z": -1.6,
+        "rotation": 0,
+        "thickness": 0.018,
+        "shelves": 3,
+        "material": "oak",
+        "lengthAllowanceMm": 0,
+        "widthAllowanceMm": 0,
+        "stockLengthMm": 2440,
+        "stockWidthMm": 1220,
+        "stockTrimMm": 0,
+        "stockAllowRotation": true,
+        "stockKerfMm": 3
+      },
+      {
+        "columnFronts": [
+          "single",
+          "open",
+          "single"
+        ],
+        "columns": 3,
+        "id": "island",
+        "type": "cabinet",
+        "name": "Walnut island",
+        "width": 1.8,
+        "depth": 0.75,
+        "height": 0.9,
+        "x": 0,
+        "z": 0.5,
+        "rotation": 0,
+        "thickness": 0.018,
+        "shelves": 1,
+        "material": "walnut",
+        "lengthAllowanceMm": 0,
+        "widthAllowanceMm": 0,
+        "stockLengthMm": 2440,
+        "stockWidthMm": 1220,
+        "stockTrimMm": 0,
+        "stockAllowRotation": true,
+        "stockKerfMm": 3
+      }
+    ]
+  }
+}
