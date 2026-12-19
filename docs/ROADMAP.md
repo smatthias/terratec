@@ -1399,3 +1399,11 @@ zero independent audit errors/fixes and both nonblank PDFs. See
 Checklist: 4/18 accepted, 14 remain; percentage estimates remain frozen.
 Next: R06 controller/machine target and supported output validation. R01 choices
 remain open; the CAD engineering target is not recorded as user-confirmed.
+
+### Selected providers: Stripe sandbox and OpenAI
+
+The user confirmed Stripe sandbox and OpenAI API on 19 December 2026. R01 records these choices; R08/R09 remain open pending credentials, account/customer/tax mappings, an OpenAI model and real-provider acceptance evidence. The existing operator adapters now bound full HTTP exchanges including streamed bodies (Stripe: 15 s / 2 MiB; OpenAI: 20 s / 64 KiB), cancel failed streams and sanitize errors. Durable Stripe lost-response reconciliation remains intact.
+
+An offline provider-status command reports configuration booleans without secrets or network traffic, is included in extracted archives, and never claims live acceptance. Private environment setup and explicit operator commands are documented in PROVIDERS.md.
+
+Validation: 897 Node tests pass, including response overflow, stalled headers/body, invalid UTF-8/JSON, secret-safe errors and configuration states. Build/bundle checks and fresh archive installation, restart, replacement, offline recovery and packaged status checks pass. No acceptance count or frozen milestone estimate is increased by this preparatory batch.

@@ -2086,3 +2086,7 @@ A single circuit takes about 20 seconds. The camera moves from Overview to Inter
 The 3D presentation adds rounded cabinet edges, mounted pulls, textile finishes on the supplied lounge bench and desk chair, illustrated outdoor views and simulated daylight on the floor. These are visual treatments only. Geometry for manufacturing, dimensions and quote data remain unchanged.
 
 Run `node scripts/tour-smoke.mjs` after building to exercise the full route and controls in Chromium.
+
+### Selected external providers
+
+Stripe sandbox and OpenAI API are selected for the first billing and assisted-design integrations. Run `npm run providers:status` to check operator configuration without contacting either service or printing secret values. See [Provider configuration](docs/PROVIDERS.md) for private environment setup, source/extracted-package commands and remaining live acceptance gates.

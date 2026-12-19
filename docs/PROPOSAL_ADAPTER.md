@@ -262,7 +262,7 @@ passes. Node tests alone do not establish browser success or authenticated proof
 
 ## R09 provider scope
 
-OpenAI Responses is the candidate provider. The first server adapter accepts
+The user selected OpenAI API on 19 December 2026; OpenAI Responses is the first provider. The first server adapter accepts
 one proposed wall move of up to 0.5 m in the active room. It sends the
 operator's instruction and the active room's wall IDs and outline. The
 project name and other rooms remain local. The key and model are server

@@ -149,9 +149,9 @@ restarts it and rejects a second restore without changing the saved record.
 Browser coverage uses an isolated empty test server and verifies that the
 original reference store stays unchanged.
 
-## R08 sandbox target proposal
+## R08 selected sandbox target
 
-Stripe Invoicing is the proposed first sandbox provider. The handoff starts from
+The user selected Stripe sandbox on 19 December 2026. Stripe Invoicing is the first sandbox provider. The handoff starts from
 the existing verified accepted-quote packet. Map the saved customer ID to an
 explicit sandbox customer in the configured Stripe account. Preserve the quote
 currency and rounded minor-unit line amounts. Require explicit fixture tax
@@ -165,7 +165,7 @@ when a previous result cannot be established, reconcile before attempting
 another creation. Exercise a duplicate, a conflicting packet, a stale write
 and an interrupted handoff as part of sandbox acceptance.
 
-Provider selection and access to a test account still require confirmation.
+Provider selection is confirmed; sandbox access, customer/tax mappings and live acceptance remain pending.
 
 ### Sandbox CLI
 

@@ -1,3 +1,4 @@
+import {providerJson} from './provider-json.mjs';
 const API = 'https://api.stripe.com/v1/';
 const API_VERSION = '2024-10-28.acacia';
 const invalid = message => Object.assign(Error(message), {status: 502});
@@ -51,13 +52,10 @@ export async function connectStripeSandbox({secretKey, accountId, fetchImpl = fe
       headers['Idempotency-Key'] = operation.idempotencyKey;
       headers['Content-Type'] = 'application/x-www-form-urlencoded';
     }
-    const response = await fetchImpl(url, {
+    return providerJson(url, {
       method: operation ? 'POST' : 'GET', headers, redirect: 'error',
-      signal: AbortSignal.timeout(15000),
       ...(operation && {body: encode(operation.params)})
-    });
-    if (!response.ok) throw invalid(`Stripe sandbox request failed (HTTP ${response.status})`);
-    return response.json();
+    }, {fetchImpl,label:'Stripe sandbox',timeoutMs:15000,maxBytes:2097152}).catch(error=>{throw invalid(error.message);});
   }
 
   async function list(path, filters) {

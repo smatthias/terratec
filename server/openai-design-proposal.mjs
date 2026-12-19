@@ -1,3 +1,4 @@
+import {providerJson} from './provider-json.mjs';
 import {validateProject} from '../shared/project.mjs';
 import {activeRoomId} from '../shared/project-rooms.mjs';
 import {wallIds} from '../shared/room-topology.mjs';
@@ -29,13 +30,10 @@ export async function proposeOpenAIWallMove(project, instruction, {apiKey, model
     }
   };
 
-  let response;
-  try {
-    response = await fetchImpl('https://api.openai.com/v1/responses', {
+  const result = await providerJson('https://api.openai.com/v1/responses', {
       method: 'POST',
       redirect: 'error',
       headers: {Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json'},
-      signal: AbortSignal.timeout(20000),
       body: JSON.stringify({
         model,
         store: false,
@@ -44,20 +42,7 @@ export async function proposeOpenAIWallMove(project, instruction, {apiKey, model
         input: JSON.stringify({instruction, walls, outline: source.room.outline}),
         text: {format: {type: 'json_schema', name: 'terratec_wall_move', strict: true, schema}}
       })
-    });
-  } catch (error) {
-    if (error?.name === 'TimeoutError' || error?.name === 'AbortError') {
-      throw Error('OpenAI design proposal timed out');
-    }
-    throw Error('OpenAI design proposal request failed');
-  }
-  if (!response.ok) throw Error(`OpenAI design proposal request failed (HTTP ${response.status})`);
-  let result;
-  try {
-    result = await response.json();
-  } catch {
-    throw Error('OpenAI returned an invalid response');
-  }
+    }, {fetchImpl,label:'OpenAI design proposal',timeoutMs:20000,maxBytes:65536});
   if (result?.status !== 'completed') throw Error('OpenAI did not complete the design proposal');
   if (!Array.isArray(result.output)) throw Error('OpenAI returned an invalid response');
   const content = result.output.flatMap(item =>

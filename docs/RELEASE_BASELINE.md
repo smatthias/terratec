@@ -43,8 +43,8 @@ sufficient to start R02/R03 independently.
 | Supported OS/architecture | Ubuntu 22.04 Linux x64 with Node 22 | R13 accepted at ec30b16 for Ubuntu. Debian 13 remains a tested candidate. Any platform expansion needs its own package evidence. |
 | Additional interchange format and target application | Working engineering target: R2000 building DXF / LibreCAD 2.2.1.5; R05 scoped acceptance passed, product preference not confirmed | R01 product confirmation remains open; R05 records supported elements, units, export/read-only verification and losses. |
 | CNC controller and actual machine | User confirmed GRBL 1.1 software target on 5 December 2026; physical machine unspecified | R06 software scope accepted against pinned 1.1h parser/fixtures; R15 actual machine, limits and qualified operator. |
-| Billing provider | User input requested; generic/reference adapter already exists | R08 and its sandbox credentials/mappings. No real invoice issuance is implied. |
-| AI provider | User input requested; local producer already exists | R09 real-provider adapter and integration evidence. |
+| Billing provider | User selected Stripe sandbox on 19 December 2026; draft handoff adapter exists | R08 still needs sandbox credentials, account/customer/tax mappings and live acceptance evidence. No live invoice issuance is implied. |
+| AI provider | User selected OpenAI API on 19 December 2026; Responses wall-move adapter exists | R09 still needs a server-side API key, selected model and real-provider smoke evidence. |
 | TerraFlux scenario and receiver commit | Closed 6 × 4 m water-storage fixture on TerraFlux Physics 8fbe639 | R10 and R11 accepted at ec038a3 for the source-checkout CLI; see [receiver scope](R10_VALIDATION.md). |
 | Supported old-release compatibility window | Pre-R07 commit 8777a6c is the oldest validated source | R12 accepted through c40693c for retained container sample data and the old-runtime history fixture. R17 reruns the scoped checks. |
 | Resource model and workshop pilot | Local single-process scheduling accepted in R07. Live pilot ownership and access remain open. | R16; existing sheet-capacity planning remains supported. |
@@ -67,4 +67,4 @@ physical machine trial now; R15 remains a separate gate.
 **R05 is accepted** for the scoped working target; see [R05_ACCEPTANCE.md](R05_ACCEPTANCE.md).
 **R06 is accepted** for the user-confirmed GRBL software scope; see [R06_ACCEPTANCE.md](R06_ACCEPTANCE.md).
 **R07 is accepted** for local resource scheduling; see [R07_VALIDATION.md](R07_VALIDATION.md).
-Next: **R08**, select a sandbox billing provider and confirm access. R01 remains in progress.
+Next: **R08/R09**, configure the selected Stripe sandbox and OpenAI providers and record live evidence. R01 remains in progress.
