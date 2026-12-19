@@ -9,7 +9,7 @@
     "dev": "vite --host 127.0.0.1",
     "api": "node server/index.mjs",
     "build": "vite build",
-    "pretest": "node scripts/check-test-setup.mjs",
+    "pretest": "node scripts/check-finish-plan.mjs && node scripts/check-test-setup.mjs",
     "test": "node --test server/*.test.mjs src/*.test.mjs shared/*.test.mjs",
     "test:browser": "node scripts/browser-smoke.mjs",
     "test:browser:install": "playwright install --with-deps chromium",
@@ -39,7 +39,8 @@
     "check:wall-cost": "node scripts/check-wall-cost.mjs",
     "check:wall-plan": "node scripts/check-wall-plan.mjs",
     "check:receipt": "node scripts/check-design-receipt.mjs",
-    "check:native-bundle": "node scripts/check-native-bundle.mjs"
+    "check:native-bundle": "node scripts/check-native-bundle.mjs",
+    "check:finish-plan": "node scripts/check-finish-plan.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "5.3.0",

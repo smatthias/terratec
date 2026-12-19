@@ -47,7 +47,7 @@ increment a milestone unless they close an agreed exit criterion.
 
 ## Numbered completion packages
 
-R01 is **In progress**, R02–R06 are **Accepted**, and all other rows are **Open**. Dependency numbers identify prerequisites, not task duration.
+R01 is **In progress**; R02–R07 and R10–R14 are **Accepted**; R08–R09 and R15–R18 are **Open**. Dependency numbers identify prerequisites, not task duration.
 Where a provider, format or machine is unspecified, R01 must name it before that
 implementation starts; arbitrary choices must not silently expand the product scope.
 

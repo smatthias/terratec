@@ -2,7 +2,7 @@
 
 Overall: **approximately 95% — inherited planning estimate, not a validated remaining-effort estimate**. The audit found stale gap descriptions and major unclosed integrations. Freeze these percentages until R01 establishes the acceptance baseline in [FINISH_CHECKLIST.md](FINISH_CHECKLIST.md).
 
-**Finish plan: 18 work packages total, 3/18 accepted, 15 remaining.** This counter measures final acceptance, not absence of implemented functionality. A package can span several development batches.
+**Finish plan: 18 work packages total, 11/18 accepted, 7 remaining.** This counter measures final acceptance, not absence of implemented functionality. A package can span several development batches. The current counter is checked by `npm run check:finish-plan` before Node tests. See [the reporting and regression checkpoint](BATCH_VALIDATION_2026-12-19.md).
 
 | Milestone | Done | Current capability / improvement | Next step |
 | --- | ---: | --- | --- |
