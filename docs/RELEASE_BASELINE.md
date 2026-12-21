@@ -36,7 +36,22 @@ sufficient to start R02/R03 independently.
 | [TerraFlux model](../fixtures/terraflux/model-v1.json), [native reference](../fixtures/terraflux/native-render-osmesa-reference.json) | R10 receiver baseline | Retain parser/render provenance. These are rendering evidence, not physical simulation acceptance. |
 | Existing packaged-browser and source-browser scripts | Regression envelope | Retain prior scenarios and add named missing acceptance cases; one final source revision must pass the complete matrix in R17. |
 
-## Decisions still required before full R01 acceptance
+## Release scope decisions
+
+[release-scope.json](release-scope.json) records the current choices. Run
+`node scripts/check-finish-plan.mjs --scope` to print all decisions and return
+a nonzero status while any remain unresolved. The nine entries cover platform,
+format and reader, controller, physical machine, billing, assisted design,
+physics, compatibility and pilot ownership. Each entry counts once. The existing
+fixture register, runtime budgets and exclusions still apply.
+
+Use null for an unresolved entry. Record the selected DXF format and reader,
+an actual machine model or asset ID, and the accountable pilot team or owner
+alias when confirmed. Keep credentials and personal contact information out
+of this file. Update the table and review the scope before changing R01 in the
+checklist. A filled register alone grants no acceptance.
+
+## Evidence and remaining work
 
 | Target | Current state | Work blocked until selected |
 | --- | --- | --- |
@@ -67,4 +82,8 @@ physical machine trial now; R15 remains a separate gate.
 **R05 is accepted** for the scoped working target; see [R05_ACCEPTANCE.md](R05_ACCEPTANCE.md).
 **R06 is accepted** for the user-confirmed GRBL software scope; see [R06_ACCEPTANCE.md](R06_ACCEPTANCE.md).
 **R07 is accepted** for local resource scheduling; see [R07_VALIDATION.md](R07_VALIDATION.md).
-Next: **R08/R09**, configure the selected Stripe sandbox and OpenAI providers and record live evidence. R01 remains in progress.
+
+For R08 and R09 follow the [provider checks](PROVIDERS.md). For R15 use the
+[offline comparison](GRBL_DRY_RUN.md) before collecting operator evidence.
+R16 requires the workshop owner to coordinate the pilot and retain exceptions
+and reconciliation records. Scope confirmation and trial results are separate.

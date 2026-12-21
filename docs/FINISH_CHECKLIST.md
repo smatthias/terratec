@@ -87,4 +87,12 @@ implementation starts; arbitrary choices must not silently expand the product sc
   They require separately scoped work. The existing release-readiness 100% covers
   only the previously completed local Linux delivery scope, not R18 product acceptance.
 
-**Next: R08/R09 — configure the selected Stripe sandbox and OpenAI providers and record live acceptance. R01 external target choices remain open; R15 retains physical-machine verification.**
+## Current reporting
+
+Use `node scripts/check-finish-plan.mjs --board` for engineering updates alongside
+formal acceptance. Use `--html` for a filterable offline snapshot or `--dashboard`
+for structured output. The default JSON stays compatible with existing checks.
+The [scope register](RELEASE_BASELINE.md) tracks R01 choices independently.
+R08, R09 and R15 require external evidence. R16 waits on R08 and R15, and R17
+waits on all of R02 through R16. R18 requires scope and regression review plus
+explicit approval to publish.

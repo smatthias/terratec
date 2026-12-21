@@ -1,0 +1,11 @@
+{
+  "platform": "Ubuntu 22.04 x64 · Node 22",
+  "interchange": null,
+  "controller": "GRBL 1.1",
+  "machine": null,
+  "billing": "Stripe sandbox",
+  "assistedDesign": "OpenAI Responses",
+  "physics": "TerraFlux 8fbe639 · closed 6 × 4 m water storage",
+  "compatibility": "Pre-R07 8777a6c",
+  "pilotOwner": null
+}

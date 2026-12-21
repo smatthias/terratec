@@ -1,3 +1,4 @@
+import {dashboard,board,html} from './acceptance-dashboard.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
@@ -21,13 +22,18 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const root=new URL('../docs/',import.meta.url);
   const [checklist,roadmap]=await Promise.all(['FINISH_CHECKLIST.md','ROADMAP.md'].map(f=>readFile(new URL(f,root),'utf8')));
   const plan=checkFinishPlan(checklist,roadmap);
-  if(process.argv.includes('--board')){
-    const icons={accepted:'🟩','in-progress':'🟨',open:'⬜'};
-    const labels=new Map([...checklist.matchAll(/^\| (R\d{2}) \| ([^|]+) \|/gm)]
-      .map(([,id,title])=>[id,title.trim().replace(/^(Accepted|In progress) — /,'')]));
-    console.log(plan.accepted+'/'+plan.total+' accepted ('+plan.acceptancePercent+'%)');
-    console.log(plan.packages.map(row=>icons[row.status]).join(''));
-    console.log('🟩 Accepted   🟨 In progress   ⬜ Open');
-    for(const row of plan.packages)console.log(icons[row.status],row.id,labels.get(row.id));
-  }else console.log(JSON.stringify(plan,null,2));
+  const data=dashboard(plan,JSON.parse(await readFile(new URL('release-scope.json',root),'utf8')));
+  const args=process.argv.slice(2);
+  if(args.length>1)throw Error('Choose a single format');
+  switch(args[0]){
+    case undefined: console.log(JSON.stringify(plan,null,2));break;
+    case '--board': console.log(board(data));break;
+    case '--dashboard': console.log(JSON.stringify(data,null,2));break;
+    case '--html': console.log(html(data));break;
+    case '--scope':
+      console.log(JSON.stringify({decisions:data.decisions,pending:data.pending},null,2));
+      if(data.pending.length)process.exitCode=1;
+      break;
+    default: throw Error('Expected --board, --dashboard, --html or --scope');
+  }
 }
