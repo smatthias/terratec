@@ -1542,6 +1542,25 @@ assert.deepEqual(await snapshot(),before);
   await page.getByRole('button',{name:'Undo',exact:true}).click();
   // ---- Furniture designer: the lazy designer and CAM export chunks load; a Fanuc program downloads.
   await page.getByRole('button',{name:'Furniture designer',exact:true}).click();
+  {
+    const toggle=page.getByRole('button',{name:'Parametric cabinet',exact:true});
+    await toggle.click();
+    const generator=page.getByRole('region',{name:'Parametric cabinet',exact:true});
+    const preview=generator.getByTestId('cabinet-preview');
+    await preview.filter({hasText:'24 panels · 16 holes · €305.40'}).waitFor();
+    const plan=await downloadText(generator,'Export cabinet plan');
+    assert.equal(JSON.parse(plan).estimate.totalCents,30540);
+    await generator.getByLabel('Pull spacing').selectOption({label:'Single knob'});
+    await preview.filter({hasText:'12 holes'}).waitFor();
+    await generator.getByLabel('Sheet length (mm)',{exact:true}).fill('120');
+    await generator.getByRole('alert').filter({hasText:'exceeds sheet stock'}).waitFor();
+    assert.equal(await generator.getByRole('button',{name:'Create editable cabinet'}).count(),0);
+    await generator.getByLabel('Load cabinet plan').setInputFiles({
+      name:'plan.json',mimeType:'application/json',buffer:Buffer.from(plan)
+    });
+    await preview.filter({hasText:'24 panels · 16 holes'}).waitFor();
+    await toggle.click();
+  }
   await page.getByRole('button',{name:'New box carcass',exact:true}).click();await page.locator('footer').getByText('Box carcass design created',{exact:false}).waitFor();
   await page.getByText('Machine limits',{exact:true}).click();
   await page.getByLabel('Enforce machine limits',{exact:true}).check();await page.locator('footer').getByText('CAM settings updated',{exact:true}).waitFor();

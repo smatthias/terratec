@@ -11,6 +11,7 @@ const names=['Release scope','Workspace and furniture','Solver and geometry','Bu
   'Physical CNC trial','Workshop pilot','Integrated regression','Release and publication'];
 const work={
   R01:['Decision register and scope validation','Review the release scope'],
+  R02:['Added after baseline acceptance · parametric cabinet generator, fittings and cost preview',''],
   R08:['Draft recovery and replay · 69a74e1','Record a sandbox run with customer and tax mappings'],
   R09:['Proposal and receipt verification · 937db2a','Retain a real model run and reviewed editor receipt'],
   R15:['24 NC variants and interruption checks · a4dcf49','Obtain an authorized operator trial and record the result'],

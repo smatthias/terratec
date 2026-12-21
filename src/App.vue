@@ -498,9 +498,14 @@ function placeDesign(designId) {
 const focusDesignId=ref(null);
 function openDesign(designId) {focusDesignId.value=null;setPerspective('designer');focusDesignId.value=designId;}
 // Designs are project data; returns an error message instead of throwing.
-function applyDesigns(furnitureDesigns) {
+function applyDesigns(furnitureDesigns,checkSize=false) {
   if(previewing.value) return PREVIEW_MESSAGE;
-  try {project.value=validateProject({...project.value,schemaVersion:Math.max(9,project.value.schemaVersion),furnitureDesigns});return null;}
+  try {
+    const next=validateProject({...project.value,schemaVersion:Math.max(9,project.value.schemaVersion),furnitureDesigns});
+    if(checkSize)serializeProjectJson(next);
+    project.value=next;
+    return null;
+  }
   catch(error) {return error.message;}
 }
 const projectBytes=computed(()=>{try {return new TextEncoder().encode(serializeProjectJson(project.value)).length;} catch {return MAX_PROJECT_BYTES+1;}});

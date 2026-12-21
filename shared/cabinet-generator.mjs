@@ -1,0 +1,129 @@
+import {defaultLayers,validateDesign} from './furniture-design-edit.mjs';
+import {isWood} from './materials.mjs';
+import {packPanels} from './nesting.mjs';
+import {camPlan} from './design-cam.mjs';
+
+export const rateLabels={sheet:'Sheet',edge:'Edging per metre',hinge:'Hinge',slide:'Slide pair',pull:'Pull or knob',pin:'Shelf pin'};
+export function cabinetRecipe(){
+  return {name:'Storage cabinet',width:1000,height:840,depth:540,thickness:18,material:'birch',
+    edge:1,pitch:96,clearance:13,stockLengthMm:2440,stockWidthMm:1220,
+    bays:[{kind:'single',count:2,weight:1},{kind:'drawers',count:3,weight:1}],
+    rates:{sheet:65,edge:1.5,hinge:4,slide:22,pull:6,pin:0.25}};
+}
+function range(n,min,max,label){
+  if(!Number.isFinite(n)||n<min||n>max)throw Error(label+' must be '+min+'–'+max);
+}
+function requireFields(value,keys){
+  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length!==keys.length||
+      !keys.every(key=>Object.hasOwn(value,key)))throw Error('Missing or unknown cabinet plan fields');
+}
+export function generateCabinet(recipe,id='preview'){
+  requireFields(recipe,Object.keys(cabinetRecipe()));
+  const {name,width:w,height:h,depth:d,thickness:t,edge,pitch,clearance,bays,rates,material,stockLengthMm,stockWidthMm}=recipe;
+  range(w,250,3000,'Width');range(h,300,2800,'Height');range(d,220,1100,'Depth');
+  range(t,15,25,'Thickness');range(edge,0,3,'Edging');range(clearance,5,30,'Slide space per side');
+  if(![0,96,128,160].includes(pitch)||!isWood(material))throw Error('Choose a supported pull and panel material');
+  if(!Array.isArray(bays)||!bays.length||bays.length>6)throw Error('Choose 1–6 bays');
+  for(const bay of bays){
+    requireFields(bay,['kind','weight','count']);
+    if(!['open','single','double','drawers'].includes(bay.kind)||!Number.isInteger(bay.count))
+      throw Error('Choose a bay type and whole shelf or drawer count');
+    range(bay.count,bay.kind==='drawers'?1:0,bay.kind==='drawers'?6:10,'Bay count');
+    range(bay.weight,1,10,'Relative width');
+  }
+  requireFields(rates,Object.keys(rateLabels));
+  for(const key of Object.keys(rateLabels))range(rates[key],0,100000,rateLabels[key]);
+  let serial=0;
+  const makeId=()=>'g'+(++serial);
+  const layers=defaultLayers(makeId),parts=[],edges=[],fronts=[];
+  const qty={sheet:0,edge:0,hinge:0,slide:0,pull:0,pin:0};
+  const panel=(name,orientation,x,y,z,length,width)=>{
+    const part={id:makeId(),name,shape:'panel',orientation,x,y,z,length,width,thickness:t,
+      material,layer:layers.find(l=>l.operation==='profile').id,features:[]};
+    parts.push(part);
+    return part;
+  };
+  const hole=(p,face,u,v,depth)=>p.features.push({id:makeId(),type:'drill',face,
+    layer:layers.find(l=>l.operation==='drill').id,u,v,diameter:5,depth});
+  function front(label,x,y,width,height,hand){
+    const a=width-2*edge,b=height-2*edge;
+    if(Math.min(a,b)<60||(hand?b:a)<pitch+32)throw Error(label+' is too small for this pull spacing');
+    const p=panel(label,'front',x+edge,y+edge,d-t,a,b);
+    fronts.push({x,y,width,height});
+    if(edge){
+      qty.edge+=2*(width+height)/1000;
+      edges.push({panel:p.id,finishedWidth:width,finishedHeight:height,edges:4});
+    }
+    const u=hand?(hand==='left'?a-30:30):a/2;
+    for(const delta of pitch?[-pitch/2,pitch/2]:[0])hole(p,'A',u+(hand?0:delta),b/2+(hand?delta:0),t);
+    qty.pull++;
+    if(hand)qty.hinge+=2;
+  }
+  const inner=h-2*t,usable=w-t*(bays.length+1),total=bays.reduce((n,b)=>n+b.weight,0);
+  const bayWidths=bays.map(b=>usable*b.weight/total);
+  if(bayWidths.some(v=>v<160))throw Error('Each bay needs 160 mm clear width');
+  const sides=[panel('Left side','side',0,0,0,d,h)];
+  let x=t;
+  for(let i=0;i<bays.length-1;i++){
+    x+=bayWidths[i];
+    sides.push(panel('Divider '+(i+1),'side',x,t,t,d-2*t,inner));
+    x+=t;
+  }
+  sides.push(panel('Right side','side',w-t,0,0,d,h));
+  panel('Bottom','horizontal',t,0,0,w-2*t,d);
+  panel('Top','horizontal',t,h-t,0,w-2*t,d);
+  panel('Back','front',t,t,0,w-2*t,inner);
+  x=t;
+  const layout=[];
+  bays.forEach(({kind,count},i)=>{
+    const width=bayWidths[i],label='Bay '+(i+1)+' ';
+    layout.push({x,width});
+    if(kind==='drawers'){
+      const step=inner/count,box=width-2*clearance,run=d-2*t-15;
+      if(step<2*t+55||box-2*t<60)throw Error(label+'has insufficient drawer clearance');
+      for(let j=0;j<count;j++){
+        const prefix=label+'drawer '+(j+1)+' ',y=t+step*j,left=x+clearance;
+        const wall=step-t-24;
+        front(prefix+'front',x+2,y+2,width-4,step-4,null);
+        panel(prefix+'base','horizontal',left,y+10,t+15,box,run);
+        for(const [side,offset] of [['left',0],['right',box-t]])
+          panel(prefix+side,'side',left+offset,y+10+t,t+15,run,wall);
+        panel(prefix+'back','front',left+t,y+10+t,t+15,box-2*t,wall);
+        qty.slide++;
+      }
+    }else{
+      const gap=(inner-count*t)/(count+1);
+      if(gap<45)throw Error(label+'has insufficient shelf clearance');
+      for(let j=0;j<count;j++){
+        const y=t+gap+j*(gap+t);
+        panel(label+'shelf '+(j+1),'horizontal',x+1,y,t+2,width-2,d-2*t-4);
+        for(const [side,face] of [[sides[i],'A'],[sides[i+1],'B']])
+          for(const z of [t+40,d-t-40]){
+            hole(side,face,z-side.z,y-2.5-side.y,Math.floor((t-3)/2));
+            qty.pin++;
+          }
+      }
+      const leaves=kind==='open'?0:kind==='single'?1:2;
+      for(let n=0;n<leaves;n++)front(label+'door '+(n+1),x+2+n*width/leaves,t+2,width/leaves-4,inner-4,n?'right':'left');
+    }
+    x+=width+t;
+  });
+  const design=validateDesign({id,name,parts,layers,stock:{stockLengthMm,stockWidthMm}});
+  const nesting=packPanels(design.parts,design.stock);
+  if(nesting.unplaced.length)throw Error(nesting.unplaced[0].name+' exceeds sheet stock');
+  const cam=camPlan(design);
+  if(!cam.ready)throw Error(cam.issues.find(i=>i.severity==='error')?.message??'CAM checks failed');
+  qty.sheet=nesting.sheets.length;
+  const costs=Object.keys(rateLabels).map(key=>({key,quantity:qty[key],cents:Math.round(qty[key]*Math.round(rates[key]*100))}));
+  return {design,layout,fronts,edges,costs,totalCents:costs.reduce((sum,c)=>sum+c.cents,0),
+    holes:parts.reduce((sum,p)=>sum+p.features.length,0),warnings:cam.issues.map(i=>i.message)};
+}
+
+export function parseCabinetPlan(text){
+  if(typeof text!=='string'||new TextEncoder().encode(text).length>32768)throw Error('Cabinet plan exceeds 32 KiB');
+  const data=JSON.parse(text);
+  if(data?.format!=='terratec-cabinet-plan'||data.version!==1)throw Error('Unsupported cabinet plan');
+  // Only accept the inputs. Always regenerate the estimate and geometry.
+  generateCabinet(data.recipe);
+  return data.recipe;
+}

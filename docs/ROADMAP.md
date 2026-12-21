@@ -1466,3 +1466,29 @@ Export the sheet before clearing browser data or changing devices. Inspection
 notes are outside job backups, unauthenticated and unsuitable for concurrent
 editing. They never authorize machine action or change fulfilment. R16 still
 requires a real workshop pilot with reconciliation and recovery evidence.
+
+### Parametric cabinet generator
+
+In Furniture designer, open Parametric cabinet. Choose the overall dimensions,
+board and sheet stock. Divide the clear width across one to six bays using
+relative weights. Each bay can have adjustable shelves behind an open, single
+or double front, or a stack of one to six drawers. Each drawer has a base,
+two sides, a back and a front. Slide clearance is per side.
+
+The live elevation shows finished fronts. The generated design stores panel
+cores, with front edging deducted on four sides. The estimate uses the nested
+sheet count and editable EUR rates for sheets, edging and hardware. It assumes
+two hinges per door and one slide pair per drawer. Rates are illustrative and
+independent of saved quotes. Labour, tax and other fittings are excluded.
+
+Export the JSON plan to preserve generator inputs and the edge schedule.
+Loading it recomputes geometry, nesting and costs. Creating a design commits
+an independent editable copy after project size validation. Later edits to the
+copy do not change the plan. Pull spacing produces one or two through holes per
+front. Shelf-pin drilling uses blind holes on the corresponding inside faces.
+All holes use a nominal 5 mm diameter. Hinge and slide drilling, attachment
+joinery and motion clearance are outside this template. Review the fitting
+specifications, assembly and machine setup before manufacturing.
+
+This extends the R02 workspace after its scoped acceptance. It adds no release
+gate and does not establish physical machine or workshop acceptance.

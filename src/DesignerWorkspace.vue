@@ -26,6 +26,8 @@ import {studioLights} from './studio-light.js';
 // The drilling bench loads when first opened.
 const DrillingBench=defineAsyncComponent(()=>import('./DrillingBench.vue'));
 const CuttingBench=defineAsyncComponent(()=>import('./CuttingBench.vue'));
+const CabinetGenerator=defineAsyncComponent(()=>import('./CabinetGenerator.vue'));
+const generatorOpen=ref(false);
 const Workbench=defineAsyncComponent(()=>import('./Workbench.vue'));
 const CncMachine=defineAsyncComponent(()=>import('./CncMachine.vue'));
 
@@ -85,8 +87,8 @@ const clickPart=(event,partId)=>event.shiftKey||event.ctrlKey||event.metaKey?tog
 const histories=ref(new Map());
 watch(()=>props.workspaceKey,()=>{histories.value=new Map();});
 const history=computed(()=>design.value?histories.value.get(design.value.id)??null:null);
-function replaceDesigns(list,text) {
-  const error=props.applyDesigns(list);
+function replaceDesigns(list,text,checkSize=false) {
+  const error=props.applyDesigns(list,checkSize);
   if(error) {say(error);formKey.value++;return false;}
   say(text);return true;
 }
@@ -110,7 +112,7 @@ function travel(direction) {
 }
 
 // ---- Design list (project data, not part of a design's own history)
-function addDesign(next,text) {if(replaceDesigns([...props.designs,next],text)) {activeId.value=next.id;fitSoon();}}
+function addDesign(next,text,checkSize=false) {if(replaceDesigns([...props.designs,next],text,checkSize)) {activeId.value=next.id;fitSoon();}}
 function newDesign(template) {
   try {addDesign(D.createDesign({id:makeId(),name:template==='box'?'Box carcass':'New design',template,makeId}),template==='box'?'Box carcass design created':'Design created');}
   catch(error) {say(error.message);}
@@ -443,6 +445,8 @@ onBeforeUnmount(()=>{
         <p class="eyebrow">FURNITURE DESIGNER</p>
         <label v-if="designs.length">Furniture design<select :value="activeId" aria-label="Furniture design" @change="activeId=$event.target.value"><option v-for="d in designs" :key="d.id" :value="d.id">{{ d.name }}</option></select></label>
         <div class="design-row"><button @click="newDesign('empty')">New empty design</button><button @click="newDesign('box')">New box carcass</button></div>
+        <button :aria-expanded="generatorOpen" @click="generatorOpen=!generatorOpen">Parametric cabinet</button>
+        <CabinetGenerator v-if="generatorOpen" :key="workspaceKey" @create="addDesign($event,'Cabinet design created',true)"/>
         <button :disabled="!cabinet" :title="cabinet?'Convert '+cabinet.name:'Select a cabinet in the room first'" @click="fromCabinet">Design from selected cabinet</button>
         <template v-if="design">
           <label>Design name<input :key="formKey+design.id" :value="design.name" maxlength="60" @change="rename"></label>
