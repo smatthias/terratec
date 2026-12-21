@@ -1415,3 +1415,11 @@ The operator CLI now checks OpenAI proposals through source-bound review, stale-
 These reports are local observations with acceptanceComplete:false. OpenAI editor application/receipt evidence and live Stripe interruption-recovery evidence still require separate operator acceptance; no finish package is closed by fixture-injected results.
 
 Validation: 902 Node tests cover the existing suite plus detached workflow, stale/replay/remote-drift guards, explicit CLI gating, bounded input and a successful/refused CLI flow using an injected provider. Build/bundle and fresh extracted-package installation/restart/replacement/offline recovery and packaged command help pass. No provider credentials are configured here; real-provider execution remains the next action.
+
+### Stripe sandbox interruption rehearsal
+
+The optional stripe-recovery check simulates a lost invoice response, verifies
+the persisted pending operation and requires the same remote invoice before
+creating items. It reuses the totals and replay checks. Fixture tests cover
+recovery, refusal of existing quotes, unresolved identity, transport failures
+and CLI gating. R08 remains open pending sandbox execution and operator review.

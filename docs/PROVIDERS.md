@@ -97,3 +97,25 @@ proof of live interruption recovery; collect that evidence separately.
 Both reports contain `acceptanceComplete:false`. They are local observations, not
 signed provider attestations, and a fixture-injected test report is not live
 provider evidence. Only a reviewed acceptance record can close R08 or R09.
+
+### Rehearse a lost Stripe invoice response
+
+Use a fresh synthetic quote, a sandbox customer and a single operator. Confirm
+revision 0 in the local preview. This command creates a sandbox draft and items.
+It leaves the draft in Stripe for review.
+
+```sh
+node --env-file=/private/path/terratec.env scripts/check-provider-workflow.mjs stripe-recovery packet.json mapping.json 0 --run-provider > stripe-recovery.json
+```
+
+The check refuses an existing local record or a matching remote quote. After
+Stripe returns the invoice it deliberately drops the response before the store
+records the ID. It reopens the pending record and requires the lookup to return
+that same ID before adding items. It then verifies totals and completed replay.
+This simulates response loss within one process. It does not kill the process.
+
+If the command fails after a write, keep the data directory and inspect the
+sandbox and local preview. Reconcile any uncertain operation before resuming
+with the ordinary `stripe` command and current revision. Never delete the record
+to reset the check. Retain the report and compare its invoice ID and amounts
+against Stripe for operator review. Acceptance remains open.

@@ -50,3 +50,49 @@ export async function checkStripeReplay(plan,{dataDir,receiver,expectedRevision}
     expected:plan.expected,remoteDraftRechecked:true,persistedRecordVerified:true,replayCreateCalls:creates-beforeReplay,
     remaining:['live interrupted-handoff recovery evidence','operator acceptance']};
 }
+
+// Drop one successful response at the store boundary. The receiver still
+// performs the real sandbox write, so only use an unused synthetic quote.
+export async function checkStripeRecovery(plan,{dataDir,receiver,expectedRevision}){
+  if(receiver.accountId!==plan.accountId||receiver.livemode!==false)
+    throw Error('Receiver must match the selected Stripe sandbox account');
+  const store=stripeDraftHandoffs(dataDir);
+  if(expectedRevision!==0||(await store.read(plan)).revision!==0)
+    throw Error('Recovery check requires a fresh quote at revision 0');
+  if(await receiver.find('invoice',plan.invoice))
+    throw Error('Recovery check requires an unused Stripe quote key');
+
+  const interrupted=Error('Simulated lost invoice response');
+  let createdId;
+  const dropping={...receiver,async createInvoice(request){
+    const invoice=await receiver.createInvoice(request);
+    if(invoice?.livemode!==false||!/^in_[a-zA-Z0-9]+$/.test(invoice.id))
+      throw Error('Unexpected sandbox invoice response. Reconcile before retrying.');
+    createdId=invoice.id;
+    throw interrupted;
+  }};
+  try{
+    await store.handoff(plan,dropping,{expectedRevision});
+    throw Error('Expected invoice interruption did not occur');
+  }catch(error){
+    if(error!==interrupted)throw error;
+  }
+
+  const pending=await stripeDraftHandoffs(dataDir).read(plan);
+  if(pending.revision!==1||pending.pendingOperation!=='invoice'||pending.invoiceId!==null||
+      pending.complete||pending.itemIds.length)throw Error('Unexpected interrupted handoff state');
+  const recovering={...receiver,
+    async createInvoice(){throw Error('Recovery attempted a second invoice creation');},
+    async find(operation,request){
+      const found=await receiver.find(operation,request);
+      if(operation!=='invoice'||found?.id!==createdId)
+        throw Error('Lost invoice could not be matched. Reconcile the pending sandbox draft before retrying.');
+      return found;
+    }
+  };
+  const report=await checkStripeReplay(plan,{dataDir,receiver:recovering,expectedRevision:pending.revision});
+  if(report.invoiceId!==createdId)throw Error('Recovered invoice identity changed');
+  return {...report,scope:'simulated invoice response loss, persisted recovery and completed replay',
+    simulatedResponseLoss:true,pendingRevision:pending.revision,recoveredSameInvoice:true,
+    remaining:['operator review of sandbox recovery evidence','operator acceptance']};
+}
