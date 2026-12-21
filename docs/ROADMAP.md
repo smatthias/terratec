@@ -1423,3 +1423,10 @@ the persisted pending operation and requires the same remote invoice before
 creating items. It reuses the totals and replay checks. Fixture tests cover
 recovery, refusal of existing quotes, unresolved identity, transport failures
 and CLI gating. R08 remains open pending sandbox execution and operator review.
+
+### OpenAI editor receipt verification
+
+The provider check can retain its exact proposal and report for explicit editor
+review, preview and application. Offline verification binds the exported receipt
+and both projects to that run. Browser smoke coverage now includes an injected
+OpenAI response. R09 remains open for real provider execution and operator review.

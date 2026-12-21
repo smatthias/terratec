@@ -69,3 +69,68 @@ test('recovery CLI requires revision zero, explicit execution and configured cre
     assert.match(r.stderr,args.length===2&&args[0]==='0'?/Configure TERRATEC_STRIPE/:/--run-provider/);
   }
 });
+
+import {prepareOpenAIRun,verifyOpenAIApplication} from './provider-acceptance.mjs';
+import {createDesignReceipt} from '../shared/design-receipt.mjs';
+import {prepareDesignCommands,applyPreparedDesignCommands} from '../shared/design-commands.mjs';
+import {validateProject} from '../shared/project.mjs';
+
+async function applyFixture(project,adapter){
+  const commands=JSON.stringify(JSON.parse(adapter).proposal.request);
+  const preview=prepareDesignCommands(project,commands);
+  const result=applyPreparedDesignCommands(project,preview);
+  const receipt=await createDesignReceipt(project,commands,result,adapter);
+  return {result,receipt,commands};
+}
+
+test('OpenAI application requires the exact provider archive, source, result and reviewed receipt',async()=>{
+  const project=validateProject(source());
+  const {adapter,report}=await prepareOpenAIRun(project,'Move north',config);
+  const {result,receipt,commands}=await applyFixture(project,adapter);
+  const check=(changes={})=>verifyOpenAIApplication(project,result,receipt,adapter,{...report,...changes});
+  const evidence=await check();
+  assert.equal(evidence.receiptSha256,JSON.parse(receipt).receiptSha256);
+  assert.equal(evidence.archiveStatus,'verified');
+  assert.equal(evidence.acceptanceComplete,false);
+  for(const field of ['adapterSha256','sourceSha256','resultSha256','provider','status','detachedUndoRedo','staleSourceRejected','sourceUnchanged'])
+    await assert.rejects(check({[field]:null}),/does not match/);
+  const other=await prepareOpenAIRun(project,'Move north',{...config,model:'other-model'});
+  await assert.rejects(verifyOpenAIApplication(project,result,receipt,other.adapter,other.report),/archive identity/);
+  await assert.rejects(verifyOpenAIApplication({...project,name:'Changed'},result,receipt,adapter,report),/source/);
+  await assert.rejects(verifyOpenAIApplication(project,project,receipt,adapter,report),/result/);
+  const local=await createDesignReceipt(project,commands,result);
+  await assert.rejects(verifyOpenAIApplication(project,result,local,adapter,report),/local-draft/);
+});
+
+test('operator saves one private proposal and verifies the retained receipt offline',async t=>{
+  const dir=await mkdtemp(join(tmpdir(),'openai-run-'));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  const project=validateProject(source()),file=join(dir,'source.json'),mock=join(dir,'fixture.mjs');
+  const runDir=join(dir,'run'),output=join(dir,'result.json'),proof=join(dir,'receipt.json');
+  await writeFile(file,JSON.stringify(project));
+  await writeFile(mock,'globalThis.fetch='+config.fetchImpl.toString()+';');
+  const cli='scripts/check-provider-workflow.mjs';
+  const save=(...args)=>spawnSync(process.execPath,['--import',mock,cli,'openai',file,'Move north','--save-run',runDir,...args],
+    {encoding:'utf8',env:{...process.env,TERRATEC_OPENAI_API_KEY:config.apiKey,TERRATEC_OPENAI_MODEL:config.model}});
+  assert.equal(save().status,1);
+  const saved=save('--run-provider');
+  assert.equal(saved.status,0,saved.stderr);
+  const adapter=await readFile(join(runDir,'proposal.json'),'utf8');
+  const report=await readFile(join(runDir,'check.json'),'utf8');
+  assert.deepEqual(JSON.parse(report),JSON.parse(saved.stdout));
+  assert.ok(!(adapter+report).includes(config.apiKey));
+  assert.equal(save('--run-provider').status,1);
+  assert.equal(await readFile(join(runDir,'proposal.json'),'utf8'),adapter);
+  const {result,receipt}=await applyFixture(project,adapter);
+  await writeFile(output,JSON.stringify(result));
+  await writeFile(proof,receipt);
+  const verify=()=>spawnSync(process.execPath,[cli,'openai-receipt',file,output,proof,runDir],{encoding:'utf8',env:{}});
+  const verified=verify();
+  assert.equal(verified.status,0,verified.stderr);
+  assert.equal(JSON.parse(verified.stdout).receiptSha256,JSON.parse(receipt).receiptSha256);
+  await writeFile(join(runDir,'check.json'),' '.repeat(16385));
+  const oversized=verify();
+  assert.equal(oversized.status,1);
+  assert.match(oversized.stderr,/size limit/);
+  assert.equal(oversized.stdout,'');
+});

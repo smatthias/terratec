@@ -1,4 +1,5 @@
 import {proposeOpenAIWallMove} from './openai-design-proposal.mjs';
+import {verifyDesignReceipt} from '../shared/design-receipt.mjs';
 import {reviewDesignProposal} from '../shared/proposal-adapter.mjs';
 import {prepareDesignCommands,applyPreparedDesignCommands} from '../shared/design-commands.mjs';
 import {createHistory,commitHistory} from '../shared/history.mjs';
@@ -8,6 +9,10 @@ import {validateProject} from '../shared/project.mjs';
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 
 export async function checkOpenAIWorkflow(project,instruction,config){
+  return (await prepareOpenAIRun(project,instruction,config)).report;
+}
+
+export async function prepareOpenAIRun(project,instruction,config){
   const original=JSON.stringify(project),source=validateProject(structuredClone(project));
   const adapter=await proposeOpenAIWallMove(source,instruction,config);
   const review=await reviewDesignProposal(source,adapter);
@@ -20,13 +25,34 @@ export async function checkOpenAIWorkflow(project,instruction,config){
   const redo=travelRoomHistory(undo.project,undo.history,'redo');
   if(!same(undo.project,source)||!same(redo.project,result)||JSON.stringify(project)!==original)throw Error('Detached proposal replay changed the source or failed history checks');
   const archive=JSON.parse(adapter);
-  return {format:'terratec-provider-check',version:1,provider:'openai-responses',status:'passed',
+  const report={format:'terratec-provider-check',version:1,provider:'openai-responses',status:'passed',
     scope:'provider proposal with detached review/preview/undo/redo; no editor application or receipt',
     evidence:'local observation, not provider attestation',acceptanceComplete:false,
     sourceSha256:archive.proposal.source.projectSha256,adapterSha256:archive.adapterSha256,
     resultSha256:archive.proposal.resultSha256,commandCount:review.count??review.commands.length,
     staleSourceRejected:true,sourceUnchanged:true,detachedUndoRedo:true,
     remaining:['editor review and explicit application','retained application receipt','operator acceptance']};
+  return {adapter,report};
+}
+
+export async function verifyOpenAIApplication(source,result,receipt,adapter,report){
+  const verified=await verifyDesignReceipt(source,result,receipt,adapter);
+  const archive=JSON.parse(adapter);
+  const move=archive?.proposal?.request?.commands?.[0];
+  if(verified.archiveStatus!=='verified'||archive.format!=='terratec-proposal-adapter'||
+      !/^OpenAI [a-zA-Z0-9._:-]{1,100}$/.test(archive.review.producer)||
+      verified.commandCount!==1||move?.op!=='move-wall'||!Number.isFinite(move.distance)||
+      !move.distance||Math.abs(move.distance)>0.5)
+    throw Error('Expected one reviewed OpenAI wall move');
+  if(report?.format!=='terratec-provider-check'||report.version!==1||
+      report.provider!=='openai-responses'||report.status!=='passed'||report.acceptanceComplete!==false||
+      report.commandCount!==1||report.detachedUndoRedo!==true||report.staleSourceRejected!==true||
+      report.sourceUnchanged!==true||report.sourceSha256!==verified.sourceSha256||
+      report.resultSha256!==verified.resultSha256||report.adapterSha256!==archive.adapterSha256)
+    throw Error('Provider check does not match the reviewed application');
+  return {...verified,format:'terratec-openai-application-check',version:1,
+    adapterSha256:archive.adapterSha256,acceptanceComplete:false,
+    evidence:'Local file consistency only. Provider identity and user actions require operator review.'};
 }
 
 export async function checkStripeReplay(plan,{dataDir,receiver,expectedRevision}){

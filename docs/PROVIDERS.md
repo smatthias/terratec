@@ -83,8 +83,7 @@ node --env-file=/private/path/terratec.env scripts/check-provider-workflow.mjs s
 The OpenAI check makes a chargeable API request, validates the returned proposal,
 checks stale-source rejection and rehearses preview/apply/undo/redo on a detached
 copy. It does not edit the source file, apply anything in the editor, or create an
-application receipt. Use the existing proposal CLI for an archive to review and
-explicitly apply in the editor. The report lists these remaining acceptance steps.
+application receipt. Use --save-run below to retain the exact proposal for editor review. The report lists these remaining acceptance steps.
 
 The Stripe check can create sandbox draft invoice/items through the durable
 handoff store. Start with the revision from the existing local Stripe preview
@@ -119,3 +118,30 @@ sandbox and local preview. Reconcile any uncertain operation before resuming
 with the ordinary `stripe` command and current revision. Never delete the record
 to reset the check. Retain the report and compare its invoice ID and amounts
 against Stripe for operator review. Acceptance remains open.
+
+### Verify the exact OpenAI proposal applied in the editor
+
+Export the source project first. Use a new private directory for each run.
+The first command makes a chargeable request. An existing directory stops the
+command before the request. Failed runs can leave an empty or partial directory.
+Only use a successful run containing both proposal.json and check.json.
+
+```sh
+node --env-file=/private/path/terratec.env scripts/check-provider-workflow.mjs openai source.json "Move the north wall outward by 25 cm" --save-run run-01 --run-provider
+```
+
+With the same project and active room open, import run-01/proposal.json under
+Assisted design commands. Review the wall, distance and reason. Choose Load
+reviewed commands, then Preview design commands. Only choose Apply command
+batch if the preview matches your intent. Export the application receipt as
+receipt.json and the resulting project as result.json before any further edits.
+
+```sh
+node scripts/check-provider-workflow.mjs openai-receipt source.json result.json receipt.json run-01
+```
+
+This offline command requires no credentials. It recomputes the reviewed move,
+checks the receipt against both projects and the archive, and compares all three
+hashes with the saved provider report. A consistent result establishes agreement
+among local files. The producer label and files are unsigned. Retain the files
+privately alongside the operator's observations for R09 review.
