@@ -43,7 +43,8 @@
     "check:finish-plan": "node scripts/check-finish-plan.mjs",
     "providers:status": "node scripts/provider-status.mjs",
     "design:openai": "node scripts/propose-openai-wall-move.mjs",
-    "billing:stripe-sandbox": "node scripts/stripe-sandbox-draft.mjs"
+    "billing:stripe-sandbox": "node scripts/stripe-sandbox-draft.mjs",
+    "providers:check": "node scripts/check-provider-workflow.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "5.3.0",

@@ -18,6 +18,7 @@ await cp(resolve(root,'docs/RECOVERY.md'),resolve(output,'RECOVERY.md'));
 await mkdir(resolve(output,'scripts'),{recursive:true});
 await cp(resolve(root,'scripts/stripe-sandbox-draft.mjs'),resolve(output,'scripts/stripe-sandbox-draft.mjs'));
 await cp(resolve(root,'docs/BILLING_IMPORT.md'),resolve(output,'BILLING_IMPORT.md'));
+await cp(resolve(root,'scripts/check-provider-workflow.mjs'),resolve(output,'scripts/check-provider-workflow.mjs'));
 await cp(resolve(root,'scripts/provider-status.mjs'),resolve(output,'scripts/provider-status.mjs'));
 await cp(resolve(root,'docs/PROVIDERS.md'),resolve(output,'PROVIDERS.md'));
 await cp(resolve(root,'scripts/propose-openai-wall-move.mjs'),resolve(output,'scripts/propose-openai-wall-move.mjs'));

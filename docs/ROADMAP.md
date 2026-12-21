@@ -1407,3 +1407,11 @@ The user confirmed Stripe sandbox and OpenAI API on 19 December 2026. R01 record
 An offline provider-status command reports configuration booleans without secrets or network traffic, is included in extracted archives, and never claims live acceptance. Private environment setup and explicit operator commands are documented in PROVIDERS.md.
 
 Validation: 897 Node tests pass, including response overflow, stalled headers/body, invalid UTF-8/JSON, secret-safe errors and configuration states. Build/bundle checks and fresh archive installation, restart, replacement, offline recovery and packaged status checks pass. No acceptance count or frozen milestone estimate is increased by this preparatory batch.
+
+### Repeatable selected-provider workflow checks
+
+The operator CLI now checks OpenAI proposals through source-bound review, stale-source rejection and detached preview/apply/undo/redo, and Stripe sandbox drafts through persisted handoff, remote identity/totals reconciliation and completed-record replay without new create calls. Explicit --run-provider is required; credentials are checked before input is opened or network traffic begins. Project, billing and mapping files are bounded regular-file reads. The command is included in release archives.
+
+These reports are local observations with acceptanceComplete:false. OpenAI editor application/receipt evidence and live Stripe interruption-recovery evidence still require separate operator acceptance; no finish package is closed by fixture-injected results.
+
+Validation: 902 Node tests cover the existing suite plus detached workflow, stale/replay/remote-drift guards, explicit CLI gating, bounded input and a successful/refused CLI flow using an injected provider. Build/bundle and fresh extracted-package installation/restart/replacement/offline recovery and packaged command help pass. No provider credentials are configured here; real-provider execution remains the next action.

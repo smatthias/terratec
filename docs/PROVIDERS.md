@@ -66,3 +66,34 @@ totals and interrupted-handoff recovery. R09 needs a real model proposal importe
 through review/preview/apply, source-staleness rejection and retained receipt evidence.
 Keep credentials out of evidence. Existing CI uses simulated responses and verifies
 extracted-package CLIs; it cannot substitute for either live gate.
+
+## Repeatable operator workflow checks
+
+The source checkout provides `npm run providers:check -- --help`. Extracted
+archives include the same command under `scripts/check-provider-workflow.mjs`.
+Both require `--run-provider`; without it, no request is made. Read-only input
+files are bounded to 64 KiB for projects, 2 MiB for billing packets and 16 KiB
+for Stripe mappings. Configure private credentials first.
+
+```sh
+node --env-file=/private/path/terratec.env scripts/check-provider-workflow.mjs openai project.json "Move the north wall outward by 25 cm" --run-provider > openai-check.json
+node --env-file=/private/path/terratec.env scripts/check-provider-workflow.mjs stripe packet.json mapping.json EXPECTED_REVISION --run-provider > stripe-check.json
+```
+
+The OpenAI check makes a chargeable API request, validates the returned proposal,
+checks stale-source rejection and rehearses preview/apply/undo/redo on a detached
+copy. It does not edit the source file, apply anything in the editor, or create an
+application receipt. Use the existing proposal CLI for an archive to review and
+explicitly apply in the editor. The report lists these remaining acceptance steps.
+
+The Stripe check can create sandbox draft invoice/items through the durable
+handoff store. Start with the revision from the existing local Stripe preview
+command. It rechecks remote identity, mode, draft status and totals even when
+local storage already says complete, then reopens storage and verifies that a
+completed-record replay attempts no creation. A stale revision fails; uncertain
+writes remain subject to the existing reconciliation workflow. This check is not
+proof of live interruption recovery; collect that evidence separately.
+
+Both reports contain `acceptanceComplete:false`. They are local observations, not
+signed provider attestations, and a fixture-injected test report is not live
+provider evidence. Only a reviewed acceptance record can close R08 or R09.
