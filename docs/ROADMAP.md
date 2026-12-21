@@ -1492,3 +1492,31 @@ specifications, assembly and machine setup before manufacturing.
 
 This extends the R02 workspace after its scoped acceptance. It adds no release
 gate and does not establish physical machine or workshop acceptance.
+
+### Material optimization and cutting layouts
+
+Open Project manufacturing → Material optimizer. Set optional per-sheet EUR
+prices, add measured offcuts and choose Compare cutting plans. Trial kerf and
+trim override batch settings only for this comparison. Blank fields retain
+each batch's defaults. Grain lock forbids rotation and cannot relax a stock
+restriction. X follows the stock length. Profile pieces remain on the existing
+linear cut list.
+
+The comparison reruns the baseline with the same constraints, then tries
+different panel orders, guillotine split directions and rotation preferences
+with and without local stock. It prioritizes placing all panels, then fewer
+purchased sheets, lower input area, fewer pieces of stock and a larger usable
+remainder. It is a heuristic. Batches receive compatible offcuts in batch order.
+A physical label can appear at most once in a plan. The comparison handles
+up to 1,000 panels and 100 locally stored offcuts.
+
+Unused area includes trim, kerf and remaining rectangles. Purchase savings
+assume free reuse of existing stock and require all prices and complete plans.
+An incomplete optimized layout blocks label printing. Export comparison JSON
+for exact coordinates or open the HTML labels in a browser to print. Verify
+grain, dimensions and cut sequence before workshop use.
+
+The comparison leaves job manifests, quotes and project layouts unchanged.
+Inventory is browser-local and independent of project backups. It provides
+no shared reservations. Remove pieces after use and measure actual remnants
+before adding them. R16 retains the separate workshop pilot requirement.

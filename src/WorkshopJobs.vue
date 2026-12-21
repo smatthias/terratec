@@ -40,7 +40,7 @@ onMounted(()=>run(refresh));
 </script>
 <template>
   <section aria-label="Workshop job records" class="workshop-jobs">
-    <h3>Workshop job records</h3><p class="hint">Stored by this local service, independently of project saves. Revisions keep immutable model snapshots. Reviewed records document a local review, not production approval.</p>
+    <h3>Workshop job records</h3><p class="hint">Local job snapshots are separate from project saves. Review does not authorize production.</p>
     <button type="button" :aria-expanded="productionOpen" @click="productionOpen=!productionOpen">Production dashboard</button>
     <ProductionBoard v-if="productionOpen" :jobs="jobs" :record="record" :revision="selected()" :busy="busy"
       @open="openListed" @refresh="run(refresh)" @schedule="scheduleOpen=true" @capacity="capacityOpen=true"/>
@@ -49,7 +49,7 @@ onMounted(()=>run(refresh));
     <button type="button" :aria-expanded="scheduleOpen" @click="scheduleOpen=!scheduleOpen">Resource schedule</button>
     <WorkshopSchedulePreview v-if="scheduleOpen" :jobs="jobs"/>
     <QuoteRegister :refresh-key="registerVersion" :busy="busy" @open="openQuote"/><fieldset :disabled="busy"><label>Workshop job name<input v-model="name" maxlength="80"></label><button :disabled="!name.trim()" @click="create">Create workshop job</button>
-    <label>Restore workshop job backup<input type="file" accept=".json,application/json" aria-label="Restore workshop job backup file" @change="restoreFile"></label><p class="hint">Restore verifies all snapshots and history, creates a new job ID and renames name conflicts. Existing jobs stay intact. Restored review/tracking claims are not authenticated.</p><button @click="run(refresh)">Refresh workshop jobs</button>
+    <label>Restore workshop job backup<input type="file" accept=".json,application/json" aria-label="Restore workshop job backup file" @change="restoreFile"></label><p class="hint">Restore checks history and creates a separate copy. Review and tracking claims are unauthenticated.</p><button @click="run(refresh)">Refresh workshop jobs</button>
     <section aria-label="Workshop job register">
       <p data-testid="job-rollup">{{ totals.total }} jobs · {{ totals.planned||0 }} planned · {{ totals.reviewed||0 }} reviewed · {{ (totals.assigned||0)+(totals['in-production']||0) }} active · {{ totals.completed||0 }} completed · {{ totals.cancelled||0 }} cancelled · {{ totals.blocked||0 }} blocked</p>
       <label>Search workshop jobs<input v-model="query" type="search" placeholder="Name, workshop or ID"></label>
@@ -75,7 +75,7 @@ onMounted(()=>run(refresh));
         <ol><li v-for="event in selected().fulfilment.events" :key="event.number">{{ event.status }} · {{ event.at }} · {{ event.actor }} · {{ event.note }}</li></ol>
       </section>
       <template v-if="revision===record.revisions.length&&selected().status==='reviewed'&&(!selected().fulfilment||['assigned','in-production'].includes(selected().fulfilment.status))">
-        <p class="hint">Local tracking only. Assignment does not contact a workshop or send machine instructions. Close an active assignment before creating another model revision.</p>
+        <p class="hint">Local tracking sends nothing to workshops or machines. Close the assignment before revising.</p>
         <label>Tracking actor<input v-model="actor" maxlength="80"></label><label>Tracking notes<textarea v-model="trackingNote" maxlength="1000"></textarea></label>
         <template v-if="!selected().fulfilment"><label>Assigned workshop<input v-model="workshop" maxlength="80"></label><label>Workshop due date<input v-model="dueDate" type="date"></label><button :disabled="!actor.trim()||!trackingNote.trim()||!workshop.trim()" @click="fulfil('assigned')">Assign workshop</button></template>
         <template v-else><button v-if="selected().fulfilment.status==='assigned'" :disabled="!actor.trim()||!trackingNote.trim()" @click="fulfil('in-production')">Start production tracking</button><button v-if="selected().fulfilment.status==='in-production'" :disabled="!actor.trim()||!trackingNote.trim()" @click="fulfil('completed')">Mark workshop completed</button><button :disabled="!actor.trim()||!trackingNote.trim()" @click="fulfil('cancelled')">Cancel workshop assignment</button></template>

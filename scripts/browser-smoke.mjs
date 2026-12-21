@@ -811,6 +811,27 @@ assert.deepEqual(await snapshot(),before);
   assert.match(await page.getByTestId('batch-summary').textContent(),/2 batches/);
   await page.getByRole('button',{name:'Redo',exact:true}).click();
   assert.match(await page.getByTestId('batch-summary').textContent(),/1 batches/);
+  {
+    const toggle=page.getByRole('button',{name:'Material optimizer',exact:true});
+    await toggle.click();
+    const optimizer=page.getByRole('region',{name:'Cutting comparison'});
+    const compare=optimizer.getByRole('button',{name:'Compare cutting plans'});
+    await compare.click();
+    await optimizer.getByTestId('cut-totals').waitFor();
+    await optimizer.getByLabel('Lock grain along sheet length for all blanks').check();
+    await optimizer.getByTestId('cut-totals').waitFor({state:'hidden'});
+    await compare.click();
+    const report=JSON.parse(await downloadText(optimizer,'Export comparison JSON'));
+    assert.equal(report.results.length,1);
+    assert.equal(report.results[0].stock.stockAllowRotation,false);
+    assert.equal(report.results[0].stock.stockTrimMm,5);
+    assert.equal(report.results[0].stock.stockKerfMm,4);
+    await optimizer.getByLabel('Lock grain along sheet length for all blanks').uncheck();
+    await compare.click();
+    const labels=await downloadText(optimizer,'Export printable cutting labels');
+    assert.ok(labels.includes('<svg')&&labels.includes('<article>'));
+    await toggle.click();
+  }
   const projectCsvPromise=page.waitForEvent('download');
   await page.getByRole('button',{name:'Export project manufacturing CSV',exact:true}).click();
   const projectCsvDownload=await projectCsvPromise,projectCsvStream=await projectCsvDownload.createReadStream();let projectCsv='';

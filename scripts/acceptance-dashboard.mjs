@@ -15,7 +15,7 @@ const work={
   R08:['Draft recovery and replay · 69a74e1','Record a sandbox run with customer and tax mappings'],
   R09:['Proposal and receipt verification · 937db2a','Retain a real model run and reviewed editor receipt'],
   R15:['24 NC variants and interruption checks · a4dcf49','Obtain an authorized operator trial and record the result'],
-  R16:['Production board, inspections and printable job sheets','Run a representative workshop order with pilot users'],
+  R16:['Production board, inspections, offcut comparison and cutting labels','Run a representative workshop order with pilot users'],
   R17:['','Run all suites on one fixed revision'],
   R18:['','Review release evidence and obtain publication approval']
 };
