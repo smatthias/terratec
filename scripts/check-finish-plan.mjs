@@ -20,5 +20,14 @@ export function checkFinishPlan(checklist,roadmap){
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const root=new URL('../docs/',import.meta.url);
   const [checklist,roadmap]=await Promise.all(['FINISH_CHECKLIST.md','ROADMAP.md'].map(f=>readFile(new URL(f,root),'utf8')));
-  console.log(JSON.stringify(checkFinishPlan(checklist,roadmap),null,2));
+  const plan=checkFinishPlan(checklist,roadmap);
+  if(process.argv.includes('--board')){
+    const icons={accepted:'🟩','in-progress':'🟨',open:'⬜'};
+    const labels=new Map([...checklist.matchAll(/^\| (R\d{2}) \| ([^|]+) \|/gm)]
+      .map(([,id,title])=>[id,title.trim().replace(/^(Accepted|In progress) — /,'')]));
+    console.log(plan.accepted+'/'+plan.total+' accepted ('+plan.acceptancePercent+'%)');
+    console.log(plan.packages.map(row=>icons[row.status]).join(''));
+    console.log('🟩 Accepted   🟨 In progress   ⬜ Open');
+    for(const row of plan.packages)console.log(icons[row.status],row.id,labels.get(row.id));
+  }else console.log(JSON.stringify(plan,null,2));
 }

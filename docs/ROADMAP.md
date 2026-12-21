@@ -1430,3 +1430,10 @@ The provider check can retain its exact proposal and report for explicit editor
 review, preview and application. Offline verification binds the exported receipt
 and both projects to that run. Browser smoke coverage now includes an injected
 OpenAI response. R09 remains open for real provider execution and operator review.
+
+### Acceptance board and R15 preparation
+
+Run `npm run check:finish-plan -- --board` for all 18 current checklist states.
+R08, R09 and R15 gained software checks while external evidence remains open.
+The [offline R15 review](GRBL_DRY_RUN.md) compares retained NC files with 24
+R06 reference variants, checks the named setup and flags interrupted trials.
