@@ -127,4 +127,31 @@ export async function checkWorkshopSchedule(page, api, jobId) {
     allocationRevision: originalAllocation.revision
   }, null, 2) + '\n');
   await toggle.click();
+
+  const dashboard=page.getByRole('button',{name:'Production dashboard',exact:true});
+  await dashboard.click();
+  const production=page.getByRole('region',{name:'Production dashboard',exact:true});
+  await production.getByLabel('Planning date (UTC)').fill('2026-12-07');
+  await production.getByText('45 min reserved',{exact:true}).waitFor();
+  await production.getByLabel('Inspector',{exact:true}).fill('Workshop fixture');
+  const reject=production.getByRole('button',{name:'Record rejection'});
+  assert.ok(await reject.isDisabled());
+  await production.getByLabel('Inspection notes').fill('Rework edge');
+  await reject.click();
+  const count=production.getByTestId('inspection-count');
+  await count.filter({hasText:'1 rejected'}).waitFor();
+  await dashboard.click();
+  await dashboard.click();
+  await count.filter({hasText:'1 rejected'}).waitFor();
+  await production.getByLabel('Inspector',{exact:true}).fill('Workshop fixture');
+  await production.getByRole('button',{name:'Record pass'}).click();
+  await count.filter({hasText:/^1\/\d+ passed · 0 rejected/}).waitFor();
+  const download=page.waitForEvent('download');
+  await production.getByRole('button',{name:'Export printable job sheet'}).click();
+  const stream=await (await download).createReadStream();
+  let sheet='';
+  for await(const chunk of stream)sheet+=chunk.toString();
+  assert.ok(sheet.includes('Rework edge')&&sheet.includes('Workshop fixture'));
+  assert.deepEqual(await get(schedulePath),after);
+  await dashboard.click();
 }

@@ -5,6 +5,8 @@ import {ref,computed,onMounted,watch,defineAsyncComponent} from 'vue';
 import {exportJobBackup,MAX_JOB_BACKUP_BYTES} from '../shared/job-backup.mjs';
 import {filterJobs,jobRollup} from '../shared/job-register.mjs';
 import {verifyJobManifest} from '../shared/job-manifest.mjs';
+const ProductionBoard=defineAsyncComponent(()=>import('./ProductionBoard.vue'));
+const productionOpen=ref(false);
 const WorkshopCapacity=defineAsyncComponent(()=>import('./WorkshopCapacity.vue'));
 const WorkshopSchedulePreview=defineAsyncComponent(()=>import('./WorkshopSchedulePreview.vue'));
 const capacityOpen=ref(false),scheduleOpen=ref(false);
@@ -39,6 +41,9 @@ onMounted(()=>run(refresh));
 <template>
   <section aria-label="Workshop job records" class="workshop-jobs">
     <h3>Workshop job records</h3><p class="hint">Stored by this local service, independently of project saves. Revisions keep immutable model snapshots. Reviewed records document a local review, not production approval.</p>
+    <button type="button" :aria-expanded="productionOpen" @click="productionOpen=!productionOpen">Production dashboard</button>
+    <ProductionBoard v-if="productionOpen" :jobs="jobs" :record="record" :revision="selected()" :busy="busy"
+      @open="openListed" @refresh="run(refresh)" @schedule="scheduleOpen=true" @capacity="capacityOpen=true"/>
     <button type="button" :aria-expanded="capacityOpen" @click="capacityOpen=!capacityOpen">Workshop capacity planning</button>
     <WorkshopCapacity v-if="capacityOpen" :jobs="jobs" :candidate="capacityCandidate"/>
     <button type="button" :aria-expanded="scheduleOpen" @click="scheduleOpen=!scheduleOpen">Resource schedule</button>

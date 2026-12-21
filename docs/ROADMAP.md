@@ -1445,3 +1445,24 @@ Run `npm run check:finish-plan -- --board` for all 18 current checklist states.
 R08, R09 and R15 gained software checks while external evidence remains open.
 The [offline R15 review](GRBL_DRY_RUN.md) compares retained NC files with 24
 R06 reference variants, checks the named setup and flags interrupted trials.
+
+### Workshop production dashboard
+
+In Workshop job records, open Production dashboard. The board groups latest
+revisions by their existing workflow state. Select a UTC planning date to see
+booked minutes, deadlines and active sheet demand. Refresh after changing
+reservations. The dashboard reads existing reservations and does not calculate
+available capacity. Use the capacity plan and resource calendar for scheduling.
+
+Open a card to view its components and latest saved quote. The printable HTML
+sheet includes layout sizes, saved pricing, validation issues and inspection
+history. Use the browser print dialog for PDF. Prices are estimates from the
+saved quote. No actual machine usage or realized margin is inferred.
+
+Component inspections are local to the browser origin, job ID, revision and
+manifest hash. A rejection requires notes. Reinspection preserves history.
+Only current reviewed, unblocked and nonterminal revisions allow edits.
+Export the sheet before clearing browser data or changing devices. Inspection
+notes are outside job backups, unauthenticated and unsuitable for concurrent
+editing. They never authorize machine action or change fulfilment. R16 still
+requires a real workshop pilot with reconciliation and recovery evidence.
