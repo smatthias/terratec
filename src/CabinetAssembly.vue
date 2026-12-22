@@ -40,7 +40,7 @@ function download(){
     </div>
     <button type="button" @click="download">Export printable assembly</button>
     <small>All panels and drilling dimensions · A4 landscape HTML. Use written sizes, not the diagram scale.</small>
-    <button type="button" :aria-expanded="opened" @click="opened=!opened">Sections and corner templates</button>
+    <button type="button" :aria-expanded="opened" @click="opened=!opened">Bay sections and checks</button>
     <Details v-if="opened" :design="design"/>
   </section>
 </template>

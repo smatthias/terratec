@@ -1,8 +1,10 @@
 <script setup>
 import {computed,ref,defineAsyncComponent} from 'vue';
-import {cabinetRecipe,generateCabinet,parseCabinetPlan,rateLabels} from '../shared/cabinet-generator.mjs';
-import {WOOD_IDS,MATERIALS} from '../shared/materials.mjs';
+import {cabinetRecipe,generateCabinet,cabinetPlanText,parseCabinetPlan,rateLabels} from '../shared/cabinet-generator.mjs';
+import {MATERIALS,WOOD_IDS} from '../shared/materials.mjs';
 
+
+const Studio=defineAsyncComponent(()=>import('./CabinetStudio.vue'));
 const Bays=defineAsyncComponent(()=>import('./CabinetBays.vue'));
 const Assembly=defineAsyncComponent(()=>import('./CabinetAssembly.vue'));
 const show=ref(false);
@@ -15,12 +17,10 @@ const preview=computed(()=>{
   catch(e){return {error:e.message};}
 });
 function create(){
-  if(!preview.value.error)emit('create',{...preview.value.design,id:crypto.randomUUID()});
+  if(!preview.value.error&&!preview.value.profiles.length)emit('create',{...preview.value.design,id:crypto.randomUUID()});
 }
 function download(){
-  const {costs,totalCents,edges,holes}=preview.value;
-  const text=JSON.stringify({format:'terratec-cabinet-plan',version:1,recipe:r.value,
-    estimate:{currency:'EUR',costs,totalCents,edges,holes}},null,2);
+  const text=cabinetPlanText(r.value,preview.value);
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));
   a.download='cabinet-plan.json';
@@ -38,38 +38,23 @@ async function load(event){
 <template>
 <section aria-label="Parametric cabinet" class="generator">
   <label>Cabinet design name<input v-model="r.name" maxlength="60"></label>
-  <label>Panel material<select v-model="r.material"><option v-for="id in WOOD_IDS" :key="id" :value="id">{{ MATERIALS[id].label }}</option></select></label>
   <div class="dimensions">
     <label v-for="(label,key) in dimensions" :key="key">{{ label }} (mm)<input type="number" step="any" v-model.number="r[key]"></label>
   </div>
   <label>Pull spacing<select v-model="r.pitch"><option :value="0">Single knob</option><option v-for="p in [96,128,160]" :key="p" :value="p">{{ p }} mm</option></select></label>
   <Bays :r="r"/>
-  <details><summary>Planning rates · EUR</summary>
-    <label v-for="(label,key) in rateLabels" :key="key">{{ label }}<input type="number" min="0" step="0.01" v-model.number="r.rates[key]"></label>
-  </details>
+  <Studio :materials="MATERIALS" :woods="WOOD_IDS" :recipe="r" :rate-labels="rateLabels" :preview="preview" @replace="r=$event"/>
   <p v-if="preview.error" role="alert">{{ preview.error }}</p>
   <template v-else>
-    <svg :viewBox="'0 0 '+r.width+' '+r.height" role="img" aria-label="Front elevation">
-      <rect width="100%" height="100%" fill="#89664b"/>
-      <g :transform="'translate(0 '+r.height+') scale(1 -1)'">
-        <rect v-for="(b,i) in preview.layout" :key="i" :x="b.x" :y="r.thickness" :width="b.width" :height="r.height-2*r.thickness" fill="#263e4d"/>
-        <template v-for="p in preview.design.parts" :key="p.id">
-          <rect v-if="p.orientation==='horizontal'" :x="p.x" :y="p.y" :width="p.length" :height="p.thickness" fill="#c59f78"/>
-        </template>
-        <rect v-for="(f,i) in preview.fronts" :key="'f'+i" v-bind="f" :fill="'#'+MATERIALS[r.material].color.toString(16).padStart(6,'0')" stroke="#243545" stroke-width="2"/>
-        <template v-for="p in preview.design.parts" :key="'pull'+p.id">
-          <template v-if="p.orientation==='front'"><circle v-for="hole in p.features" :key="hole.id" :cx="p.x+hole.u" :cy="p.y+hole.v" :r="hole.diameter/2" :fill="hole.face==='B'?'#e96121':p.name==='Back'?'#86e9ea':'#142632'"/></template>
-        </template>
-      </g>
-    </svg>
-    <p data-testid="cabinet-preview">{{ preview.design.parts.length }} panels · {{ preview.holes }} holes · €{{ (preview.totalCents/100).toFixed(2) }}</p>
-    <div v-for="c in preview.costs" :key="c.key" class="line"><span>{{ rateLabels[c.key] }} × {{ +c.quantity.toFixed(3) }}</span><b>€{{ (c.cents/100).toFixed(2) }}</b></div>
+    <p data-testid="cabinet-preview">{{ preview.panels.length }} panels · {{ preview.holes }} holes · €{{ (preview.totalCents/100).toFixed(2) }}</p>
     <p v-for="(warning,i) in preview.warnings" :key="i">{{ warning }}</p>
     <p class="hint">Sample rates exclude labour and tax. Front panels use core sizes. Check 5 mm pull, vent and shelf holes against actual fittings. Hinge pilots optional. Cup recesses and slide drilling excluded. Verify machining before use.</p>
+    <template v-if="!preview.profiles.length">
     <button type="button" :aria-expanded="show" @click="show=!show">Assembly drawings</button>
     <Assembly v-if="show" :design="preview.design" :edges="preview.edges"/>
-    <button type="button" @click="download">Export cabinet plan</button>
     <button type="button" @click="create">Create editable cabinet</button>
+    </template>
+    <button type="button" @click="download">Export cabinet plan</button>
   </template>
   <label>Load cabinet plan<input type="file" accept=".json" @change="load"></label>
   <p v-if="error" role="alert">{{ error }}</p>
@@ -80,5 +65,4 @@ async function load(event){
 .generator{display:grid;gap:8px;min-width:0}
 .dimensions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .generator label{display:grid;min-width:0;font-size:12px}.generator input,.generator select{width:100%;min-width:0;box-sizing:border-box}
-.generator svg{width:100%;max-height:210px;background:#2337490d}.line{display:flex;justify-content:space-between;font-size:12px}
 </style>

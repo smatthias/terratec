@@ -10,6 +10,32 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase II · Batch 3
+
+**M02 — Wardrobes.** Open **Parametric cabinet → Wardrobe presets**.
+Choose a double wardrobe, a wardrobe with drawers or an open dressing unit.
+Apply replaces the dimensions and bays and retains the current material,
+stock, hardware settings and rates. Undo restores the previous recipe.
+Long clear openings reserve space for hanging garments. Rails are excluded.
+
+**M01 and M14 — Saved profiles.** Set front corners per bay to square,
+fillet or 45° chamfer. Radius or setback applies to all four corners of
+each door or drawer core in that bay. Dimensions, drill clearance, perimeter
+and area before drilling recalculate with the layout. Choose a front under
+**Profile drawing** and export an annotated reference SVG in mm. Orange
+holes indicate face B. The SVG includes dimension margins.
+
+**M03 — Material preview.** Toggle the front elevation and interior.
+Wood panels use illustrative grain in the selected material colour.
+The preview does not determine sheet nesting or grain constraints.
+
+**Manufacturing boundary.** Export and load cabinet plans to retain edits.
+Rectangular plans use version 1. Shaped plans use version 2 and require
+this generator. The generator withholds the rectangular designer model,
+CAM and assembly sheets for shaped plans. Nesting and estimates still use
+rectangular stock blanks. Save the shaped plan before clearing all corners
+to generate a separate rectangular design.
+
 ## Phase II · Batch 2
 
 **M02 — Drawer and door settings.** Open **Parametric cabinet**. A stack
@@ -27,16 +53,12 @@ drawing and shelf positions before use. No hinge cup, plate or slide recess
 is generated. Zero disables the pilots.
 
 **M14 — Sections and assembly checks.** Under **Assembly drawings** open
-**Sections and corner templates**. Each bay has a side section at one
+**Bay sections and checks**. Each bay has a side section at one
 quarter of its clear width, with Y coordinates measured from the cabinet
 base. Assembly checks reference the same panel numbers as the exploded
 view. Export all sections as a separate printable HTML document.
 
-**M01 — Corner templates.** Select a door or drawer front core and set a
-fillet radius or 45° chamfer setback on all four corners. Export a separate
-SVG in mm. The outline checks existing drill locations. Orange marks face B.
-The template is a drawing aid only. Corner choices are local to the preview
-and leave the saved plan, parts, nesting, cost and CNC profiles rectangular.
+**M01 — Corner templates.** Initial drawing-only templates were superseded by the saved front profiles in Batch 3.
 
 ## Phase II · Batch 1
 

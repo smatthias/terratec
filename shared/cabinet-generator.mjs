@@ -1,3 +1,4 @@
+import {cornerProfile} from './cabinet-profile.mjs';
 import {defaultLayers,validateDesign} from './furniture-design-edit.mjs';
 import {isWood} from './materials.mjs';
 import {packPanels} from './nesting.mjs';
@@ -25,8 +26,12 @@ export function generateCabinet(recipe,id='preview'){
   if(![0,96,128,160].includes(pitch)||!isWood(material))throw Error('Choose a supported pull and panel material');
   if(!Array.isArray(bays)||!bays.length||bays.length>6)throw Error('Choose 1–6 bays');
   for(const bay of bays){
-    const {opening=0,vents=0,lower=0,run=0,hinge=0,...basic}=bay??{};
+    const {opening=0,vents=0,lower=0,run=0,hinge=0,corner,...basic}=bay??{};
     requireFields(basic,['kind','weight','count']);
+    if(corner!==undefined){
+      requireFields(corner,['kind','size']);
+      if(bay.kind==='open')throw Error('Open bays have no front corners');
+    }
     range(lower,0,2800,'Bottom drawer front');
     range(run,0,d-2*t-15,'Drawer depth');
     range(hinge,0,h/2,'Hinge inset');
@@ -46,7 +51,7 @@ export function generateCabinet(recipe,id='preview'){
   for(const key of Object.keys(rateLabels))range(rates[key],0,100000,rateLabels[key]);
   let serial=0;
   const makeId=()=>'g'+(++serial);
-  const layers=defaultLayers(makeId),parts=[],edges=[],fronts=[];
+  const layers=defaultLayers(makeId),parts=[],edges=[],fronts=[],profiles=[];
   const qty={sheet:0,edge:0,hinge:0,slide:0,pull:0,pin:0};
   const panel=(name,orientation,x,y,z,length,width)=>{
     const part={id:makeId(),name,shape:'panel',orientation,x,y,z,length,width,thickness:t,
@@ -56,7 +61,7 @@ export function generateCabinet(recipe,id='preview'){
   };
   const hole=(p,face,u,v,depth)=>p.features.push({id:makeId(),type:'drill',face,
     layer:layers.find(l=>l.operation==='drill').id,u,v,diameter:5,depth});
-  function front(label,x,y,width,height,hand,hinge){
+  function front(label,x,y,width,height,hand,hinge,corner){
     const a=width-2*edge,b=height-2*edge;
     if(Math.min(a,b)<60||(hand?b:a)<pitch+32)throw Error(label+' is too small for this pull spacing');
     const p=panel(label,'front',x+edge,y+edge,d-t,a,b);
@@ -72,6 +77,7 @@ export function generateCabinet(recipe,id='preview'){
       for(const centre of [hinge,b-hinge])for(const offset of [-16,16])
         hole(p,'B',hand==='left'?28:a-28,centre+offset,10);
     }
+    if(corner)profiles.push({panel:p.id,name:p.name,...cornerProfile(p,corner.kind,corner.size)});
     qty.pull++;
     if(hand)qty.hinge+=2;
   }
@@ -91,7 +97,7 @@ export function generateCabinet(recipe,id='preview'){
   const back=panel('Back','front',t,t,0,w-2*t,inner);
   x=t;
   const layout=[];
-  bays.forEach(({kind,count,opening=0,vents=0,lower=0,run=0,hinge=0},i)=>{
+  bays.forEach(({kind,count,opening=0,vents=0,lower=0,run=0,hinge=0,corner},i)=>{
     const width=bayWidths[i],label='Bay '+(i+1)+' ';
     layout.push({x,width});
     if(kind==='drawers'){
@@ -104,7 +110,7 @@ export function generateCabinet(recipe,id='preview'){
         const step=j?rest:first;
         const prefix=label+'drawer '+(j+1)+' ',y=t+(j?first+(j-1)*rest:0),left=x+clearance;
         const wall=step-t-24;
-        front(prefix+'front',x+2,y+2,width-4,step-4,null);
+        front(prefix+'front',x+2,y+2,width-4,step-4,null,0,corner);
         panel(prefix+'base','horizontal',left,y+10,rear,box,run);
         for(const [side,offset] of [['left',0],['right',box-t]])
           panel(prefix+side,'side',left+offset,y+10+t,rear,run,wall);
@@ -134,26 +140,34 @@ export function generateCabinet(recipe,id='preview'){
           }
       }
       const leaves=kind==='open'?0:kind==='single'?1:2;
-      for(let n=0;n<leaves;n++)front(label+'door '+(n+1),x+2+n*width/leaves,t+2,width/leaves-4,inner-4,n?'right':'left',hinge);
+      for(let n=0;n<leaves;n++)front(label+'door '+(n+1),x+2+n*width/leaves,t+2,width/leaves-4,inner-4,n?'right':'left',hinge,corner);
     }
     x+=width+t;
   });
   const design=validateDesign({id,name,parts,layers,stock:{stockLengthMm,stockWidthMm}});
   const nesting=packPanels(design.parts,design.stock);
   if(nesting.unplaced.length)throw Error(nesting.unplaced[0].name+' exceeds sheet stock');
-  const cam=camPlan(design);
-  if(!cam.ready)throw Error(cam.issues.find(i=>i.severity==='error')?.message??'CAM checks failed');
+  // The legacy CAM planner only supports rectangular outer profiles.
+  const cam=profiles.length?null:camPlan(design);
+  if(cam&&!cam.ready)throw Error(cam.issues.find(i=>i.severity==='error')?.message??'CAM checks failed');
   qty.sheet=nesting.sheets.length;
   const costs=Object.keys(rateLabels).map(key=>({key,quantity:qty[key],cents:Math.round(qty[key]*Math.round(rates[key]*100))}));
-  return {design,layout,fronts,edges,costs,totalCents:costs.reduce((sum,c)=>sum+c.cents,0),
-    holes:parts.reduce((sum,p)=>sum+p.features.length,0),warnings:cam.issues.map(i=>i.message)};
+  return {design:cam?design:null,panels:design.parts,layout,fronts,edges,profiles,costs,totalCents:costs.reduce((sum,c)=>sum+c.cents,0),
+    holes:parts.reduce((sum,p)=>sum+p.features.length,0),warnings:cam?cam.issues.map(i=>i.message):[]};
+}
+
+export function cabinetPlanText(recipe,preview){
+  const {costs,totalCents,edges,holes,profiles}=preview;
+  return JSON.stringify({format:'terratec-cabinet-plan',version:profiles.length?2:1,recipe,
+    estimate:{currency:'EUR',costs,totalCents,edges,holes}},null,2);
 }
 
 export function parseCabinetPlan(text){
   if(typeof text!=='string'||new TextEncoder().encode(text).length>32768)throw Error('Cabinet plan exceeds 32 KiB');
   const data=JSON.parse(text);
-  if(data?.format!=='terratec-cabinet-plan'||data.version!==1)throw Error('Unsupported cabinet plan');
+  if(data?.format!=='terratec-cabinet-plan'||![1,2].includes(data.version))throw Error('Unsupported cabinet plan');
   // Only accept the inputs. Always regenerate the estimate and geometry.
-  generateCabinet(data.recipe);
+  const result=generateCabinet(data.recipe);
+  if(data.version!==(result.profiles.length?2:1))throw Error('Unsupported cabinet plan version for these fronts');
   return data.recipe;
 }

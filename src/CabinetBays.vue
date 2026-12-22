@@ -1,6 +1,7 @@
 <script setup>
 defineProps(['r']);
 function reset(bay){
+  if(bay.kind==='open')delete bay.corner;
   if(bay.kind==='drawers'){
     bay.count=Math.max(1,Math.min(6,bay.count));
     bay.opening=bay.vents=0;

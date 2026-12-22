@@ -5,24 +5,10 @@ export function frontCores(design){
   return design.parts.map((p,i)=>({p,n:i+1})).filter(({p})=>p.orientation==='front'&&p.features.some(f=>f.face==='A')&&p.name!=='Back');
 }
 
-// All four corners use one tangent setback. Templates are separate from rectangular CAM.
+import {cornerProfile} from './cabinet-profile.mjs';
+import {frontDrawing} from './front-drawing.mjs';
 export function cornerTemplate(p,kind,r){
-  const w=p.length,h=p.width;
-  if(!['fillet','chamfer'].includes(kind)||!Number.isFinite(r)||r<=0||2*r>=Math.min(w,h))
-    throw Error('Choose a positive setback below half the shorter core dimension');
-  for(const f of p.features){
-    const x=Math.min(f.u,w-f.u),y=Math.min(f.v,h-f.v);
-    // Outside the tangent square, the nearest fillet boundary is a straight edge.
-    const clearance=kind==='chamfer'?(x+y-r)/Math.SQRT2:
-      x<r&&y<r?r-Math.hypot(r-x,r-y):Math.min(x,y);
-    if(clearance<=f.diameter/2)throw Error('Corner intersects a drilling location');
-  }
-  const corner=(x,y)=>(kind==='fillet'?'A '+r+' '+r+' 0 0 1 ':'L ')+x+' '+y;
-  const path=['M',r,0,'H',w-r,corner(w,r),'V',h-r,corner(w-r,h),'H',r,corner(0,h-r),'V',r,corner(r,0),'Z'].join(' ');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}mm" height="${h}mm" viewBox="0 0 ${w} ${h}" role="img" aria-label="Front core template">
-<title>${esc(p.name)} · ${kind} ${r} mm · reference only</title>
-<path d="${path}" stroke="#164454" stroke-width=".4" fill="#f3e5cd"/>
-${p.features.map(f=>`<circle cx="${f.u}" cy="${h-f.v}" r="${f.diameter/2}" fill="${f.face==='B'?'#d85c29':'#175754'}"/>`).join('')}</svg>`;
+  return frontDrawing(p,cornerProfile(p,kind,r));
 }
 
 export function baySections(design){
