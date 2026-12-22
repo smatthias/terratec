@@ -2,7 +2,7 @@ import {readFile,readdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {checkFinishPlan} from './check-finish-plan.mjs';
-import {dashboard} from './acceptance-dashboard.mjs';
+import {dashboard,milestoneLabel} from './acceptance-dashboard.mjs';
 import {validProjectId} from '../server/project-store.mjs';
 import {salesRegister} from '../server/sales-store.mjs';
 import {workshopScheduleStore} from '../server/workshop-schedule-store.mjs';
@@ -82,8 +82,9 @@ ${issues.map(i=>'<p><strong>'+esc(i)+'</strong></p>').join('')}
 ${table(['Job','Rev','Production','Checks','Open','Critical'],jobs.map(j=>[j.name,j.revision,j.blocked?'Manifest blocked':j.status,j.tracked?j.passed+'/'+j.parts:'Untracked',j.open,j.critical]))}
 <h2>Sales by currency</h2>
 ${currencies?.length?table(['Currency','Quotes','Orders','Net','Tax','Paid','Due','Costed','Profit¹'],currencies.map(g=>[g.currency,g.quotes,g.orders,...[g.net,g.tax,g.paid,g.balance].map(amount),g.recorded+'/'+g.orders,amount(g.actualProfit)]))+'<small>¹ Only orders with recorded costs contribute to profit. Payments include tax.</small>':currencies?'No sales data':'Sales unavailable'}
-<h2>Release evidence still required</h2>
-${table(['Stage','Waiting for','Next evidence'],stages.filter(s=>s.status!=='accepted').map(s=>[s.id+' '+s.name,s.waiting.join(', ')||'—',s.next]))}
+<h2>${milestoneLabel(release.milestone)}</h2>
+<p>Outstanding evidence</p>
+${table(['Stage','Waiting for','Next evidence'],stages.filter(s=>release.milestone.ids.includes(s.id)&&s.status!=='accepted').map(s=>[s.id+' '+s.name,s.waiting.join(', ')||'—',s.next]))}
 </main></html>`;
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){

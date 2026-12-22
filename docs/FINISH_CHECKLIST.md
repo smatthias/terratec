@@ -3,6 +3,10 @@
 Audit: 5 December 2026, `feature/toolset`, source commit `0464706`.
 
 **18 work packages total; 12/18 accepted; 6 remain.**
+
+The [Release milestone](ROADMAP.md#release) tracks R08, R09, R15, R16, R17 and R18.
+Their individual acceptance criteria below determine milestone progress.
+
 R02 is **Accepted** for the scoped local workflow; see [R02_ACCEPTANCE.md](R02_ACCEPTANCE.md).
 R01 is **Accepted**. The [release baseline](RELEASE_BASELINE.md) records all nine decisions, fixture scope and trial ownership.
 This is a finite completion plan, not 18 chat turns or an estimate of

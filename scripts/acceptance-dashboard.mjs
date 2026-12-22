@@ -21,6 +21,7 @@ const work={
   R17:['Workshop integration test, executive dashboard and backup replay','Run all suites on one fixed revision'],
   R18:['','Review release evidence and obtain publication approval']
 };
+const releaseIds=['R08','R09','R15','R16','R17','R18'];
 const requires={R15:['R06'],R16:['R04','R05','R06','R07','R08','R14','R15'],
   R17:names.slice(1,16).map((_,i)=>'R'+String(i+2).padStart(2,'0')),R18:['R01','R17']};
 export function dashboard(plan,scope){
@@ -42,14 +43,21 @@ export function dashboard(plan,scope){
     return {id,status,name:names[index],engineering,waiting,
       next:accepted.has(id)?'':id==='R01'&&pending.length?pending.join(' · '):next};
   });
-  return {accepted:plan.accepted,total:plan.total,acceptancePercent:plan.acceptancePercent,
+  const done=releaseIds.filter(id=>accepted.has(id)).length;
+  const milestone={name:'Release',ids:[...releaseIds],accepted:done,total:releaseIds.length,
+    percent:Number((100*done/releaseIds.length).toFixed(1))};
+  return {milestone,accepted:plan.accepted,total:plan.total,acceptancePercent:plan.acceptancePercent,
     stages,decisions,pending};
 }
 const icons={accepted:'🟩','in-progress':'🟨',open:'⬜'};
+export function milestoneLabel({name,accepted,total,percent}){
+  return name+' milestone · '+accepted+'/'+total+' accepted ('+percent+'%)';
+}
 export function board(data){
   return [data.accepted+'/'+data.total+' accepted ('+data.acceptancePercent+'%)',
     data.stages.map(row=>icons[row.status]).join(''),
     '🟩 Accepted   🟨 In progress   ⬜ Open   🔧 Engineering work recorded',
+    milestoneLabel(data.milestone)+' · '+data.milestone.ids.join(', '),
     ...data.stages.map(r=>[icons[r.status],r.id,r.name,
       r.engineering?'🔧 '+r.engineering:'',r.waiting.length?'Waiting for '+r.waiting.join(', '):'',r.next]
       .filter(Boolean).join('  ')),
@@ -88,6 +96,7 @@ ${acceptancePercent}% accepted · ${total-accepted} remaining · ${count} unfini
 Mint · Accepted &nbsp; Amber · In progress &nbsp; Slate · Open</header>
 <h2>Acceptance and engineering work</h2>
 <button aria-pressed="true" data-filter="all">All stages</button>
+<button aria-pressed="false" data-filter="release">${milestoneLabel(data.milestone)}</button>
 <button aria-pressed="false" data-filter="remaining">Remaining</button>
 <button aria-pressed="false" data-filter="engineering">Engineering updates</button>
 <section>${stages.map(r=>`<article id="${r.id}" class="${r.status}">
@@ -99,9 +108,10 @@ ${r.next?`<p>${escape(r.next)}</p>`:''}</article>`).join('')}</section>
 <aside>${decisions.map(d=>`<div><b>${d.label}</b><p class="${d.value?'':'pending'}">${escape(d.value??'Decision pending')}</p></div>`).join('')}</aside>
 <p>Scope decisions and engineering updates do not grant acceptance. Regenerate this snapshot from the current checklist after each batch.</p></main>
 <script>
+const releaseIds=${JSON.stringify(data.milestone.ids)};
 function select(filter){
   for(const button of document.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.filter===filter));
-  for(const card of document.querySelectorAll('article'))card.hidden=filter==='remaining'?card.classList.contains('accepted'):filter==='engineering'?!card.querySelector('.work'):false;
+  for(const card of document.querySelectorAll('article'))card.hidden=filter==='release'?!releaseIds.includes(card.id):filter==='remaining'?card.classList.contains('accepted'):filter==='engineering'?!card.querySelector('.work'):false;
 }
 for(const button of document.querySelectorAll('button'))button.onclick=()=>select(button.dataset.filter);
 for(const link of document.querySelectorAll('nav a'))link.onclick=()=>select('all');

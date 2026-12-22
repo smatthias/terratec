@@ -50,7 +50,7 @@ test('workshop dependencies change only with acceptance and invalid downstream c
 test('snapshot filters and stage links switch views offline',async()=>{
   const {runInNewContext}=await import('node:vm');
   const page=html(dashboard(plan,scope));
-  const buttons=['remaining','engineering','all'].map(filter=>({dataset:{filter},setAttribute(){}}));
+  const buttons=['remaining','engineering','all','release'].map(filter=>({dataset:{filter},setAttribute(){}}));
   const cards=[...page.matchAll(/<article id="(R\d+)" class="([^"]+)">([\s\S]*?)<\/article>/g)]
     .map(([,id,status,body])=>({id,classList:{contains:s=>s===status},querySelector:()=>body.includes('class="work"')}));
   const link={};
@@ -61,6 +61,24 @@ test('snapshot filters and stage links switch views offline',async()=>{
   assert.equal(visible().length,plan.remaining);
   buttons[1].onclick();
   assert.deepEqual(visible(),['R01','R02','R03','R07','R08','R09','R15','R16','R17']);
+  buttons[3].onclick();
+  assert.deepEqual(visible(),['R08','R09','R15','R16','R17','R18']);
   link.onclick();
   assert.equal(visible().length,18);
+});
+
+test('Release keeps its six stages as evidence is accepted',()=>{
+  const draft=structuredClone(plan);
+  const ids=['R08','R09','R15','R16','R17','R18'];
+  for(const row of draft.packages)row.status=ids.includes(row.id)?'open':'accepted';
+  for(let i=0;i<=ids.length;i++){
+    draft.accepted=12+i;
+    draft.acceptancePercent=Number((100*draft.accepted/18).toFixed(1));
+    const data=dashboard(draft,scope);
+    assert.deepEqual(data.milestone,{name:'Release',ids,accepted:i,total:6,percent:Number((100*i/6).toFixed(1))});
+    assert.equal(data.total,18);
+    assert.ok(board(data).includes('Release milestone · '+i+'/6'));
+    assert.ok(html(data).includes('Release milestone · '+i+'/6'));
+    if(i<ids.length)draft.packages.find(r=>r.id===ids[i]).status='accepted';
+  }
 });

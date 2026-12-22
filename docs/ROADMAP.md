@@ -10,6 +10,24 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Release
+
+This milestone groups the six outstanding acceptance stages. Select **Release
+milestone** in the acceptance dashboard to track all six, including completed
+stages. The [finish checklist](FINISH_CHECKLIST.md) defines the evidence for each.
+
+| Stage | Required outcome | Depends on |
+| --- | --- | --- |
+| R08 | Stripe sandbox handoff | — |
+| R09 | OpenAI run and reviewed editor receipt | — |
+| R15 | Authorized Genmitsu 4040-PRO dry run | R06 |
+| R16 | Representative workshop pilot | R04–R08, R14, R15 |
+| R17 | Integrated regression on one fixed revision | R02–R16 |
+| R18 | Release approval and publication | R01, R17 |
+
+The milestone counts each accepted member once. Overall acceptance still
+uses the original 18 stages.
+
 ## Historical planning estimates
 
 The former overall estimate of 95% and the milestone estimates below are frozen.
