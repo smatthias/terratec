@@ -1644,3 +1644,30 @@ saved reservations, green shows proposed work and the remainder is free.
 The comparison checks the saved schedule revision and active job versions
 before running. Reload after external changes. R07 gains planning tools
 while R16 still requires evidence from a workshop pilot.
+
+### Batch 09 of 12 — Genmitsu 4040-PRO simulation
+
+In the designer CNC plan, open Simulate Genmitsu 4040-PRO. Select a panel
+face, set an assumed rapid rate, then play, pause, step by move, seek by
+time or jump to a tool block or warning. The simulation loads on demand.
+It uses CAM moves before post-processing, including complete helical bores.
+The existing gantry bench remains available for exported NC playback.
+
+The [standard-kit manual](https://m.media-amazon.com/images/I/B1FAjwwY5BL.pdf)
+provides the nominal 400 × 400 × 78 mm envelope, 2000 mm/min maximum feed
+and 9000 rpm spindle reference. The editable 1000 mm/min rapid estimate
+is an illustrative planning input. The reviewer keeps the saved XY offset
+or assumes a centered panel when machine limits are disabled. The Z check
+compares the total commanded span with nominal travel. Actual work zero,
+mounting clearance, tool reach and usable travel still need verification.
+
+Brighter cyan indicates a deeper flat-cutter sweep clipped to the panel.
+The view clips to nominal XY travel. Fixture warnings use conservative
+swept boxes for the applicable panel and face. They can over-report
+contact and do not model holders, gantry or undocumented clamps. Motion
+time begins at the work origin at clearance and uses constant programmed
+feed and assumed rapid rates. It excludes tool changes, dwell and acceleration.
+
+The reviewer can display existing CAM failures and partial paths. Its
+reference warnings are advisory. It never writes machine settings, enables
+blocked exports, sends controller commands or satisfies R15 physical evidence.

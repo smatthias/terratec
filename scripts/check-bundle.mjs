@@ -67,6 +67,12 @@ assert.ok(!Object.values(manifest).some(chunk=>chunk.imports?.includes(generator
 const generatorBytes=chunks.find(c=>c.file===generator.file).bytes;
 assert.ok(generatorBytes<=12000,'Cabinet generator exceeds 12 kB lazy budget');
 // The dashboard is loaded only when opened inside WorkshopJobs.
+const routerReviewKey='src/RouterReview.vue',routerReview=manifest[routerReviewKey];
+assert.ok(routerReview?.isDynamicEntry&&!initial.has(routerReviewKey),'Router review must stay lazy');
+assert.ok(!Object.entries(manifest).some(([,chunk])=>chunk.imports?.includes(routerReviewKey)),
+  'Router review must have no eager imports');
+const routerReviewBytes=chunks.find(c=>c.file===routerReview.file).bytes;
+assert.ok(routerReviewBytes<=11000,'Router review exceeds 11 kB lazy budget');
 const dispatchKey='src/WorkshopDispatch.vue',dispatch=manifest[dispatchKey];
 assert.ok(dispatch?.isDynamicEntry&&!initial.has(dispatchKey),'Workshop dispatch must stay lazy');
 assert.ok(!Object.entries(manifest).some(([,chunk])=>chunk.imports?.includes(dispatchKey)),
@@ -98,7 +104,7 @@ const showcaseKey='src/Showcase.vue'
 assert.ok(manifest[showcaseKey]?.isDynamicEntry&&!initial.has(showcaseKey),'Showcase must load on presentation only')
 const showcaseBytes=chunks.find(c=>c.file===manifest[showcaseKey].file).bytes
 assert.ok(showcaseBytes<=9000,'Presentation renderer exceeds 9 kB')
-const entryBytes=chunks.find(c=>c.file===entry.file).bytes,initialBytes=chunks.filter(c=>c.initial).reduce((n,c)=>n+c.bytes,0),totalBytes=chunks.reduce((n,c)=>n+c.bytes,0)-designerBytes-historyBytes-benchBytes-dxfBytes-schedulePreviewBytes-scheduleEditorBytes-dispatchBytes-productionBytes-generatorBytes-optimizerBytes-salesBytes-constraintsBytes;
+const entryBytes=chunks.find(c=>c.file===entry.file).bytes,initialBytes=chunks.filter(c=>c.initial).reduce((n,c)=>n+c.bytes,0),totalBytes=chunks.reduce((n,c)=>n+c.bytes,0)-designerBytes-historyBytes-benchBytes-dxfBytes-schedulePreviewBytes-scheduleEditorBytes-routerReviewBytes-dispatchBytes-productionBytes-generatorBytes-optimizerBytes-salesBytes-constraintsBytes;
 assert.ok(entryBytes<=198000,'Entry exceeds 198 kB budget');assert.ok(initialBytes<=886000,'Initial JavaScript exceeds 886 kB budget');assert.ok(totalBytes-guideBytes-showcaseBytes<=1298000,'Workspace JavaScript exceeds 1298 kB budget');
 assert.ok(manifest['shared/machine-setup-sheets.mjs']?.isDynamicEntry&&!initial.has('shared/machine-setup-sheets.mjs'),'Printable machine setup sheets must stay lazy');
 assert.ok(manifest['src/BillingStoreBackup.vue']?.isDynamicEntry&&!initial.has('src/BillingStoreBackup.vue'),'Billing backup verifier must stay lazy');
@@ -111,5 +117,5 @@ assert.ok(manifest['src/NativeMeasurementComparison.vue']?.isDynamicEntry&&!init
 assert.ok(manifest['src/NativeGeometryPreview.vue']?.isDynamicEntry&&!initial.has('src/NativeGeometryPreview.vue'),'Native source preview must stay lazy');
 for(const key of ['src/ManufacturingPanel.vue','src/WorkshopJobs.vue'])assert.ok(manifest[key]?.isDynamicEntry&&!initial.has(key),key+' must stay lazy');
 const fontBytes=assets.filter(asset=>asset.file.endsWith('.woff2')).reduce((n,asset)=>n+asset.bytes,0);assert.ok(fontBytes>0&&fontBytes<=60000,'Local fonts exceed 60 kB budget or are missing');assert.match(await readFile(resolve(root,'fonts/DM-Sans-OFL.txt'),'utf8'),/SIL OPEN FONT LICENSE/);
-await mkdir('test-results',{recursive:true});await writeFile('test-results/bundle-report.json',JSON.stringify({entryBytes,initialBytes,totalBytes,guideBytes,showcaseBytes,designerBytes,historyBytes,benchBytes,dxfBytes,schedulePreviewBytes,scheduleEditorBytes,dispatchBytes,productionBytes,generatorBytes,optimizerBytes,salesBytes,constraintsBytes,fontBytes,chunks,assets},null,2)+'\n');
-console.log(`Bundle budgets passed: entry ${(entryBytes/1000).toFixed(1)} kB, initial ${(initialBytes/1000).toFixed(1)} kB, total ${(totalBytes/1000).toFixed(1)} kB including guide ${(guideBytes/1000).toFixed(1)} kB and presentation ${(showcaseBytes/1000).toFixed(1)} kB plus designer ${(designerBytes/1000).toFixed(1)} kB history panel ${(historyBytes/1000).toFixed(1)} kB, workshop dispatch ${(dispatchBytes/1000).toFixed(1)} kB, production dashboard ${(productionBytes/1000).toFixed(1)} kB, cabinet generator ${(generatorBytes/1000).toFixed(1)} kB, cutting optimizer ${(optimizerBytes/1000).toFixed(1)} kB, sales ${(salesBytes/1000).toFixed(1)} kB, room constraints ${(constraintsBytes/1000).toFixed(1)} kB and workshop benches ${(benchBytes/1000).toFixed(1)} kB; ${chunks.length} JS chunks; ${(fontBytes/1000).toFixed(1)} kB local fonts.`);
+await mkdir('test-results',{recursive:true});await writeFile('test-results/bundle-report.json',JSON.stringify({entryBytes,initialBytes,totalBytes,guideBytes,showcaseBytes,designerBytes,historyBytes,benchBytes,dxfBytes,schedulePreviewBytes,scheduleEditorBytes,routerReviewBytes,dispatchBytes,productionBytes,generatorBytes,optimizerBytes,salesBytes,constraintsBytes,fontBytes,chunks,assets},null,2)+'\n');
+console.log(`Bundle budgets passed: entry ${(entryBytes/1000).toFixed(1)} kB, initial ${(initialBytes/1000).toFixed(1)} kB, total ${(totalBytes/1000).toFixed(1)} kB including guide ${(guideBytes/1000).toFixed(1)} kB and presentation ${(showcaseBytes/1000).toFixed(1)} kB plus designer ${(designerBytes/1000).toFixed(1)} kB history panel ${(historyBytes/1000).toFixed(1)} kB, router review ${(routerReviewBytes/1000).toFixed(1)} kB, workshop dispatch ${(dispatchBytes/1000).toFixed(1)} kB, production dashboard ${(productionBytes/1000).toFixed(1)} kB, cabinet generator ${(generatorBytes/1000).toFixed(1)} kB, cutting optimizer ${(optimizerBytes/1000).toFixed(1)} kB, sales ${(salesBytes/1000).toFixed(1)} kB, room constraints ${(constraintsBytes/1000).toFixed(1)} kB and workshop benches ${(benchBytes/1000).toFixed(1)} kB; ${chunks.length} JS chunks; ${(fontBytes/1000).toFixed(1)} kB local fonts.`);
