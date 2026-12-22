@@ -1,6 +1,8 @@
 <script setup>
-import {computed,ref} from 'vue';
+import {computed,ref,defineAsyncComponent} from 'vue';
 import {sheetReview,contour,trace,pathData,frontDxf} from '../shared/front-workshop.mjs';
+const Run=defineAsyncComponent(()=>import('./CabinetRun.vue'));
+const opened=ref(false);
 const props=defineProps(['preview','recipe','profile','color']);
 const tool=ref(6),rotation=ref(true),progress=ref(0),sheet=ref(0),angle=ref(36);
 const stock=computed(()=>{
@@ -88,6 +90,8 @@ function save(){
         <small>Plan view only. No depth, tabs or fixture checks. DXF contains the nominal core outline and separate drill layers in original U/V coordinates. No cutter offset or NC commands.</small>
         <button type="button" @click="save">Export front DXF</button>
       </template>
+      <button type="button" :aria-expanded="opened" @click="opened=!opened">Production planning</button>
+      <Run v-if="opened" :preview="preview" :recipe="recipe" :stock="stock" :diameter="tool" :profile="profile" @diameter="tool=$event" @position="progress=$event"/>
     </template>
   </section>
 </template>

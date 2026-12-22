@@ -10,6 +10,37 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase II · Batch 5
+
+Open **Parametric cabinet → Profile and stock review → Production planning**.
+All values describe a local planning scenario. The quote, saved inventory,
+machine settings and workshop schedule stay unchanged.
+
+**M04 — Cutter presets and passes.** The library stores up to 50 named
+diameter, step and feed presets in this browser. Selecting one also sets
+the clearance review diameter. The initial values are examples. Use
+**Plan production** after editing. Select a panel and move the depth
+slider to inspect successive target depths up to the board thickness.
+For the front selected in the profile drawing the slider also moves the
+plan-view cursor. Travel uses the outer perimeter plus π times cutter
+diameter per pass. Time divides this travel by the entered feed and
+excludes drilling, entry, retraction, acceleration and setup.
+
+**M05 and M09 — Material comparison.** Compare the initial clearance
+layout with optimised fresh stock. Optionally include existing local
+offcuts from the cutting optimizer. The comparison matches wood and
+thickness and respects rotation restrictions. Offcut savings compare
+against optimised fresh stock at the current sheet price, assigning no
+purchase cost to reused pieces. Reload after external inventory changes.
+If panels remain unplaced, the planner withholds totals and the sequence.
+
+**M08 — Proposed sequence.** The planner groups face B and A drilling
+before outside profiles for each stock piece. The order follows the
+optimised layout and can differ from the original sheet preview. Export
+the scenario as JSON for review. Monetary amounts use euro cents and
+layout coordinates use mm from the top left. The scenario contains no NC
+instructions, fixture validation, reservations or machine authorisation.
+
 ## Phase II · Batch 4
 
 In **Parametric cabinet**, open **Profile and stock review**. Stock review

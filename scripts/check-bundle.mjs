@@ -63,7 +63,12 @@ const optimizerKey='src/CuttingOptimizer.vue',optimizer=manifest[optimizerKey];
 assert.ok(optimizer?.isDynamicEntry&&!initial.has(optimizerKey),'Cutting optimizer must stay lazy');
 assert.ok(!Object.values(manifest).some(chunk=>chunk.imports?.includes(optimizerKey)),
   'Cutting optimizer must have no eager imports');
-const optimizerBytes=chunks.find(c=>c.file===optimizer.file).bytes;
+// The comparison logic is now shared by two lazy screens. Keep its bytes
+// inside the original optimizer budget and count the shared chunk only once.
+const comparison=optimizer.imports.find(k=>manifest[k].name==='cutting-optimizer');
+assert.ok(comparison&&!initial.has(comparison)&&manifest['src/CabinetRun.vue']?.imports?.includes(comparison),
+  'Cut comparison must stay lazy and shared with cabinet planning');
+const optimizerBytes=[optimizer,manifest[comparison]].reduce((n,m)=>n+chunks.find(c=>c.file===m.file).bytes,0);
 assert.ok(optimizerBytes<=15000,'Cutting optimizer exceeds 15 kB lazy budget');
 const generatorKey='src/CabinetGenerator.vue',generator=manifest[generatorKey];
 assert.ok(generator?.isDynamicEntry&&!initial.has(generatorKey),'Cabinet generator must stay lazy');
@@ -72,7 +77,7 @@ assert.ok(!Object.values(manifest).some(chunk=>chunk.imports?.includes(generator
 const generatorBytes=chunks.find(c=>c.file===generator.file).bytes;
 assert.ok(generatorBytes<=12000,'Cabinet generator exceeds 12 kB lazy budget');
 let cabinetToolsBytes=0;
-for(const [key,limit] of [['src/CabinetBays.vue',3500],['src/CabinetAssembly.vue',8500],['src/CabinetDetails.vue',8500],['src/CabinetStudio.vue',8500],['src/FrontWorkshop.vue',10000]]){
+for(const [key,limit] of [['src/CabinetBays.vue',3500],['src/CabinetAssembly.vue',8500],['src/CabinetDetails.vue',8500],['src/CabinetStudio.vue',8500],['src/FrontWorkshop.vue',10000],['src/CabinetRun.vue',10000]]){
   const tool=manifest[key];
   assert.ok(tool?.isDynamicEntry&&!initial.has(key)&&!Object.values(manifest).some(c=>c.imports?.includes(key)),key+' must stay lazy');
   const bytes=chunks.find(c=>c.file===tool.file).bytes;
