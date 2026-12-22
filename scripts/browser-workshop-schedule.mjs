@@ -102,6 +102,16 @@ export async function checkWorkshopSchedule(page, api, jobId) {
     'Partial', '15', '15', '2026-12-07 08:45–09:00'
   ]);
   await results.screenshot({path: 'test-results/workshop-resource-schedule.png'});
+  await results.getByText('Workshop priorities and delivery',{exact:true}).click();
+  await results.getByRole('button',{name:'Load job material requirements'}).click();
+  const inputsStock=results.getByLabel(/available sheets/);
+  await inputsStock.first().waitFor();
+  for(const field of await inputsStock.all())await field.fill('10000');
+  await results.getByRole('button',{name:'Compare dispatch plans'}).click();
+  await results.getByText('15 min outstanding',{exact:true}).waitFor();
+  assert.equal(await results.locator('figure').count(),2);
+  await results.getByLabel('Priority (9 highest)').fill('8');
+  await results.getByText('15 min outstanding',{exact:true}).waitFor({state:'hidden'});
   await end.fill('08:45');
   await results.waitFor({state: 'hidden'});
   await preview.click();

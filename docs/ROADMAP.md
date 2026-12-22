@@ -1614,3 +1614,33 @@ follow the displayed X/Y orientation and cannot exceed the free rectangle.
 The update checks the browser-local stock snapshot. Reload and compare
 again after a conflicting edit. This does not reserve shared stock or
 establish R15 physical trial or R16 pilot evidence.
+
+### Batch 08 of 12 — workshop dispatch
+
+In Resource schedule, preview the selected jobs, machine/operator pairs
+and UTC work windows. Open Workshop priorities and delivery, load the job
+material requirements and enter available full sheets. Set priority from
+0 to 9, prerequisites and calendar days for delivery. Compare dispatch
+plans and switch between the listed and priority orders. Export both
+plans as JSON for review. The comparison never saves reservations.
+
+Both orders schedule ready jobs subject to dependencies. Priority order
+tries higher priority first, then earlier due date, then shorter work.
+This is a heuristic. Compare incomplete jobs alongside late counts.
+Missing dates remain undated. A prerequisite releases its successors after
+both its additional work and its last saved reservation. Times use UTC
+and midnight at the end of a window is shown as 24:00 on that date.
+
+Sheet counts come from the full latest manifest, including ongoing jobs.
+Enter stock available to this queue, including sheets set aside for it.
+The comparison separates workshops, material, thickness and sheet size.
+A job consumes no stock if any required material is missing. Starting
+a job holds its full requirement in that scenario, even for partial work.
+Hardware, profiles, deliveries of future stock, offcuts and separate daily
+sheet capacity targets are outside this calculation.
+
+Workload bars cover open minutes within the selected windows. Amber shows
+saved reservations, green shows proposed work and the remainder is free.
+The comparison checks the saved schedule revision and active job versions
+before running. Reload after external changes. R07 gains planning tools
+while R16 still requires evidence from a workshop pilot.

@@ -60,7 +60,7 @@ test('snapshot filters and stage links switch views offline',async()=>{
   buttons[0].onclick();
   assert.equal(visible().length,plan.remaining);
   buttons[1].onclick();
-  assert.deepEqual(visible(),['R01','R02','R03','R08','R09','R15','R16']);
+  assert.deepEqual(visible(),['R01','R02','R03','R07','R08','R09','R15','R16']);
   link.onclick();
   assert.equal(visible().length,18);
 });

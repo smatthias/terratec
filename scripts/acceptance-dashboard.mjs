@@ -13,6 +13,7 @@ const work={
   R01:['Scope reviewed with Genmitsu 4040-PRO and named pilot owner','Review the release scope'],
   R02:['Added after baseline acceptance · parametric cabinet generator, fittings and cost preview',''],
   R03:['Editable wall angles, equal lengths and grouped corner edits',''],
+  R07:['Resource load, dependencies, sheet shortages and delivery forecasts',''],
   R08:['Draft recovery and replay · 69a74e1','Record a sandbox run with customer and tax mappings'],
   R09:['Parametric proposals, cabinet layout comparison and panel estimates','Retain a real model run and reviewed editor receipt'],
   R15:['24 NC variants and interruption checks · a4dcf49','Obtain an authorized operator trial and record the result'],
