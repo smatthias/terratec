@@ -1,7 +1,9 @@
 <script setup>
-import {computed,ref,watch} from 'vue';
+import {computed,ref,watch,defineAsyncComponent} from 'vue';
 import {inventoryKey,inventory} from '../shared/cutting-optimizer.mjs';
 import {libraryKey,toolLibrary,writeTools,validateTool,productionPlan} from '../shared/cabinet-run.mjs';
+const Twin=defineAsyncComponent(()=>import('./WorkshopTwin.vue'));
+const opened=ref(false);
 const props=defineProps(['preview','recipe','stock','diameter','profile']);
 const emit=defineEmits(['diameter','position']);
 const tools=ref([]),raw=ref(null),selected=ref(''),name=ref('Planning example'),step=ref(3),feed=ref(1000);
@@ -103,6 +105,8 @@ function save(){
           {{s.drills?s.drills.map(d=>d.name+' × '+d.count).join(', '):s.name+' · '+s.depths.length+' passes'}}</li></ol>
       </details>
       <button type="button" @click="save">Export production scenario</button>
+      <button type="button" :aria-expanded="opened" @click="opened=!opened">Digital workshop</button>
+      <Twin v-if="opened" :plan="plan"/>
     </template>
   </section>
 </template>

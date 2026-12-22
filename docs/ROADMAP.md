@@ -10,6 +10,32 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase II · Batch 8
+
+**M08 — Digital workshop.** In **Parametric cabinet → Profile and stock
+review → Production planning**, run **Plan production** and open **Digital
+workshop**. Each stock sheet or offcut is one batch. The numbered cells
+represent stock, drilling, routing, finishing and dispatch. Choose a station
+and click a cell to move it or swap it with another station. Toggle obstacle
+cells to close aisles. A blocked route stops the estimate. Save and load
+one layout and its rates in the current browser.
+
+Choose a batch and move the time slider or select a timeline entry to trace
+its progress. Routes use the shortest four-way path through free cells.
+Each batch skips drilling when it has no holes. Both faces share one drilling
+visit. Setup applies once per drilling or routing visit. Router time comes
+from the cabinet profile estimate. Finishing time is per panel.
+
+The model assumes all stock is available at time zero, independent transport,
+continuous shifts and separate operators. Each processing station serves
+arrivals in time order across one to four parallel units. Utilisation divides
+busy time by total elapsed time and unit count. Queued minutes sum waiting
+across batches. Compare adding one unit or swapping processing stations.
+Alternatives are ranked by elapsed time and distance and can be reverted.
+They exclude equipment costs, physical machine footprints, aisle congestion
+and staff constraints. Export the simulation as JSON for review. No live
+reservations, inventory, dispatch or machine commands are changed.
+
 ## Phase II · Batch 7
 
 **M07 and M14 — Electrical and plumbing.** In the multi-storey study
