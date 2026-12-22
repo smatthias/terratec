@@ -3,7 +3,8 @@ import {computed,ref,watch,defineAsyncComponent} from 'vue';
 import {inventoryKey,inventory} from '../shared/cutting-optimizer.mjs';
 import {libraryKey,toolLibrary,writeTools,validateTool,productionPlan} from '../shared/cabinet-run.mjs';
 const Twin=defineAsyncComponent(()=>import('./WorkshopTwin.vue'));
-const opened=ref(false);
+const Procurement=defineAsyncComponent(()=>import('./Procurement.vue'));
+const opened=ref(false),buying=ref(false);
 const props=defineProps(['preview','recipe','stock','diameter','profile']);
 const emit=defineEmits(['diameter','position']);
 const tools=ref([]),raw=ref(null),selected=ref(''),name=ref('Planning example'),step=ref(3),feed=ref(1000);
@@ -106,6 +107,8 @@ function save(){
       </details>
       <button type="button" @click="save">Export production scenario</button>
       <button type="button" :aria-expanded="opened" @click="opened=!opened">Digital workshop</button>
+      <button type="button" :aria-expanded="buying" @click="buying=!buying">Inventory and procurement</button>
+      <Procurement v-if="buying" :plan="plan" :preview="preview" :recipe="recipe" :reuse="reuse" :inventory-raw="inventoryRaw"/>
       <Twin v-if="opened" :plan="plan"/>
     </template>
   </section>

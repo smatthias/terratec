@@ -10,6 +10,33 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase II · Batch 9
+
+**M09 — Inventory and procurement.** In **Parametric cabinet → Profile
+and stock review → Production planning**, run **Plan production**, then
+open **Inventory and procurement**. The forecast uses the new full sheets
+after offcut reuse, edging rounded up to whole millimetres, and hardware
+counts. Drawer slides are grouped by box depth and side clearance.
+Labels are planning specifications. Verify exact fittings before ordering.
+Rail estimates are excluded.
+
+Record receipts and issues against the selected stock item with a reference.
+Stock starts at zero. Issues cannot take the balance below zero. Set a
+minimum to retain after production. Shortage shows uncovered demand,
+while the purchase target includes the reserve. Drafting a purchase order
+does not consume or receive stock.
+
+Save up to eight suppliers and record price per pack, units per pack and
+lead days for each item. The planner compares supplier combinations using
+one supplier per line, whole packs and one delivery charge per supplier.
+The lowest total before tax wins, with shorter maximum lead time breaking
+ties. Missing required offers withhold the total and draft orders.
+
+Data stays in this browser. Export the private ledger and forecast as JSON
+for review. Prices are in euro cents. Draft orders are printable HTML with
+one section per supplier. No orders are transmitted. Reload procurement
+data after edits in another window and rerun production after offcut changes.
+
 ## Phase II · Batch 8
 
 **M08 — Digital workshop.** In **Parametric cabinet → Profile and stock
