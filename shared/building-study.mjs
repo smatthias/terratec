@@ -1,3 +1,4 @@
+import {installation,copyServices} from './installation.mjs';
 import {validateProject} from './project.mjs';
 import {roomEntries} from './project-rooms.mjs';
 import {roomFootprint,placedRoomPoint} from './room-placement.mjs';
@@ -20,6 +21,7 @@ export function duplicateLevel(study,index){
   if(!Number.isInteger(index)||!study.levels[index])throw Error('Choose a storey');
   if(study.levels.length>=12)throw Error('Up to 12 levels');
   const copy=JSON.parse(JSON.stringify(study.levels[index]));
+  copyServices(copy);
   copy.name='Level '+(study.levels.length+1);
   study.levels.splice(index+1,0,copy);
 }
@@ -104,12 +106,12 @@ export function buildingStudy(input){
   const order={};
   for(const [key,n] of Object.entries({floor:totals.floor,wallFaces:totals.wallFaces,roof:roof.area,treads:totals.treads}))
     order[key]=n===null?null:n*(1+waste/100);
-  return {levels,roof,blocked,totals,order,bounds:bounds(levels.flatMap(l=>l.rooms.flatMap(r=>r.outline)))};
+  return {levels,roof,blocked,totals,order,services:installation(input,levels),bounds:bounds(levels.flatMap(l=>l.rooms.flatMap(r=>r.outline)))};
 }
 export function studyText(input){
   const report=buildingStudy(input);
   const text=JSON.stringify({format:input.format,version:1,levels:input.levels,roof:input.roof,waste:input.waste,
-    quantities:{units:'m, m², m³',totals:report.totals,order:report.order,roof:report.roof,
+    quantities:{services:report.services,units:'m, m², m³',totals:report.totals,order:report.order,roof:report.roof,
       levels:report.levels.map(({rooms,box,...l})=>l)}});
   if(new TextEncoder().encode(text).length>studyLimit)throw Error('Study exceeds 2 MiB');
   return text;

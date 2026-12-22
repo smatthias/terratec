@@ -1,9 +1,12 @@
 <script setup>
-import {computed,ref,watch} from 'vue';
+import {computed,ref,watch,defineAsyncComponent} from 'vue';
 import {newStudy,storey,alignLevel,duplicateLevel,buildingStudy,studyText,studyLimit,parseStudy,editOpening} from '../shared/building-study.mjs';
 import {roomEntries} from '../shared/project-rooms.mjs';
 import {wallIds} from '../shared/room-topology.mjs';
 import {parseProjectJson,serializeProjectJson,MAX_PROJECT_BYTES} from '../shared/project-json.mjs';
+import {removeService} from '../shared/installation.mjs';
+const Services=defineAsyncComponent(()=>import('./InstallationPlan.vue'));
+const servicesOpen=ref(false);
 const props=defineProps(['project']);
 const study=ref(newStudy(props.project)),at=ref(0),message=ref(''),undo=ref(null);
 const level=computed(()=>study.value.levels[at.value]);
@@ -33,7 +36,7 @@ function copy(){backup();duplicateLevel(study.value,at.value);at.value++;}
 function align(){
   try{backup();alignLevel(study.value,at.value);message.value='';}catch(e){message.value=e.message;}
 }
-function drop(){backup();study.value.levels.splice(at.value,1);at.value=Math.max(0,at.value-1);}
+function drop(){backup();for(const p of level.value.services??[])removeService(study.value,p.id);study.value.levels.splice(at.value,1);at.value=Math.max(0,at.value-1);}
 async function load(event,add){
   const file=event.target.files[0];event.target.value='';
   if(!file)return;
@@ -145,6 +148,8 @@ const planBox=computed(()=>{
       <figcaption>Straight flight · rise {{n(view.stair.rise)}} m · run {{n(view.stair.run)}} m · {{n(view.stair.step*1000)}} mm per riser</figcaption>
       <svg :viewBox="[-.1,-.1,view.stair.run+.2,view.stair.rise+.2].join(' ')" role="img" aria-label="Stair section"><path :d="view.stair.path" fill="none" stroke="#13665c"/></svg>
     </figure>
+    <button :aria-expanded="servicesOpen" @click="servicesOpen=!servicesOpen">Electrical and plumbing</button>
+    <Services v-if="servicesOpen" :study="study" :report="report" :at="at"/>
     <h3>All storeys · {{study.levels.length}} levels</h3>
     <p v-if="report.blocked" role="alert">Room overlaps within a storey. Combined floor, slab and volume withheld.</p>
     <p>{{n(report.totals.volume)}} m³ interior · {{n(report.totals.slabVolume)}} m³ intermediate slabs · {{report.totals.doors}} doors · {{report.totals.windows}} windows</p>

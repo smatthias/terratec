@@ -131,11 +131,13 @@ assert.ok(showcaseBytes<=9000,'Presentation renderer exceeds 9 kB')
 // Both building screens are loaded on demand, with the study behind a second click.
 const buildingKey='src/BuildingQuantities.vue',studyKey='src/BuildingStudy.vue';
 assert.ok(manifest[buildingKey]?.dynamicImports?.includes(studyKey),'Study must load from building quantities');
-const buildingBytes=[buildingKey,studyKey].reduce((sum,k)=>{
+const installationKey='src/InstallationPlan.vue';
+assert.ok(manifest[studyKey].dynamicImports.includes(installationKey),'Installation planner must load on demand');
+const buildingBytes=[buildingKey,studyKey,installationKey].reduce((sum,k)=>{
   assert.ok(manifest[k]?.isDynamicEntry&&!initial.has(k),k+' must stay lazy');
   return sum+chunks.find(c=>c.file===manifest[k].file).bytes;
 },0);
-assert.ok(buildingBytes<=25500,'Building quantities and study exceed 25.5 kB lazy budget');
+assert.ok(buildingBytes<=36000,'Building and installation tools exceed 36 kB lazy budget');
 const entryBytes=chunks.find(c=>c.file===entry.file).bytes,initialBytes=chunks.filter(c=>c.initial).reduce((n,c)=>n+c.bytes,0),totalBytes=chunks.reduce((n,c)=>n+c.bytes,0)-designerBytes-historyBytes-benchBytes-dxfBytes-schedulePreviewBytes-scheduleEditorBytes-routerReviewBytes-dispatchBytes-qualityBytes-productionBytes-generatorBytes-cabinetToolsBytes-buildingBytes-optimizerBytes-profitBytes-salesBytes-constraintsBytes;
 assert.ok(entryBytes<=198000,'Entry exceeds 198 kB budget');assert.ok(initialBytes<=886000,'Initial JavaScript exceeds 886 kB budget');assert.ok(totalBytes-guideBytes-showcaseBytes<=1289500,'Workspace JavaScript exceeds 1289.5 kB budget');
 assert.ok(manifest['shared/machine-setup-sheets.mjs']?.isDynamicEntry&&!initial.has('shared/machine-setup-sheets.mjs'),'Printable machine setup sheets must stay lazy');

@@ -10,6 +10,31 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase II · Batch 7
+
+**M07 and M14 — Electrical and plumbing.** In the multi-storey study
+open **Electrical and plumbing**. Click the floor diagram to populate
+local X/Z coordinates or enter metres directly. Enter height above the
+floor and add an outlet, switch, junction, tap, manifold, drain or stack.
+Use the storey selector to add points to other levels. Choose a source
+on the selected level and a destination of the same system on any level.
+Select an existing point before changing coordinates to move it.
+
+Runs follow X then Z on the source level, then change elevation at the
+destination. Dashed rings mark vertical connections. Quantities use the
+sum of all individual runs, with the study allowance shown separately.
+Shared sections are counted for each connection. Duplicating a storey
+copies internal runs only. Removing a point or storey removes its links.
+
+**Export study and quantities** saves the editable network. Loading a
+study recalculates lengths from the points. Individual floor project files
+exclude installations. **Export printable installation plans** creates
+an offline HTML drawing set with a route schedule and floor diagrams.
+
+These are conceptual estimates. Placement can extend outside room
+footprints. The planner does not verify obstacles, fittings, drainage
+fall, electrical capacity, clearances or regulatory compliance.
+
 ## Phase II · Batch 6
 
 **M06 — Multi-storey study.** Open **Building floor plan → Whole-building
