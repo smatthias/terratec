@@ -1,11 +1,11 @@
 {
   "platform": "Ubuntu 22.04 x64 · Node 22",
-  "interchange": null,
-  "controller": "GRBL 1.1",
+  "interchange": "R2000 (AC1015) building DXF · LibreCAD 2.2.1.5",
+  "controller": "GRBL 1.1 · three-axis CNC router",
   "machine": null,
   "billing": "Stripe sandbox",
   "assistedDesign": "OpenAI Responses",
   "physics": "TerraFlux 8fbe639 · closed 6 × 4 m water storage",
   "compatibility": "Pre-R07 8777a6c",
-  "pilotOwner": null
+  "pilotOwner": "Matthias Sczepan"
 }
