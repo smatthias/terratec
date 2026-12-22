@@ -51,7 +51,7 @@ function prepareCommands(input,text) {
       room=validateProject(withActiveRoom(before,setLengthConstraint(room,command.wall,op==='set-length'?command.length:null))).room;
     }else if(op==='set-relationship'||op==='remove-relationship') {
       if(op==='set-relationship'&&!['parallel','perpendicular'].includes(command.relationship))throw Error('Choose parallel or perpendicular');
-      const existing=(room.constraints??[]).find(c=>c.other&&((c.wall===command.wall&&c.other===command.other)||(c.wall===command.other&&c.other===command.wall)));
+      const existing=(room.constraints??[]).find(c=>c.type!=='equal'&&c.other&&((c.wall===command.wall&&c.other===command.other)||(c.wall===command.other&&c.other===command.wall)));
       if(op==='remove-relationship'&&!existing)throw Error('Wall pair has no saved relationship');
       assertUnlocked(room,'change wall angles');
       if(op==='remove-relationship'||existing?.type!==command.relationship)room=validateProject(withActiveRoom(before,setAngleConstraint(room,command.wall,command.other,op==='set-relationship'?command.relationship:null))).room;

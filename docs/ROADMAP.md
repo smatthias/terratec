@@ -1550,3 +1550,20 @@ backup and recovery. Restoring an individual job creates a distinct copy
 without orders. The single-service write queue prevents overlapping local
 changes. A failed checksum or missing source blocks sales writes. The R08
 provider trial and R16 workshop pilot remain open.
+
+### Batch 05 of 12 — precision room editing
+
+Select a wall and a reference in Saved constraints. The numeric angle is
+the unsigned turn between the two A-to-B wall directions, strictly between
+0° and 180°. Use parallel for collinear directions. Equal length is an
+independent rule and can coexist with one angular rule per pair. Schema 9
+stores both new rule types. Older readers that only understand parallel
+and perpendicular may reject projects containing these rules.
+
+Group corner edits use the first selected corner as the anchor. Match one
+coordinate, reflect the anchor onto a second corner about a constant X or Z,
+or translate selected corners by a common grid-rounded offset. These edits
+are one-time operations. Selected corners stay pinned while other corners
+may move to satisfy saved rules. The editor validates the complete room
+before recording one history entry. R03 engineering changed without a
+change to formal release acceptance.
