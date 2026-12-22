@@ -1,7 +1,9 @@
 <script setup>
-import {computed,ref} from 'vue';
+import {computed,ref,defineAsyncComponent} from 'vue';
 import {frontDrawing} from '../shared/front-drawing.mjs';
 import {wardrobe,wardrobeNames} from '../shared/wardrobe.mjs';
+const Workshop=defineAsyncComponent(()=>import('./FrontWorkshop.vue'));
+const review=ref(false);
 const props=defineProps(['recipe','preview','rateLabels','materials','woods']);
 const emit=defineEmits(['replace']);
 const grain='wood-'+crypto.randomUUID(),previous=ref(null),preset=ref(0),inside=ref(false),selected=ref('');
@@ -74,19 +76,21 @@ function save(){
       </svg>
       <small>{{recipe.width}} × {{recipe.height}} × {{recipe.depth}} mm · {{materials[recipe.material].label}} · core preview</small>
       <template v-if="profile">
-        <p role="status">Shaped cores are saved in the plan. Designer transfer, CAM and rectangular assembly sheets are unavailable until all corners are square. Estimates use rectangular blanks.</p>
+        <p role="status">Shaped plans use rectangular blank prices. Designer transfer, NC and assembly sheets require square corners.</p>
         <label>Profile drawing<select :value="profile.name" @change="selected=$event.target.value"><option v-for="p in preview.profiles" :key="p.panel">{{p.name}}</option></select></label>
         <div class="drawing" v-html="drawing"></div>
         <small>{{profile.kind}} {{profile.size}} mm · outline {{profile.perimeter.toFixed(1)}} mm · area before drilling {{(profile.area/1e6).toFixed(4)}} m²</small>
         <button type="button" @click="save">Export corner SVG</button>
       </template>
-    <div v-for="c in preview.costs" :key="c.key" class="line"><span>{{ rateLabels[c.key] }} × {{ +c.quantity.toFixed(3) }}</span><b>€{{ (c.cents/100).toFixed(2) }}</b></div>
+      <button type="button" :aria-expanded="review" @click="review=!review">Profile and stock review</button>
+      <Workshop v-if="review" :preview="preview" :recipe="recipe" :profile="profile" :color="color"/>
+
     </template>
   </section>
 </template>
 <style scoped>
 .studio{display:grid;gap:8px;min-width:0;font-size:12px}
-.line{display:flex;justify-content:space-between}
+
 .settings{display:flex;gap:6px}.settings label{flex:1}
 .studio svg,.drawing :deep(svg){display:block;width:100%;height:auto;max-height:300px}
 .studio p{padding:8px;border-left:3px solid #ca9239}

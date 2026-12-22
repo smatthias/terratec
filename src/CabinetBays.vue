@@ -4,7 +4,7 @@ function reset(bay){
   if(bay.kind==='open')delete bay.corner;
   if(bay.kind==='drawers'){
     bay.count=Math.max(1,Math.min(6,bay.count));
-    bay.opening=bay.vents=0;
+    bay.opening=bay.vents=0;delete bay.rail;
   }else bay.run=bay.lower=0;
   if(!['single','double'].includes(bay.kind))bay.hinge=0;
 }
@@ -20,6 +20,7 @@ function reset(bay){
       <label>Width weight<input type="number" min="1" max="10" step="any" v-model.number="bay.weight"></label>
       <label>{{ bay.kind==='drawers'?'Drawers':'Shelves' }}<input type="number" v-model.number="bay.count" @change="if(!bay.count)bay.opening=0;if(bay.count<2)bay.lower=0"></label>
       <template v-if="bay.kind!=='drawers'">
+        <label>Rail estimate<input type="checkbox" v-model="bay.rail"></label>
         <label v-if="bay.count">Lower opening (mm, 0 auto)<input type="number" min="0" step="any" placeholder="Auto" v-model.number="bay.opening"></label>
         <label>Back vents · Ø5 mm<select :value="bay.vents??0" @change="bay.vents=+$event.target.value"><option v-for="n in [0,4,8]" :key="n" :value="n">{{n}}</option></select></label>
         <label v-if="bay.kind!=='open'">Hinge inset (mm, 0 off)<input type="number" min="0" placeholder="Off" v-model.number="bay.hinge"></label>

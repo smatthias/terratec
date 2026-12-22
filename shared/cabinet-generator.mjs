@@ -26,8 +26,9 @@ export function generateCabinet(recipe,id='preview'){
   if(![0,96,128,160].includes(pitch)||!isWood(material))throw Error('Choose a supported pull and panel material');
   if(!Array.isArray(bays)||!bays.length||bays.length>6)throw Error('Choose 1–6 bays');
   for(const bay of bays){
-    const {opening=0,vents=0,lower=0,run=0,hinge=0,corner,...basic}=bay??{};
+    const {opening=0,vents=0,lower=0,run=0,hinge=0,corner,rail=false,...basic}=bay??{};
     requireFields(basic,['kind','weight','count']);
+    if(typeof rail!=='boolean'||rail&&bay.kind==='drawers')throw Error('Check hanging rail bay');
     if(corner!==undefined){
       requireFields(corner,['kind','size']);
       if(bay.kind==='open')throw Error('Open bays have no front corners');
@@ -51,7 +52,7 @@ export function generateCabinet(recipe,id='preview'){
   for(const key of Object.keys(rateLabels))range(rates[key],0,100000,rateLabels[key]);
   let serial=0;
   const makeId=()=>'g'+(++serial);
-  const layers=defaultLayers(makeId),parts=[],edges=[],fronts=[],profiles=[];
+  const layers=defaultLayers(makeId),parts=[],edges=[],fronts=[],profiles=[],rails=[];
   const qty={sheet:0,edge:0,hinge:0,slide:0,pull:0,pin:0};
   const panel=(name,orientation,x,y,z,length,width)=>{
     const part={id:makeId(),name,shape:'panel',orientation,x,y,z,length,width,thickness:t,
@@ -120,6 +121,10 @@ export function generateCabinet(recipe,id='preview'){
     }else{
       const clear=inner-count*t;
       const bottom=opening||clear/(count+1),gap=opening?(clear-bottom)/count:bottom;
+      if(bays[i].rail){
+        if(bottom<150)throw Error(label+'needs 150 mm clear height for a rail');
+        rails.push({bay:i+1,span:width,centre:t+bottom-75,depth:d/2});
+      }
       if(vents){
         // Keep the drill perimeter at least 10 mm inside the lower compartment.
         const radius=Math.min(60,Math.min(width,bottom)/2-12.5);
@@ -152,7 +157,7 @@ export function generateCabinet(recipe,id='preview'){
   if(cam&&!cam.ready)throw Error(cam.issues.find(i=>i.severity==='error')?.message??'CAM checks failed');
   qty.sheet=nesting.sheets.length;
   const costs=Object.keys(rateLabels).map(key=>({key,quantity:qty[key],cents:Math.round(qty[key]*Math.round(rates[key]*100))}));
-  return {design:cam?design:null,panels:design.parts,layout,fronts,edges,profiles,costs,totalCents:costs.reduce((sum,c)=>sum+c.cents,0),
+  return {design:cam?design:null,panels:design.parts,layout,fronts,edges,profiles,rails,costs,totalCents:costs.reduce((sum,c)=>sum+c.cents,0),
     holes:parts.reduce((sum,p)=>sum+p.features.length,0),warnings:cam?cam.issues.map(i=>i.message):[]};
 }
 

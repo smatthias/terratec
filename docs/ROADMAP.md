@@ -10,6 +10,41 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase II · Batch 4
+
+In **Parametric cabinet**, open **Profile and stock review**. Stock review
+also works with square fronts. For the contour tools, choose a fillet or
+chamfer first and select the front under **Profile drawing**.
+
+**M04 and M14 — Front preparation.** Move the path slider to inspect the
+outside cutter centre at a given percentage of path length. The cutter
+diameter is adjustable from 1 to 10 mm. Fillets use concentric arcs and
+chamfers use tangent transitions. The orange dot represents the cutter
+and the larger ring marks its location. The preview covers one planar
+pass only. It excludes depth, tabs, leads, workholding and machine checks.
+
+Export one DXF per selected front. The CORE layer contains a closed polyline
+in mm at nominal core dimensions before edging. Arc bulges preserve fillets.
+Drilling circles use separate layers for face and depth. Both faces use
+the original U/V frame. Face B has no setup mirroring. The drawing has no
+cutter compensation and contains no machine commands. Shaped NC export
+and transfer to the rectangular designer remain disabled.
+
+**M05 — Stock review.** Compare sheets with and without 90° rotation.
+The review reserves one cutter diameter at the border and two between
+rectangular blanks. Shaped outlines display in the packed orientation.
+Net area and utilisation exclude corner waste and retain drilling area.
+If any blanks fail to fit, utilisation is withheld. The independent stock
+scenario leaves the existing quote and saved nesting settings unchanged.
+
+**M02 and M03 — Accessories and appearance.** Enable a rail estimate on
+a non-drawer bay to see its span and centre in stock review. The centre
+is 75 mm below the top of the lower opening and midway through the depth.
+The estimate requires 150 mm of clear height. It excludes socket allowances,
+drilling, hardware costs and rail solids. The option persists in the plan.
+Turn a shaped front in the material preview to inspect its face, thickness
+and edge shading. This is an orthographic illustration.
+
 ## Phase II · Batch 3
 
 **M02 — Wardrobes.** Open **Parametric cabinet → Wardrobe presets**.

@@ -47,6 +47,7 @@ async function load(event){
   <p v-if="preview.error" role="alert">{{ preview.error }}</p>
   <template v-else>
     <p data-testid="cabinet-preview">{{ preview.panels.length }} panels · {{ preview.holes }} holes · €{{ (preview.totalCents/100).toFixed(2) }}</p>
+    <div v-for="c in preview.costs" :key="c.key" class="line"><span>{{ rateLabels[c.key] }} × {{ +c.quantity.toFixed(3) }}</span><b>€{{ (c.cents/100).toFixed(2) }}</b></div>
     <p v-for="(warning,i) in preview.warnings" :key="i">{{ warning }}</p>
     <p class="hint">Sample rates exclude labour and tax. Front panels use core sizes. Check 5 mm pull, vent and shelf holes against actual fittings. Hinge pilots optional. Cup recesses and slide drilling excluded. Verify machining before use.</p>
     <template v-if="!preview.profiles.length">
@@ -62,6 +63,7 @@ async function load(event){
 </section>
 </template>
 <style scoped>
+.line{display:flex;justify-content:space-between;font-size:12px}
 .generator{display:grid;gap:8px;min-width:0}
 .dimensions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .generator label{display:grid;min-width:0;font-size:12px}.generator input,.generator select{width:100%;min-width:0;box-sizing:border-box}
