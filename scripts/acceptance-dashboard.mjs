@@ -14,7 +14,7 @@ const work={
   R02:['Added after baseline acceptance · parametric cabinet generator, fittings and cost preview',''],
   R03:['Editable wall angles, equal lengths and grouped corner edits',''],
   R08:['Draft recovery and replay · 69a74e1','Record a sandbox run with customer and tax mappings'],
-  R09:['Proposal and receipt verification · 937db2a','Retain a real model run and reviewed editor receipt'],
+  R09:['Parametric proposals, cabinet layout comparison and panel estimates','Retain a real model run and reviewed editor receipt'],
   R15:['24 NC variants and interruption checks · a4dcf49','Obtain an authorized operator trial and record the result'],
   R16:['Production board, inspections, cutting plans, local orders and payment tracking','Run a representative workshop order with pilot users'],
   R17:['','Run all suites on one fixed revision'],

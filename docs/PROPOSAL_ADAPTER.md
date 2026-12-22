@@ -160,7 +160,7 @@ required. `--help` returns structured usage; unexpected arguments produce JSON o
 stderr and exit 2. The shared producer API is `designCapabilities()` from
 `shared/design-capabilities.mjs`; every call returns a fresh serializable object.
 
-The report includes command version, units, all 17 operations and their required
+The report includes command version, units, all 19 operations and their required
 top-level fields, accepted nested cabinet/opening/segment fields, enumerations,
 format versions, file/command/solver limits and workflow requirements. The command
 validator and report share a frozen top-level field registry; tests cross-check
@@ -282,3 +282,35 @@ environment. The command sends the instruction and active room geometry
 described above. It writes the validated adapter to standard output and
 leaves the source file unchanged. Open the adapter in TerraTec's proposal
 review before applying it. A real provider smoke run remains pending.
+
+### Parametric edits and cabinet proposals
+
+The optional design mode uses the same credentials and data boundary.
+The original command without the flag retains its 0.5 m wall-move scope.
+Design mode accepts a different set of operations and can change several
+wall dimensions. Review the full geometry changes before applying.
+
+```sh
+node scripts/propose-openai-wall-move.mjs --design project.json "Add two birch cabinets 800 mm wide" > cabinets.json
+```
+
+OpenAI proposes an instruction and rationale. TerraTec computes cabinet
+placement locally, checks the active room and exports one complete proposal.
+If a full layout cannot be found, the command fails without partial output.
+The provider must specify a material. Review the proposed dimensions, finish,
+orientation and costs independently. The provider does not receive local rates.
+
+In the editor, Compare design options works offline. Try `add 2 cabinets`
+or `add 2 oak cabinets 800 x 500 x 900 mm` (width × depth × height).
+The planner tries two starting corners in rooms up to 30 × 30 m and
+keeps existing furniture in place. Omitting the material compares white
+board, birch and oak. Replace the illustrative rates with supplier prices.
+Costs cover new panel blank area only, excluding sheet waste, hardware,
+labour, delivery and tax. Ranking covers the displayed options only.
+
+For walls, try `set north to 500 cm`, `set north and east to 85 degrees`
+or `make north and east equal length`. Separate wall edits with semicolons.
+The new structured operations are `set-angle` (wall, other, degrees strictly
+between 0 and 180) and `equal-length` (wall, other). A numeric angle replaces
+the angular rule for that pair. Equal length remains independent. Load a
+choice for preview and explicitly apply to record a single undo entry.

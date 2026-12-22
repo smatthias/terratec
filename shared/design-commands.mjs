@@ -49,6 +49,11 @@ function prepareCommands(input,text) {
       if(op==='set-length')number(command.length);
       if(op==='remove-length'&&!(room.constraints??[]).some(c=>c.type==='length'&&c.wall===command.wall))throw Error('Wall has no fixed length');
       room=validateProject(withActiveRoom(before,setLengthConstraint(room,command.wall,op==='set-length'?command.length:null))).room;
+    }else if(op==='set-angle'||op==='equal-length'){
+      const angular=op==='set-angle';
+      if(angular)number(command.degrees);
+      const changed=setAngleConstraint(room,command.wall,command.other,angular?'angle':'equal',command.degrees);
+      room=validateProject(withActiveRoom(before,changed)).room;
     }else if(op==='set-relationship'||op==='remove-relationship') {
       if(op==='set-relationship'&&!['parallel','perpendicular'].includes(command.relationship))throw Error('Choose parallel or perpendicular');
       const existing=(room.constraints??[]).find(c=>c.type!=='equal'&&c.other&&((c.wall===command.wall&&c.other===command.other)||(c.wall===command.other&&c.other===command.wall)));
@@ -107,5 +112,5 @@ export function applyPreparedDesignCommands(project,prepared) {
   if(JSON.stringify(project)!==prepared?.sourceKey)throw Error('Project changed after preview; preview the commands again');
   const checked=prepareDesignCommands(project,JSON.stringify(prepared.request));
   if(checked.resultKey!==prepared.resultKey)throw Error('Commands changed after preview; preview again');
-  return validateProject(withActiveRoom(project,checked.room));
+  return validateProject(withActiveRoom(validateProject(project),checked.room));
 }

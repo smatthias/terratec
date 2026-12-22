@@ -1567,3 +1567,12 @@ are one-time operations. Selected corners stay pinned while other corners
 may move to satisfy saved rules. The editor validates the complete room
 before recording one history entry. R03 engineering changed without a
 change to formal release acceptance.
+
+### Batch 06 of 12 — assisted design
+
+The active-room editor compares cabinet floor plans and editable panel
+estimates, and accepts local dimension instructions. The command registry
+now supports 19 operations. The OpenAI operator tool can propose layouts
+and parametric edits through its optional --design mode. See
+PROPOSAL_ADAPTER.md for the supported patterns and review workflow.
+R09 still requires a real provider run and reviewed editor receipt.
