@@ -1520,3 +1520,33 @@ The comparison leaves job manifests, quotes and project layouts unchanged.
 Inventory is browser-local and independent of project backups. It provides
 no shared reservations. Remove pieces after use and measure actual remnants
 before adding them. R16 retains the separate workshop pilot requirement.
+
+### Customer sales and local orders
+
+Open Customer sales in All job quotes. Filter by customer and choose a saved
+quote. Linked customers are grouped by their stored ID. Unlinked quotes use
+the normalized customer name, or job ID if there is no name. Review the
+reference before using a name match. Compare saved amounts and quantities
+within one customer and currency. Open saved revision returns to the existing
+quote lifecycle controls. Restored job copies are included in quote counts.
+
+Discount and tax are operator-entered estimates. Each step rounds to cents,
+with tax applied after discount. Estimated profit uses the discounted amount
+before tax minus the saved costing subtotal. Margin uses discounted revenue.
+Export customer quotation produces printable HTML without internal notes,
+costs or margin. Preview rates are temporary until order conversion.
+
+Only an accepted customer quote on the latest original revision can become
+a local order. Verify customer agreement to the displayed terms before
+confirming. One order is allowed per job revision. Conversion freezes rates
+and totals. Record received payments with unique references against that order.
+There is no payment processing, invoicing, refund or automatic Stripe sync.
+The original quote, billing exchange, job status and workshop assignment do
+not change. Reported balances are grouped by currency.
+
+Orders and payment entries live in sales-orders.json under the service data
+directory. Preserve the full data directory including original jobs during
+backup and recovery. Restoring an individual job creates a distinct copy
+without orders. The single-service write queue prevents overlapping local
+changes. A failed checksum or missing source blocks sales writes. The R08
+provider trial and R16 workshop pilot remain open.

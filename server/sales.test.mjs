@@ -1,0 +1,128 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,readFile,writeFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {makeServer} from './index.mjs';
+import {jobStore} from './job-store.mjs';
+import {checkStorage} from './storage-check.mjs';
+import {validateProject} from '../shared/project.mjs';
+import {exportJobBackup} from '../shared/job-backup.mjs';
+import {compareQuotes,money,customerSummary,customerKey,decimalUnits,salesTotals,quoteKey,customerQuote} from '../shared/sales.mjs';
+
+const base=validateProject({schemaVersion:1,units:'m',name:'Source',room:{width:6,depth:4,height:3}});
+const project=validateProject({...base,room:{...base.room,furniture:[{id:'a',name:'Cabinet',type:'cabinet',
+  width:.9,height:1.2,depth:.5,thickness:.018,shelves:1,x:0,z:0,rotation:0}]}});
+const pricing={currency:'EUR',sheetRates:{oak:10000,birch:20000,white:30000},
+  handleUnitCents:250,labourHourlyCents:6000,labourMinutesPerPanel:5,markupBps:1000};
+async function setup(t,accept=true){
+  const dir=await mkdtemp(join(tmpdir(),'terratec-sales-'));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  const store=jobStore(dir),job=await store.create({name:'Studio',project});
+  const quoted=await store.quote(job.id,{revision:1,expectedRevision:1,expectedQuoteCount:0,pricing,
+    details:{customer:'Customer <script>1</script>',reference:'QU-17',notes:'private note'}});
+  const quoteId=quoted.revisions[0].quotes[0].id;
+  const event={revision:1,expectedRevision:1,quoteId,actor:'Workshop',note:'Fixture'};
+  if(accept){
+    await store.quoteStatus(job.id,{...event,status:'sent',expectedEvent:0});
+    await store.quoteStatus(job.id,{...event,status:'accepted',expectedEvent:1});
+  }
+  const [row]=await store.sales(),key=quoteKey(row);
+  const input={action:'convert',key,discountBps:500,taxBps:1900,confirmed:true,
+    sourceSha256:row.sourceSha256,expectedTotal:salesTotals(row,500,1900).total};
+  return {dir,store,input,row,job};
+}
+
+test('rates round once per step, avoid floating point errors and exclude tax from margin',()=>{
+  const row={totalCents:10005,costCents:9000};
+  const t=salesTotals(row,1000,1900);
+  assert.deepEqual([t.discount,t.net,t.tax,t.total,t.profit],[1001,9004,1711,10715,4]);
+  assert.equal(t.margin,400/9004);
+  assert.equal(salesTotals(row,10000).margin,null);
+  assert.equal(decimalUnits('0.29'),29);
+  for(const s of ['-1','1.111','1e2',''])assert.throws(()=>decimalUnits(s));
+  for(const bps of [-1,1.1,10001,'0'])assert.throws(()=>salesTotals(row,bps));
+});
+
+test('customer print protects internal cost and notes, separates currencies and customer IDs',async t=>{
+  const {row}=await setup(t);
+  const html=customerQuote(row,salesTotals(row,500,1900));
+  assert.match(html,/&lt;script&gt;/);
+  assert.doesNotMatch(html,/private note|<script>/i);
+  assert.doesNotMatch(html.split('</style>').at(-1),/margin|markup|profit|labour|costing/i);
+  assert.match(html,/Discount \(5%\)/);
+  assert.notEqual(customerKey({...row,customerId:'1'}),customerKey({...row,customerId:'2'}));
+  const groups=customerSummary([row,{...row,currency:'USD',order:{total:500,paid:200}}]);
+  assert.deepEqual(groups.map(g=>g.balance),[0,300]);
+});
+
+test('only accepted current original quotes convert with matching source and terms',async t=>{
+  const draft=await setup(t,false);
+  await assert.rejects(draft.store.sales(draft.input),/accepted/);
+  const {store,input,job}=await setup(t);
+  for(const patch of [{expectedTotal:1},{confirmed:false},{sourceSha256:'changed'},{taxBps:-1}])
+    await assert.rejects(store.sales({...input,...patch}));
+  const backup=JSON.parse(await exportJobBackup(await store.read(job.id)));
+  const copy=await store.restore(backup);
+  const restored=(await store.sales()).find(q=>q.jobId===copy.id);
+  await assert.rejects(store.sales({...input,key:quoteKey(restored)}),/original/);
+  await store.revise(job.id,{expectedRevision:1,project:{...project,name:'Changed'}});
+  await assert.rejects(store.sales(input),/latest/);
+});
+
+test('order and payment races commit once, retain original quote and survive restart',async t=>{
+  const {dir,store,input,job}=await setup(t);
+  const before=await store.read(job.id);
+  const results=await Promise.allSettled([store.sales(input),store.sales(input)]);
+  assert.equal(results.filter(r=>r.status==='fulfilled').length,1);
+  const [{order}]=await store.sales();
+  const pay={action:'payment',key:input.key,orderId:order.id,expectedCount:0,reference:'BANK-1',amount:100};
+  const payments=await Promise.allSettled([store.sales(pay),store.sales(pay)]);
+  assert.equal(payments.filter(r=>r.status==='fulfilled').length,1);
+  const reopened=jobStore(dir);
+  await assert.rejects(reopened.sales({...pay,expectedCount:1,reference:'bank-1'}),/already recorded/);
+  await assert.rejects(reopened.sales({...pay,expectedCount:1,amount:order.total,reference:'BANK-2'}),/balance/);
+  await reopened.sales({...pay,expectedCount:1,amount:order.total-100,reference:'BANK-2'});
+  const [summary]=customerSummary(await jobStore(dir).sales());
+  assert.equal(summary.balance,0);
+  assert.equal(summary.paid,input.expectedTotal);
+  assert.deepEqual(await store.read(job.id),before);
+});
+
+test('damaged order store blocks reads and writes and is reported by storage diagnostics',async t=>{
+  const {dir,store,input}=await setup(t);
+  await store.sales(input);
+  const path=join(dir,'sales-orders.json'),data=JSON.parse(await readFile(path));
+  data.orders[0].paid=999;
+  const broken=JSON.stringify(data);
+  await writeFile(path,broken);
+  await assert.rejects(store.sales(),/validation/);
+  await assert.rejects(store.sales(input),/validation/);
+  assert.ok((await checkStorage(dir)).issues.some(i=>i.code==='SALES_INVALID'));
+  assert.equal(await readFile(path,'utf8'),broken);
+});
+
+test('sales HTTP contract enforces limits and reports stale conversions',async t=>{
+  const {dir,input}=await setup(t);
+  const server=makeServer({dataDir:dir});
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  try{
+    const url='http://127.0.0.1:'+server.address().port+'/api/sales';
+    const post=(body,type='application/json')=>fetch(url,{method:'POST',headers:{'Content-Type':type},body});
+    assert.equal((await post('{}','text/plain')).status,415);
+    assert.equal((await post('{')).status,400);
+    assert.equal((await post(' '.repeat(4097))).status,413);
+    assert.equal((await post(JSON.stringify(input))).status,200);
+    assert.equal((await post(JSON.stringify(input))).status,409);
+    assert.equal((await (await fetch(url)).json())[0].order.total,input.expectedTotal);
+  }finally{await new Promise(resolve=>server.close(resolve));}
+});
+
+test('quote comparison keeps customer and currency boundaries and exact cent display',()=>{
+  const q={customerId:'1',currency:'EUR',totalCents:13500,panels:4,sheets:2};
+  assert.deepEqual(compareQuotes(q,{...q,totalCents:15000,panels:5}),{amount:-1500,panels:-1,sheets:0});
+  assert.throws(()=>compareQuotes(q,{...q,currency:'USD'}));
+  assert.throws(()=>compareQuotes(q,{...q,customerId:'2'}));
+  assert.equal(money(-5,'EUR'),'-€0.05');
+  assert.match(money(Number.MAX_SAFE_INTEGER,'EUR'),/\.91$/);
+});

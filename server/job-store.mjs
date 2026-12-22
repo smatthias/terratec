@@ -1,3 +1,4 @@
+import {salesRegister} from './sales-store.mjs';
 import {quoteRegister} from '../shared/quote-register.mjs';
 import {nextQuoteLifecycle} from '../shared/quote-lifecycle.mjs';
 import {readFile,writeFile,mkdir,rename,rm,readdir} from 'node:fs/promises';
@@ -17,11 +18,12 @@ export function jobStore(dataDir){
     try{return JSON.parse(await readFile(join(directory,id+'.json'),'utf8'));}
     catch(e){if(e.code==='ENOENT')fail('Workshop job not found',404);throw e;}
   };
-  const list=async()=>{
+  const records=async()=>{
     let files;try{files=await readdir(directory);}catch(e){if(e.code==='ENOENT')return [];throw e;}
     const records=await Promise.all(files.filter(f=>f.endsWith('.json')&&validProjectId(f.slice(0,-5))).map(f=>read(f.slice(0,-5))));
-    return records.map(jobSummary).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)||a.id.localeCompare(b.id));
+    return records;
   };
+  const list=async()=>(await records()).map(jobSummary).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)||a.id.localeCompare(b.id));
   const write=async record=>{
     await mkdir(directory,{recursive:true});const temporary=join(directory,randomUUID()+'.tmp');
     try{await writeFile(temporary,JSON.stringify(record)+'\n');await rename(temporary,join(directory,record.id+'.json'));}finally{await rm(temporary,{force:true});}
@@ -29,7 +31,8 @@ export function jobStore(dataDir){
   };
   const manifest=async project=>{try{return await createJobManifest(project);}catch(e){fail(e.message);}};
   const expected=(record,value)=>{if(!Number.isInteger(value)||value!==record.revisions.length)fail('Job changed; reload before editing',409);};
-  return {read,list,quotes:async()=>quoteRegister(await Promise.all((await list()).map(j=>read(j.id)))),
+  return {read,list,quotes:async()=>quoteRegister(await records()),
+    sales:input=>serial(async()=>salesRegister(dataDir,await records(),input)),
     restore:input=>serial(async()=>{
       let imported;try{imported=await validateJobBackup(input);}catch(e){fail(e.message);}
       const existing=await list();if(existing.length>=50)fail('Maximum 50 local workshop jobs');

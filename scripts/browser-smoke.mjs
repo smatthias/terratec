@@ -941,6 +941,36 @@ assert.deepEqual(await snapshot(),before);
   await page.getByRole('button',{name:'Open quote snapshot',exact:true}).click();
   await page.getByTestId('job-record-message').filter({hasText:'Quote snapshot opened from register'}).waitFor();
   assert.equal(await page.getByLabel('Saved quote',{exact:true}).inputValue(),quote.id);
+  {
+    const toggle=page.getByRole('button',{name:'Customer sales',exact:true});
+    await toggle.click();
+    const sales=page.getByRole('region',{name:'Customer sales',exact:true});
+    const history=sales.getByLabel('Quote history',{exact:true});
+    const option=history.locator('option').filter({hasText:'Q-TEST-01'}).first();
+    await option.waitFor({state:'attached'});
+    await history.selectOption(await option.getAttribute('value'));
+    await sales.getByLabel('Discount %').fill('5');
+    await sales.getByLabel('Tax % after discount').fill('19');
+    const customerHtml=await downloadText(sales,'Export customer quotation');
+    assert.match(customerHtml,/Example customer/);
+    assert.match(customerHtml,/Discount \(5%\)/);
+    assert.doesNotMatch(customerHtml,/Unsaved customer|Estimated profit/);
+    const convert=sales.getByRole('button',{name:'Convert to local order'});
+    assert.ok(await convert.isDisabled());
+    await sales.getByRole('checkbox').check();
+    await convert.click();
+    await sales.getByText('Order created locally.',{exact:true}).waitFor();
+    await sales.getByLabel('Received amount').fill('1.25');
+    await sales.getByLabel('Payment reference').fill('Fixture-1');
+    await sales.getByRole('button',{name:'Record received payment'}).click();
+    await sales.getByText('Payment recorded locally.',{exact:true}).waitFor();
+    await toggle.click();
+    await toggle.click();
+    await option.waitFor({state:'attached'});
+    await history.selectOption(await option.getAttribute('value'));
+    await sales.getByText(/Fixture-1/).waitFor();
+    await toggle.click();
+  }
   await page.getByLabel('Search all quotes',{exact:true}).fill('');
   await page.getByLabel('Quote register status',{exact:true}).selectOption('all');
 

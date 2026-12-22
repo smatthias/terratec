@@ -20,11 +20,27 @@ const totals=computed(()=>jobRollup(jobs.value));
 const outsideChoice=computed(()=>jobs.value.find(j=>j.id===choice.value)&&!visibleJobs.value.some(j=>j.id===choice.value));
 function openListed(id){choice.value=id;return load();}
 const workshop=ref(''),dueDate=ref(''),actor=ref(''),trackingNote=ref('');
-function fulfil(status){return run(async()=>{record.value=await request('/api/jobs/'+record.value.id+'/fulfilment',{revision:revision.value,expectedRevision:record.value.revisions.length,expectedEvent:selected().fulfilment?.events.length??0,status,workshop:workshop.value,dueDate:dueDate.value,actor:actor.value,note:trackingNote.value});await refresh();message.value='Workshop progress recorded: '+status;});}
+function updateRevision(action,fields,success){
+  return run(async()=>{
+    record.value=await request('/api/jobs/'+record.value.id+'/'+action,
+      {...fields,revision:revision.value,expectedRevision:record.value.revisions.length});
+    await refresh();
+    message.value=success;
+  });
+}
+function fulfil(status){
+  return updateRevision('fulfilment',{expectedEvent:selected().fulfilment?.events.length??0,status,
+    workshop:workshop.value,dueDate:dueDate.value,actor:actor.value,note:trackingNote.value},
+    'Workshop progress recorded: '+status);
+}
 function backup(){return run(async()=>emit('record',await exportJobBackup(record.value)));}
 function restoreFile(event){const file=event.target.files?.[0];event.target.value='';if(!file)return;return run(async()=>{if(file.size>MAX_JOB_BACKUP_BYTES)throw Error('Job backup exceeds 16 MiB');const input=JSON.parse(await file.text());const restored=await request('/api/jobs/restore',input);record.value=restored;choice.value=restored.id;revision.value=restored.revisions.length;comparison.value='';await refresh();message.value='Workshop job restored as a new local record';});}
-function saveQuote({pricing,details}){return run(async()=>{record.value=await request('/api/jobs/'+record.value.id+'/quotes',{revision:revision.value,expectedRevision:record.value.revisions.length,expectedQuoteCount:selected().quotes?.length??0,pricing,details});await refresh();message.value='Revision quote snapshot saved';});}
-function quoteStatus(input){return run(async()=>{record.value=await request('/api/jobs/'+record.value.id+'/quote-status',{...input,revision:revision.value,expectedRevision:record.value.revisions.length});await refresh();message.value='Quote status recorded: '+input.status;});}
+function saveQuote({pricing,details}){
+  return updateRevision('quotes',{expectedQuoteCount:selected().quotes?.length??0,pricing,details},'Revision quote snapshot saved');
+}
+function quoteStatus(input){
+  return updateRevision('quote-status',input,'Quote status recorded: '+input.status);
+}
 const selected=()=>record.value?.revisions.find(r=>r.number===revision.value);
 const capacityCandidate=computed(()=>record.value&&revision.value===record.value.revisions.length&&selected()?.status==='reviewed'&&!selected()?.fulfilment&&workshop.value.trim()?{id:record.value.id,workshop:workshop.value,dueDate:dueDate.value,summary:selected().manifest.summary}:null);
 watch(()=>props.project,()=>comparison.value='',{deep:true});
@@ -34,7 +50,9 @@ async function run(action){if(busy.value)return;busy.value=true;try{await action
 function load(){return run(async()=>{record.value=await request('/api/jobs/'+choice.value);revision.value=record.value.revisions.length;quoteFocus.value='';comparison.value='';message.value='Workshop job opened';});}
 function create(){return run(async()=>{record.value=await request('/api/jobs',{name:name.value,project:props.project});choice.value=record.value.id;revision.value=1;await refresh();message.value='Workshop job created';});}
 function revise(){return run(async()=>{record.value=await request('/api/jobs/'+record.value.id+'/revisions',{project:props.project,expectedRevision:record.value.revisions.length});revision.value=record.value.revisions.length;comparison.value='';await refresh();message.value='Workshop job revision saved';});}
-function review(){return run(async()=>{record.value=await request('/api/jobs/'+record.value.id+'/review',{revision:revision.value,expectedRevision:record.value.revisions.length,reviewer:reviewer.value,note:note.value});await refresh();message.value='Workshop revision marked reviewed';});}
+function review(){
+  return updateRevision('review',{reviewer:reviewer.value,note:note.value},'Workshop revision marked reviewed');
+}
 function compare(){return run(async()=>{const snapshot=JSON.stringify(props.project),result=await verifyJobManifest(JSON.stringify(selected().manifest),JSON.parse(snapshot));comparison.value=result.matchesCurrent&&snapshot===JSON.stringify(props.project)?'Revision matches current project':'Revision differs from current project';});}
 onMounted(()=>run(refresh));
 </script>

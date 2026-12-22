@@ -108,6 +108,22 @@ export function makeServer({ dataDir = resolve(root, 'data'), corePath = resolve
           return res.end(req.method === 'HEAD' ? undefined : body);
         } catch (error) { if (error.code === 'ENOENT' || error.code === 'EISDIR') return send(404,{error:'File not found'}); throw error; }
       }
+      if(path==='/api/sales'){
+        if(req.method==='GET')return send(200,await jobs.sales());
+        if(req.method!=='POST')return send(405,{error:'Method not allowed'});
+        if(req.headers['content-type']?.split(';')[0].trim().toLowerCase()!=='application/json')
+          return send(415,{error:'Use application/json'});
+        const chunks=[];let size=0;
+        for await(const chunk of req){
+          size+=chunk.length;
+          if(size>4096)return tooLarge('Sales request exceeds 4 KiB');
+          chunks.push(chunk);
+        }
+        let input;
+        try{input=JSON.parse(Buffer.concat(chunks).toString('utf8'));}
+        catch{return send(400,{error:'Invalid sales JSON'});}
+        return send(200,await jobs.sales(input));
+      }
       if(path==='/api/quotes'&&req.method==='GET')return send(200,await jobs.quotes());
       const customerRestore=path==='/api/customers/restore';
       const customerMatch=path.match(/^\/api\/customers\/([^/]+)$/);
