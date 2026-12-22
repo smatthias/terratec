@@ -1579,3 +1579,38 @@ now supports 19 operations. The OpenAI operator tool can propose layouts
 and parametric edits through its optional --design mode. See
 PROPOSAL_ADAPTER.md for the supported patterns and review workflow.
 R09 still requires a real provider run and reviewed editor receipt.
+
+### Batch 07 of 12 — production forecasts and measured returns
+
+Open Project manufacturing → Material optimizer → Compare cutting plans →
+Production time, scrap and cost. Replace the sample shop rates before using
+Compare production priorities. Select a row to change the displayed cutting
+layout and printable labels. Export production forecasts saves all three
+layouts, assumptions and estimates in JSON. Existing quotes stay unchanged.
+
+All three priorities try the same deterministic orders, optional rotations
+and offcuts. An adaptive split also tries preserving the larger continuous
+strip at each placement. Fewer rotations break otherwise equal scores.
+Stock and offcut grain locks remain mandatory. Each batch prioritizes fitting
+all panels, then purchases, scrap or time as selected. Offcuts are assigned
+in batch order. These heuristics do not guarantee a global optimum.
+
+- Recoverable area counts free rectangles meeting the minimum on both axes.
+  Scrap is unused input area minus recoverable area, including kerf and trim.
+- Minutes include setup per nonempty batch, handling per loaded sheet or
+  offcut, handling per separation and split distance divided by cutting speed.
+  No trim passes, tooling changes, machining, finishing or tax are included.
+- Shop cost uses total minutes at the hourly rate. Stock cost counts new
+  sheets only. Missing purchase prices leave totals unpriced. An incomplete
+  layout cannot be forecast or reconciled.
+- The six-panel regression case uses 1000 × 1000 mm sheets, 3 mm kerf and a
+  150 mm minimum side. The purchase and scrap plans each need two sheets.
+  Estimated scrap falls from 241771 to 129343 mm² in that example.
+
+After cutting, select measured pieces to keep, give them unique labels and
+confirm actual use. Updating inventory removes all offcuts consumed by the
+selected plan and adds only the checked measured returns. Measurements
+follow the displayed X/Y orientation and cannot exceed the free rectangle.
+The update checks the browser-local stock snapshot. Reload and compare
+again after a conflicting edit. This does not reserve shared stock or
+establish R15 physical trial or R16 pilot evidence.

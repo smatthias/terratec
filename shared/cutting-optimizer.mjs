@@ -40,7 +40,7 @@ function pack(parts,stock,remnants,vertical,turnFirst){
   const {stockTrimMm:t,stockKerfMm:k,stockAllowRotation:rotate}=stock;
   const sheets=[],unplaced=[];
   function sheet(width,height,offcut=null,grain=false){
-    return {width,height,offcut,grain,panels:[],free:[{x:t,y:t,width:width-2*t,height:height-2*t}]};
+    return {width,height,offcut,grain,cutMm:0,cuts:0,panels:[],free:[{x:t,y:t,width:width-2*t,height:height-2*t}]};
   }
   for(const r of remnants)sheets.push(sheet(r.width,r.height,r.id,r.grain));
   const options=part=>{
@@ -69,8 +69,12 @@ function pack(parts,stock,remnants,vertical,turnFirst){
     s.panels.push({...p,...option,x:r.x,y:r.y});
     s.free.splice(index,1);
     const right=r.width-option.width-k,bottom=r.height-option.height-k;
-    if(right>eps)s.free.push({x:r.x+option.width+k,y:r.y,width:right,height:vertical?r.height:option.height});
-    if(bottom>eps)s.free.push({x:r.x,y:r.y+option.height+k,width:vertical?option.width:r.width,height:bottom});
+    // Adaptive splits leave the larger of the two possible continuous strips.
+    const across=vertical??(right*r.height>=bottom*r.width);
+    if(r.width-option.width>eps){s.cuts++;s.cutMm+=across?r.height:option.height;}
+    if(r.height-option.height>eps){s.cuts++;s.cutMm+=across?option.width:r.width;}
+    if(right>eps)s.free.push({x:r.x+option.width+k,y:r.y,width:right,height:across?r.height:option.height});
+    if(bottom>eps)s.free.push({x:r.x,y:r.y+option.height+k,width:across?option.width:r.width,height:bottom});
   }
   return {sheets:sheets.filter(s=>s.panels.length),unplaced};
 }
@@ -80,14 +84,14 @@ function measure(layout){
   const input=sum(sheets,area),used=sum(sheets,s=>sum(s.panels,area));
   const largest=sheets.reduce((n,s)=>s.free.reduce((a,r)=>Math.max(a,area(r)),n),0);
   return {...layout,purchased,unused:input-used,utilisation:input?used/input:0,largest,
-    score:[unplaced.length,purchased,input,sheets.length,-largest]};
+    score:[unplaced.length,purchased,input,sheets.length,-largest,sum(sheets,s=>sum(s.panels,p=>Number(p.rotated)))]};
 }
 function better(a,b){
   for(const [i,n] of a.score.entries())if(n!==b.score[i])return n<b.score[i];
   return false;
 }
 
-export function optimizeCuts(batches,{offcuts=[],prices={},grain=false,kerf,trim}={}){
+export function optimizeCuts(batches,{offcuts=[],prices={},grain=false,kerf,trim,rank}={}){
   if(sum(batches,b=>b.panelCount)>1000)throw Error('Compare up to 1000 blanks at once');
   const pool=inventory(offcuts),taken=new Set();
   const results=batches.map(batch=>{
@@ -109,15 +113,16 @@ export function optimizeCuts(batches,{offcuts=[],prices={},grain=false,kerf,trim
     for(const compare of orders){
       const sorted=[...parts].sort((a,b)=>compare(a,b)||a.id.localeCompare(b.id));
       for(const remnants of available.length?[[],available]:[[]])
-        for(const vertical of [false,true])for(const turn of stock.stockAllowRotation?[false,true]:[false]){
+        for(const vertical of [false,true,null])for(const turn of stock.stockAllowRotation?[false,true]:[false]){
           const candidate=measure(pack(sorted,stock,remnants,vertical,turn));
+          if(rank)candidate.score.splice(1,0,rank(candidate));
           if(!best||better(candidate,best))best=candidate;
         }
     }
     for(const s of best.sheets)if(s.offcut)taken.add(s.offcut);
     const comparable=!baseline.unplaced.length&&!best.unplaced.length;
     const saved=comparable?baseline.sheets.length-best.purchased:null;
-    return {number:batch.number,material:batch.materialLabel,thicknessMm:batch.thickness*1000,
+    return {number:batch.number,materialId:batch.material,thickness:batch.thickness,material:batch.materialLabel,thicknessMm:batch.thickness*1000,
       stock,baseline:baseline.sheets.length,baselineBlocked:baseline.unplaced.length,
       baselineUnused:baseline.sheets.length*stock.stockLengthMm*stock.stockWidthMm-sum(baseline.sheets,s=>sum(s.panels,area)),
       saved,savingsCents:saved===null||price===undefined?null:saved*price,

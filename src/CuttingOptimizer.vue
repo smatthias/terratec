@@ -1,7 +1,10 @@
 <script setup>
-import {ref,computed,watch} from 'vue';
+import {ref,computed,watch,defineAsyncComponent} from 'vue';
 import {inventory,inventoryKey,storeInventory,stockKey,optimizeCuts,printableCuts} from '../shared/cutting-optimizer.mjs';
 
+const Forecast=defineAsyncComponent(()=>import('./ProductionForecast.vue'));
+const options=ref(null),revision=ref(0);
+function run(rank){return optimizeCuts(props.batches,{...options.value,rank});}
 const props=defineProps({batches:{type:Array,required:true}});
 const items=ref([]),raw=ref(null),storageOK=ref(false),message=ref(''),plan=ref(null);
 const batchNo=ref(0),label=ref(''),width=ref(600),height=ref(400),locked=ref(true);
@@ -43,19 +46,20 @@ function compare(){
         prices[key]=Math.round(value*100);
       }
     }
-    plan.value=optimizeCuts(props.batches,{prices,offcuts:items.value,grain:grain.value,
-      kerf:kerf.value===''?undefined:kerf.value,trim:trim.value===''?undefined:trim.value});
+    options.value={prices,offcuts:items.value,grain:grain.value,
+      kerf:kerf.value===''?undefined:kerf.value,trim:trim.value===''?undefined:trim.value};
+    plan.value=run();revision.value++;
     message.value='';
   }catch(e){message.value=e.message;}
 }
-function download(print){
+function download(print,data){
   if(storageOK.value&&localStorage.getItem(inventoryKey)!==raw.value){
     message.value='Inventory changed. Reload and compare again.';plan.value=null;return;
   }
-  const text=print?printableCuts(plan.value):JSON.stringify(plan.value,null,2);
+  const text=print?printableCuts(plan.value):JSON.stringify(data??plan.value,null,2);
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([text],{type:print?'text/html;charset=utf-8':'application/json'}));
-  a.download=print?'cutting-labels.html':'cut-comparison.json';
+  a.download=data?'production-forecast.json':print?'cutting-labels.html':'cut-comparison.json';
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
 </script>
@@ -93,6 +97,7 @@ function download(print){
   <button type="button" @click="compare">Compare cutting plans</button>
   <p role="status">{{ message }}</p>
   <template v-if="plan">
+    <Forecast :key="revision" :run="run" :plan="plan" :items="items" :enabled="storageOK" @export="download(false,$event)" @select="plan=$event" @save="save"/>
     <strong data-testid="cut-totals">{{ plan.purchased }} new sheets · {{ plan.usedOffcuts.length }} offcuts</strong>
     <p v-if="plan.blocked" role="alert">Unplaced panels remain. Printing is blocked.</p>
     <p v-else-if="plan.saved===null">The baseline could not fit every blank. Savings are unavailable.</p>
