@@ -1701,3 +1701,30 @@ CSV provides one row per order. Both export the latest saved cost figures
 in cents with hourly rates in cents per hour and targets in basis points.
 Customer quotation output remains separate. Live billing evidence and
 workshop acceptance remain open under R08 and R16.
+
+### Batch 11 of 12 — quality and material traceability
+
+Open Production dashboard, select a reviewed job and expand Quality checks
+and rework. Quick inspections still live in the current browser. The new
+checklist records events on the job revision in the service data directory.
+
+The first saved quality entry activates completion checks for that revision.
+Every component must then pass dimensions, material and grain, machining,
+and surface and finish before workshop completion. Existing jobs without
+saved quality entries retain their original workflow. Cancellation remains
+available. A checklist does not establish physical acceptance or authorize
+operation.
+
+Record the material lot, operator and notes. A rejection includes a failed
+category, severity and rework owner. Log a repair or replacement with the
+resulting lot, then reinspect that lot. A failed reinspection may open
+another repair cycle. Critical defects stay open until a complete pass.
+The lot search retains both original and replacement references.
+
+The service checks the manifest, revision and event count before appending
+a numbered timestamped entry. Historical and closed revisions are read only.
+There is room for 5000 entries per revision, including required follow-up
+checks. Job backups include the history and retain the existing 16 MiB limit.
+Restore validates transitions and completed checklists. Operator names are
+self-reported. Export quality JSON for the component and lot summary with
+history, or CSV for one row per event. R16 still needs a workshop pilot.

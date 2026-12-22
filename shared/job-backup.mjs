@@ -1,3 +1,5 @@
+import {qualityState} from './workshop-quality.mjs';
+import {productionParts} from './production-board.mjs';
 import {validateQuoteLifecycle} from './quote-lifecycle.mjs';
 import {quoteCosting,validateQuoteDetails} from './quote.mjs';
 import {verifyJobManifest} from './job-manifest.mjs';
@@ -48,6 +50,13 @@ export async function validateJobBackup(input){
         state=event.status;previous=Date.parse(event.at);
       }
       if(f.status!==state||(index<r.revisions.length-1&&['assigned','in-production'].includes(state)))throw Error('Invalid workshop tracking state');
+    }
+    if(revision.quality!==undefined){
+      const q=qualityState(revision,productionParts(revision.manifest));
+      const last=Date.parse(q.events.at(-1)?.at);
+      if(!q.events.length||f?.status==='completed'&&!q.complete||
+        ['completed','cancelled'].includes(f?.status)&&last>previous)throw Error('Invalid quality closeout');
+      previous=Math.max(previous,last);
     }
   }
   if(Date.parse(r.updatedAt)<previous)throw Error('Invalid job update time');

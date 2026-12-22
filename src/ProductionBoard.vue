@@ -1,9 +1,10 @@
 <script setup>
-import {ref,computed,watch,onMounted} from 'vue';
+import {ref,computed,watch,onMounted,defineAsyncComponent} from 'vue';
 import {productionBoard,productionParts,quoteBreakdown,inspectionKey,readInspections,saveInspection,productionSheet} from '../shared/production-board.mjs';
 
 const props=defineProps({jobs:Array,record:Object,revision:Object,busy:Boolean});
-defineEmits(['open','schedule','capacity','refresh']);
+const Quality=defineAsyncComponent(()=>import('./QualityPanel.vue'));
+defineEmits(['open','schedule','capacity','refresh','quality']);
 const now=new Date();
 const day=ref(now.toISOString().slice(0,10));
 const reservations=ref(null),scheduleError=ref(''),loading=ref(false),attention=ref(false),search=ref('');
@@ -103,7 +104,8 @@ function download(){
       <p v-if="!costs.length">No matching saved quote.</p>
       <p v-for="[label,value] in costs" :key="label">{{ label }} · {{ value }}</p>
     </details>
-    <p class="hint">Inspections stay in this browser, outside job backups. They do not change fulfilment or grant production approval.</p>
+    <Quality :key="key" :job="record" :revision="revision" :parts="parts" :disabled="busy||stale" @save="$emit('quality',$event)"/>
+    <p class="hint">Quick inspections stay in this browser, outside job backups. They do not change fulfilment or grant production approval.</p>
     <button type="button" @click="reload">Reload inspections</button>
     <template v-if="history">
       <b data-testid="inspection-count">{{ history.passed }}/{{ parts.length }} passed · {{ history.rejected }} rejected</b>

@@ -143,6 +143,17 @@ export async function checkWorkshopSchedule(page, api, jobId) {
   const production=page.getByRole('region',{name:'Production dashboard',exact:true});
   await production.getByLabel('Planning date (UTC)').fill('2026-12-07');
   await production.getByText('45 min reserved',{exact:true}).waitFor();
+  const checklist=production.getByText(/^Quality checks and rework/);
+  await checklist.click();
+  await production.getByLabel('Quality operator').fill('Test inspector');
+  await production.getByLabel('Quality notes').fill('Trial');
+  await production.getByLabel('Material lot',{exact:true}).fill('Lot-01');
+  const pass=production.getByRole('button',{name:'Pass quality checklist'});
+  assert.ok(await pass.isDisabled());
+  for(const name of ['Dimensions','Material and grain','Machining','Surface and finish'])
+    await production.getByLabel(name,{exact:true}).check();
+  assert.ok(await pass.isEnabled());
+  await checklist.click();
   await production.getByLabel('Inspector',{exact:true}).fill('Workshop fixture');
   const reject=production.getByRole('button',{name:'Record rejection'});
   assert.ok(await reject.isDisabled());

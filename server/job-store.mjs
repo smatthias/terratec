@@ -1,3 +1,5 @@
+import {qualityState} from '../shared/workshop-quality.mjs';
+import {productionParts} from '../shared/production-board.mjs';
 import {salesRegister} from './sales-store.mjs';
 import {quoteRegister} from '../shared/quote-register.mjs';
 import {nextQuoteLifecycle} from '../shared/quote-lifecycle.mjs';
@@ -72,10 +74,34 @@ export function jobStore(dataDir){
       let costing,details;try{costing=quoteCosting(revision.manifest,revision.number,input.pricing);details=validateQuoteDetails(input.details);}catch(e){fail(e.message);}
       const now=new Date().toISOString();revision.quotes=[...quotes,{id:randomUUID(),createdAt:now,costing,details}];record.updatedAt=now;return write(record);
     }),
+    quality:(id,input)=>serial(async()=>{
+      const record=await read(id);expected(record,input?.expectedRevision);
+      const revision=record.revisions.at(-1);
+      if(revision.number!==input.revision||revision.status!=='reviewed'||revision.manifest.validation.status==='blocked'||
+        ['completed','cancelled'].includes(revision.fulfilment?.status))fail('Choose a current open reviewed revision',409);
+      const events=revision.quality===undefined?[]:revision.quality;
+      if(!Array.isArray(events))fail('Invalid quality history',422);
+      if(input.expectedCount!==events.length||input.manifestSha256!==revision.manifest.manifestSha256)
+        fail('Quality record changed. Reopen the job before saving.',409);
+      if(events.length>=5000)fail('Quality history is full');
+      const now=new Date().toISOString();
+      const {index,action,actor,lot,note,checked,severity,category,owner}=input;
+      revision.quality=[...events,{number:events.length+1,at:now,index,action,actor,lot,note,checked,severity,category,owner}];
+      const parts=productionParts(revision.manifest);
+      let state;
+      try{state=qualityState(revision,parts);}catch(e){fail(e.message);}
+      const needed=parts.length-state.passed+state.components.filter(p=>p.status==='Rework').length;
+      if(revision.quality.length+needed>5000)fail('Insufficient quality history space for mandatory checks');
+      record.updatedAt=now;return write(record);
+    }),
     fulfil:(id,input)=>serial(async()=>{
       const record=await read(id);expected(record,input?.expectedRevision);
       const revision=record.revisions.find(r=>r.number===input.revision);
       if(!revision||revision.number!==record.revisions.length||revision.status!=='reviewed')fail('Only the latest reviewed revision can be assigned or tracked',409);
+      if(input.status==='completed'&&revision.quality!==undefined){
+        const state=qualityState(revision,productionParts(revision.manifest));
+        if(!state.complete)fail('Quality checks incomplete. Resolve defects and pass every component first.',409);
+      }
       const events=revision.fulfilment?.events??[];
       if(!Number.isInteger(input.expectedEvent)||input.expectedEvent!==events.length)fail('Workshop tracking changed; reload before editing',409);
       if(typeof input.actor!=='string'||!input.actor.trim()||input.actor.trim().length>80||typeof input.note!=='string'||!input.note.trim()||input.note.trim().length>1000)fail('Tracking needs an actor (1–80) and notes (1–1000 characters)');
