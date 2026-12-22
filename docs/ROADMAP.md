@@ -10,6 +10,35 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase II · Batch 1
+
+In the furniture designer, open **Parametric cabinet**. These additions
+extend the generator and leave the Release checklist independent.
+
+| Milestone | Implemented | Further work |
+| --- | --- | --- |
+| M01 CAD geometry | Circular back-panel drill patterns constrained to each lower compartment | General curve and solid editing |
+| M02 Parametric furniture | Per-bay lower opening, automatic shelf and pin adjustment | Further furniture families and fittings |
+| M14 Technical drawings | Exploded assembly, numbered panel schedule and dimensioned drill views | General designer drawing views |
+
+For open or door bays with shelves, set **Lower opening** to the clear
+height above the bottom board in mm. Zero distributes all clear heights
+equally. The remaining openings share the leftover space equally and each
+opening needs at least 45 mm. Choose zero, four or eight **Back vents** per
+non-drawer bay. The 5 mm through holes are centred in the lower compartment
+with a maximum pattern radius of 60 mm. Vent patterns require at least
+55 mm of lower clearance. These are editable drilling features. Review
+material, tooling and the resulting machining plan before use.
+
+Open **Assembly drawings** to vary the spread or highlight a numbered
+panel. **Export printable assembly** generates a standalone A4 landscape
+HTML document with a full assembly, dimensions in mm, a panel schedule
+and drill views for panels with holes. The diagram is illustrative.
+Use written coordinates from the panel's original minimum U/V corner,
+including for face B. The plan reflects the current generator preview.
+Export the cabinet plan to retain parameters before creating an independent
+editable design. Subsequent designer edits do not update this plan.
+
 ## Release
 
 This milestone groups the six outstanding acceptance stages. Select **Release

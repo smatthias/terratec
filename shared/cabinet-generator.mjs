@@ -25,7 +25,11 @@ export function generateCabinet(recipe,id='preview'){
   if(![0,96,128,160].includes(pitch)||!isWood(material))throw Error('Choose a supported pull and panel material');
   if(!Array.isArray(bays)||!bays.length||bays.length>6)throw Error('Choose 1–6 bays');
   for(const bay of bays){
-    requireFields(bay,['kind','weight','count']);
+    const {opening=0,vents=0,...basic}=bay??{};
+    requireFields(basic,['kind','weight','count']);
+    range(opening,0,2800,'Lower opening');
+    if(![0,4,8].includes(vents)||bay.kind==='drawers'&&(opening||vents)||opening&&!bay.count)
+      throw Error('Check vent count and lower opening for this bay');
     if(!['open','single','double','drawers'].includes(bay.kind)||!Number.isInteger(bay.count))
       throw Error('Choose a bay type and whole shelf or drawer count');
     range(bay.count,bay.kind==='drawers'?1:0,bay.kind==='drawers'?6:10,'Bay count');
@@ -72,10 +76,10 @@ export function generateCabinet(recipe,id='preview'){
   sides.push(panel('Right side','side',w-t,0,0,d,h));
   panel('Bottom','horizontal',t,0,0,w-2*t,d);
   panel('Top','horizontal',t,h-t,0,w-2*t,d);
-  panel('Back','front',t,t,0,w-2*t,inner);
+  const back=panel('Back','front',t,t,0,w-2*t,inner);
   x=t;
   const layout=[];
-  bays.forEach(({kind,count},i)=>{
+  bays.forEach(({kind,count,opening=0,vents=0},i)=>{
     const width=bayWidths[i],label='Bay '+(i+1)+' ';
     layout.push({x,width});
     if(kind==='drawers'){
@@ -92,10 +96,20 @@ export function generateCabinet(recipe,id='preview'){
         qty.slide++;
       }
     }else{
-      const gap=(inner-count*t)/(count+1);
-      if(gap<45)throw Error(label+'has insufficient shelf clearance');
+      const clear=inner-count*t;
+      const bottom=opening||clear/(count+1),gap=opening?(clear-bottom)/count:bottom;
+      if(vents){
+        // Keep the drill perimeter at least 10 mm inside the lower compartment.
+        const radius=Math.min(60,Math.min(width,bottom)/2-12.5);
+        if(radius<15)throw Error(label+'needs a taller lower opening for vents');
+        for(let k=0;k<vents;k++){
+          const a=2*Math.PI*k/vents;
+          hole(back,'A',x-t+width/2+radius*Math.cos(a),bottom/2+radius*Math.sin(a),t);
+        }
+      }
+      if(Math.min(bottom,gap)<45)throw Error(label+'has insufficient shelf clearance');
       for(let j=0;j<count;j++){
-        const y=t+gap+j*(gap+t);
+        const y=t+bottom+j*(gap+t);
         panel(label+'shelf '+(j+1),'horizontal',x+1,y,t+2,width-2,d-2*t-4);
         for(const [side,face] of [[sides[i],'A'],[sides[i+1],'B']])
           for(const z of [t+40,d-t-40]){
