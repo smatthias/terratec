@@ -230,3 +230,73 @@ test('sales HTTP costs replay after payment without changing the amount owed',as
     assert.equal(row.order.total,q.order.total);
   }finally{await new Promise(resolve=>server.close(resolve));}
 });
+
+import {overview,renderOverview} from '../scripts/executive-dashboard.mjs';
+import {workshopScheduleStore} from './workshop-schedule-store.mjs';
+import {productionParts} from '../shared/production-board.mjs';
+import {checks} from '../shared/workshop-quality.mjs';
+
+test('workshop overview follows accepted quote through production, rework, payment and restore',async t=>{
+  const {dir,store,input,job}=await setup(t);
+  const [{order}]=await store.sales(input);
+  const {id}=job,rev=job.revisions[0],parts=productionParts(rev.manifest);
+  const base={revision:1,expectedRevision:1,actor:'Alex',note:'Workshop review'};
+  await store.review(id,{...base,reviewer:'J'});
+  const calendar={workingDays:[1],closedDates:[]};
+  const resources=['machine','operator'].map(kind=>({id:kind,name:kind,kind,calendar}));
+  const slot={id:'a',jobId:id,date:'2026-12-07',startMinute:480,endMinute:540,machineId:'machine',operatorId:'operator'};
+  await workshopScheduleStore(dir).save({expectedRevision:0,resources,reservations:[
+    slot,{...slot,id:'b',jobId:'external',startMinute:540,endMinute:600}]});
+  const track=(status,expectedEvent)=>store.fulfil(id,{...base,workshop:'North',status,expectedEvent});
+  await track('assigned',0);
+  await track('in-production',1);
+  const quality=(expectedCount,entry)=>store.quality(id,{...base,expectedCount,manifestSha256:rev.manifest.manifestSha256,
+    index:0,lot:'B12',action:'pass',checked:checks,owner:'',severity:'',category:'',...entry});
+  await quality(0,{action:'reject',lot:'A17',checked:['Dimensions'],owner:'Mika',severity:'Critical',category:'Surface and finish'});
+  const before=await overview(dir);
+  assert.deepEqual(before.issues,[]);
+  assert.equal(before.jobs[0].critical,1);
+  assert.equal(before.currencies[0].actualProfit,null);
+  assert.deepEqual(before.schedule.unmatched,['external']);
+  await assert.rejects(track('completed',2),/incomplete/);
+  await quality(1,{action:'repair',checked:[],actor:'Mika',note:'Replacement'});
+  for(let index=0;index<parts.length;index++)await quality(index+2,{index});
+  const completed=await track('completed',2);
+  const common={key:input.key,orderId:order.id,expectedCount:0};
+  await store.sales({...common,action:'costs',values,note:'Work log'});
+  await store.sales({...common,action:'payment',amount:order.total,reference:'Fixture'});
+  const backup=JSON.parse(await exportJobBackup(completed));
+  await assert.rejects(store.restore({...backup,backupSha256:'bad'}),/checksum/);
+  await store.restore(backup);
+  const result=await overview(dir);
+  assert.deepEqual(result.issues,[]);
+  assert.deepEqual([result.verified,result.restored,result.jobs.length],[2,1,1]);
+  const [j]=result.jobs,[g]=result.currencies;
+  assert.deepEqual([j.status,j.passed,j.open],['completed',parts.length,0]);
+  assert.deepEqual([g.orders,g.balance,g.actualProfit],[1,0,order.net-14000]);
+  assert.deepEqual(result.release,before.release);
+  j.name='<script>bad</script>';
+  const html=renderOverview(result);
+  assert.match(html,/&lt;script&gt;bad/);
+  assert.doesNotMatch(html,/private note|<script>|Work log/);
+  t.diagnostic('Two job backups with full history · '+result.elapsedMs+' ms');
+});
+
+test('dashboard distinguishes missing data from unreadable jobs, orders and schedules',async t=>{
+  const {dir,store,job,input}=await setup(t);
+  await store.sales(input);
+  await writeFile(join(dir,'sales-orders.json'),'{');
+  await writeFile(join(dir,'workshop-schedule.json'),'{');
+  const result=await overview(dir);
+  assert.equal(result.issues.length,2);
+  assert.equal(result.currencies,null);
+  assert.equal(result.schedule,null);
+  await writeFile(join(dir,'jobs',job.id+'.json'),JSON.stringify({...job,id:'different'}));
+  const invalid=await overview(dir);
+  assert.equal(invalid.verified,0);
+  assert.match(renderOverview(invalid),/Sales withheld/);
+  const empty=await mkdtemp(join(tmpdir(),'overview-'));
+  t.after(()=>rm(empty,{recursive:true,force:true}));
+  assert.match(renderOverview(await overview(empty)),/No verified job data/);
+  await assert.rejects(overview(join(empty,'missing')),/ENOENT/);
+});

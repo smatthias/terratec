@@ -1728,3 +1728,35 @@ checks. Job backups include the history and retain the existing 16 MiB limit.
 Restore validates transitions and completed checklists. Operator names are
 self-reported. Export quality JSON for the component and lot summary with
 history, or CSV for one row per event. R16 still needs a workshop pilot.
+
+### Executive workshop report and release gaps
+
+Run from the repository root against a private, consistent snapshot of the
+workshop data directory. Keep the output outside that directory.
+
+```sh
+node scripts/executive-dashboard.mjs "$TERRATEC_DATA_DIR" > overview.html
+node scripts/executive-dashboard.mjs "$TERRATEC_DATA_DIR" --json > overview.json
+```
+
+Open the HTML offline. Treat both outputs as confidential. JSON financial
+values are integer cents per currency. The report shows the latest original
+job revisions, flags untracked inspections, lists unmatched reservation keys
+(which can be external references), and counts profit only for costed orders.
+Restored copies are checked and excluded from operating totals. Missing data
+is not evidence. The report reads files sequentially without locking writers.
+
+Each stored job is exported and validated in memory, including revision
+manifests and quality history. This tests export and import compatibility.
+It cannot prove an external backup exists or detect every prior change to a
+valid record. Orders and schedules are separate stores. Preserve those files
+with the job directory. Inspect issues on exit status 1. Sales are withheld
+if a job fails validation. An empty directory, open release stages and unmatched
+reservation keys alone do not cause failure.
+
+The synthetic order test covers quotation, scheduling, production, rejection,
+repair, reinspection, costs, payment and restore. Run it with
+`node --test server/sales.test.mjs`. Formal status comes from the finish
+checklist. R08, R09 and R15 need external evidence. R16 depends on billing and
+the machine trial. R17 requires integrated regression on one fixed revision
+after prerequisites close. R18 requires a separate publication decision.

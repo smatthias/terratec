@@ -18,7 +18,7 @@ const work={
   R09:['Parametric proposals, cabinet layout comparison and panel estimates','Retain a real model run and reviewed editor receipt'],
   R15:['4040-PRO CAM simulation, 24 NC variants and interruption checks','Obtain an authorized operator trial and record the result'],
   R16:['Workshop forecasts, profitability, lot traceability, defect and rework checks','Run a representative workshop order with pilot users'],
-  R17:['','Run all suites on one fixed revision'],
+  R17:['Workshop integration test, executive dashboard and backup replay','Run all suites on one fixed revision'],
   R18:['','Review release evidence and obtain publication approval']
 };
 const requires={R15:['R06'],R16:['R04','R05','R06','R07','R08','R14','R15'],
