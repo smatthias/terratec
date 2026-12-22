@@ -2,7 +2,7 @@
   "platform": "Ubuntu 22.04 x64 · Node 22",
   "interchange": "R2000 (AC1015) building DXF · LibreCAD 2.2.1.5",
   "controller": "GRBL 1.1 · three-axis CNC router",
-  "machine": null,
+  "machine": "SainSmart Genmitsu 4040-PRO (standard three-axis configuration)",
   "billing": "Stripe sandbox",
   "assistedDesign": "OpenAI Responses",
   "physics": "TerraFlux 8fbe639 · closed 6 × 4 m water storage",

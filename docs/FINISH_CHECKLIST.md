@@ -1,12 +1,11 @@
-# TerraTec finish checklist — proposed acceptance baseline
+# TerraTec finish checklist — v1 acceptance baseline
 
 Audit: 5 December 2026, `feature/toolset`, source commit `0464706`.
 
-**18 work packages total; 11/18 accepted; 7 remain.**
+**18 work packages total; 12/18 accepted; 6 remain.**
 R02 is **Accepted** for the scoped local workflow; see [R02_ACCEPTANCE.md](R02_ACCEPTANCE.md).
-R01 is **In progress**: the [release baseline](RELEASE_BASELINE.md) defines the
-local targets and fixtures. Only the router model or asset ID remains open for R01.
-This is a proposed finite completion plan, not 18 chat turns or an estimate of
+R01 is **Accepted**. The [release baseline](RELEASE_BASELINE.md) records all nine decisions, fixture scope and trial ownership.
+This is a finite completion plan, not 18 chat turns or an estimate of
 remaining engineering hours. A package can require several implementation batches.
 Existing functionality is not being declared absent or reset to zero: the counter
 tracks explicit final acceptance, which the previous percentage table did not define.
@@ -47,13 +46,13 @@ increment a milestone unless they close an agreed exit criterion.
 
 ## Numbered completion packages
 
-R01 is **In progress**; R02–R07 and R10–R14 are **Accepted**; R08–R09 and R15–R18 are **Open**. Dependency numbers identify prerequisites, not task duration.
+R01–R07 and R10–R14 are **Accepted**; R08–R09 and R15–R18 are **Open**. Dependency numbers identify prerequisites, not task duration.
 Where a provider, format or machine is unspecified, R01 must name it before that
 implementation starts; arbitrary choices must not silently expand the product scope.
 
 | ID | Milestone / work package | Exit criterion | Depends on / external need |
 | --- | --- | --- | --- |
-| R01 | In progress — freeze the v1 acceptance baseline | Name supported OS/architecture targets, one additional interchange format, first controller/machine, billing provider, assisted-design provider and supported physics scenario. Record acceptance fixtures, pilot owner and explicit exclusions. | 8/9 choices recorded. Identify the specific GRBL 1.1 three-axis router and review the baseline. |
+| R01 | Accepted — v1 acceptance baseline | Name supported OS/architecture targets, one additional interchange format, first controller/machine, billing provider, assisted-design provider and supported physics scenario. Record acceptance fixtures, pilot owner and explicit exclusions. | Reviewed 22 December 2026 against 012d3a6 with the Genmitsu 4040-PRO selection. See [R01 evidence](RELEASE_BASELINE.md). R15 and R16 remain open. |
 | R02 | Accepted — local workspace and furniture workflows | Shared-design duplicate/edit/delete lifecycle works across rooms; placed designs cannot be orphaned; save/reload, room switches, keyboard and desktop/mobile controls pass an acceptance matrix with no unresolved blocking defects. | Accepted at 663ee9d; Foundation 47539379745 and Container 47539379802 passed. See the R02 acceptance report. |
 | R03 | Accepted — solver and geometry boundaries | Exercise supported 3–32-wall rooms, constraints/locks, topology repairs and numerical boundary cases with bounded failure, residual checks, no partial commits and reproducible defect fixtures. | Accepted at 0d85a80; Foundation 47544060932 and Container 47544061052 passed. See [R03_ACCEPTANCE.md](R03_ACCEPTANCE.md). |
 | R04 | Accepted — building and quantity acceptance | Independently checked multi-room fixtures reconcile geometry, shared construction, openings, material costs and printed sheets; unsupported geometry stays explicit and rejected inputs do not mutate a project. | Accepted at b1108c0; Foundation 47546290993 and Container 47546290984 passed. See [R04_ACCEPTANCE.md](R04_ACCEPTANCE.md). |
@@ -77,7 +76,7 @@ implementation starts; arbitrary choices must not silently expand the product sc
 - The 18 packages comprise one scope package, 14 software/integration/acceptance
   packages (R02–R14 and R17), two external trial packages (R15–R16), and one release
   acceptance package (R18).
-- R01 can amend this proposed baseline. Any addition, removal or split changes
+- Scope changes require a new R01 review. Any addition, removal or split changes
   the explicit count and must be recorded here; do not keep inventing unnamed
   follow-up batches while reporting a nearly complete product.
 - An Open row can contain substantial implemented code. Close it only with its

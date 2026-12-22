@@ -10,7 +10,7 @@ const names=['Release scope','Workspace and furniture','Solver and geometry','Bu
   'Water storage receiver','Physics CLI','Data compatibility','Ubuntu and Node','Runtime recovery',
   'Physical CNC trial','Workshop pilot','Integrated regression','Release and publication'];
 const work={
-  R01:['DXF reader, router class and pilot owner confirmed','Review the release scope'],
+  R01:['Scope reviewed with Genmitsu 4040-PRO and named pilot owner','Review the release scope'],
   R02:['Added after baseline acceptance · parametric cabinet generator, fittings and cost preview',''],
   R03:['Editable wall angles, equal lengths and grouped corner edits',''],
   R08:['Draft recovery and replay · 69a74e1','Record a sandbox run with customer and tax mappings'],

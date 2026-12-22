@@ -1,11 +1,14 @@
 # TerraTec progress
 
-**Finish plan: 18 work packages total, 11/18 accepted, 7 remaining.** This counter measures final acceptance, not absence of implemented functionality. A package can span several development batches. The current counter is checked by `npm run check:finish-plan` before Node tests. See [the reporting and regression checkpoint](BATCH_VALIDATION_2026-12-19.md).
+**Finish plan: 18 work packages total, 12/18 accepted, 6 remaining.** This counter measures final acceptance, not absence of implemented functionality. A package can span several development batches. The current counter is checked by `npm run check:finish-plan` before Node tests. See [the reporting and regression checkpoint](BATCH_VALIDATION_2026-12-19.md).
 
 Run `npm run check:finish-plan -- --board` for current acceptance, recent engineering
 work and outstanding dependencies. Generate an interactive snapshot with
 `node scripts/check-finish-plan.mjs --html > acceptance.html`. See the
 [R01 scope register](RELEASE_BASELINE.md) for product decisions.
+
+R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
+and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
 ## Historical planning estimates
 
