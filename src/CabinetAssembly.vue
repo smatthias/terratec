@@ -1,6 +1,8 @@
 <script setup>
-import {computed,ref,watch} from 'vue';
+import {computed,ref,watch,defineAsyncComponent} from 'vue';
 import {assemblyRows,assemblySvg,assemblyDocument,panelDiagram} from '../shared/cabinet-assembly.mjs';
+const Details=defineAsyncComponent(()=>import('./CabinetDetails.vue'));
+const opened=ref(false);
 const props=defineProps(['design','edges']);
 const spread=ref(60),selected=ref(0);
 const rows=computed(()=>assemblyRows(props.design,props.edges));
@@ -38,6 +40,8 @@ function download(){
     </div>
     <button type="button" @click="download">Export printable assembly</button>
     <small>All panels and drilling dimensions · A4 landscape HTML. Use written sizes, not the diagram scale.</small>
+    <button type="button" :aria-expanded="opened" @click="opened=!opened">Sections and corner templates</button>
+    <Details v-if="opened" :design="design"/>
   </section>
 </template>
 <style scoped>

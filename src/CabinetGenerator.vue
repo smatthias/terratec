@@ -58,14 +58,14 @@ async function load(event){
         </template>
         <rect v-for="(f,i) in preview.fronts" :key="'f'+i" v-bind="f" :fill="'#'+MATERIALS[r.material].color.toString(16).padStart(6,'0')" stroke="#243545" stroke-width="2"/>
         <template v-for="p in preview.design.parts" :key="'pull'+p.id">
-          <template v-if="p.orientation==='front'"><circle v-for="hole in p.features" :key="hole.id" :cx="p.x+hole.u" :cy="p.y+hole.v" :r="hole.diameter/2" :fill="p.name==='Back'?'#86e9ea':'#142632'"/></template>
+          <template v-if="p.orientation==='front'"><circle v-for="hole in p.features" :key="hole.id" :cx="p.x+hole.u" :cy="p.y+hole.v" :r="hole.diameter/2" :fill="hole.face==='B'?'#e96121':p.name==='Back'?'#86e9ea':'#142632'"/></template>
         </template>
       </g>
     </svg>
     <p data-testid="cabinet-preview">{{ preview.design.parts.length }} panels · {{ preview.holes }} holes · €{{ (preview.totalCents/100).toFixed(2) }}</p>
     <div v-for="c in preview.costs" :key="c.key" class="line"><span>{{ rateLabels[c.key] }} × {{ +c.quantity.toFixed(3) }}</span><b>€{{ (c.cents/100).toFixed(2) }}</b></div>
     <p v-for="(warning,i) in preview.warnings" :key="i">{{ warning }}</p>
-    <p class="hint">Sample rates exclude labour and tax. Front panels use core sizes. Check 5 mm pull, vent and shelf holes against actual fittings. Hinges and slide pairs are counted only. Verify machining before use.</p>
+    <p class="hint">Sample rates exclude labour and tax. Front panels use core sizes. Check 5 mm pull, vent and shelf holes against actual fittings. Hinge pilots optional. Cup recesses and slide drilling excluded. Verify machining before use.</p>
     <button type="button" :aria-expanded="show" @click="show=!show">Assembly drawings</button>
     <Assembly v-if="show" :design="preview.design" :edges="preview.edges"/>
     <button type="button" @click="download">Export cabinet plan</button>

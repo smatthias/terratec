@@ -72,7 +72,7 @@ assert.ok(!Object.values(manifest).some(chunk=>chunk.imports?.includes(generator
 const generatorBytes=chunks.find(c=>c.file===generator.file).bytes;
 assert.ok(generatorBytes<=12000,'Cabinet generator exceeds 12 kB lazy budget');
 let cabinetToolsBytes=0;
-for(const [key,limit] of [['src/CabinetBays.vue',3500],['src/CabinetAssembly.vue',8500]]){
+for(const [key,limit] of [['src/CabinetBays.vue',3500],['src/CabinetAssembly.vue',8500],['src/CabinetDetails.vue',8500]]){
   const tool=manifest[key];
   assert.ok(tool?.isDynamicEntry&&!initial.has(key)&&!Object.values(manifest).some(c=>c.imports?.includes(key)),key+' must stay lazy');
   const bytes=chunks.find(c=>c.file===tool.file).bytes;

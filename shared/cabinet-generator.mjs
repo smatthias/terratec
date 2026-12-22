@@ -25,8 +25,15 @@ export function generateCabinet(recipe,id='preview'){
   if(![0,96,128,160].includes(pitch)||!isWood(material))throw Error('Choose a supported pull and panel material');
   if(!Array.isArray(bays)||!bays.length||bays.length>6)throw Error('Choose 1–6 bays');
   for(const bay of bays){
-    const {opening=0,vents=0,...basic}=bay??{};
+    const {opening=0,vents=0,lower=0,run=0,hinge=0,...basic}=bay??{};
     requireFields(basic,['kind','weight','count']);
+    range(lower,0,2800,'Bottom drawer front');
+    range(run,0,d-2*t-15,'Drawer depth');
+    range(hinge,0,h/2,'Hinge inset');
+    if((lower||run)&&bay.kind!=='drawers'||lower&&bay.count<2||run&&run<100)
+      throw Error('Check drawer depth and bottom front height');
+    if(hinge&&(!['single','double'].includes(bay.kind)||hinge<40))
+      throw Error('Choose a door and at least 40 mm hinge inset');
     range(opening,0,2800,'Lower opening');
     if(![0,4,8].includes(vents)||bay.kind==='drawers'&&(opening||vents)||opening&&!bay.count)
       throw Error('Check vent count and lower opening for this bay');
@@ -49,7 +56,7 @@ export function generateCabinet(recipe,id='preview'){
   };
   const hole=(p,face,u,v,depth)=>p.features.push({id:makeId(),type:'drill',face,
     layer:layers.find(l=>l.operation==='drill').id,u,v,diameter:5,depth});
-  function front(label,x,y,width,height,hand){
+  function front(label,x,y,width,height,hand,hinge){
     const a=width-2*edge,b=height-2*edge;
     if(Math.min(a,b)<60||(hand?b:a)<pitch+32)throw Error(label+' is too small for this pull spacing');
     const p=panel(label,'front',x+edge,y+edge,d-t,a,b);
@@ -60,6 +67,11 @@ export function generateCabinet(recipe,id='preview'){
     }
     const u=hand?(hand==='left'?a-30:30):a/2;
     for(const delta of pitch?[-pitch/2,pitch/2]:[0])hole(p,'A',u+(hand?0:delta),b/2+(hand?delta:0),t);
+    if(hinge){
+      if(b-2*hinge<48)throw Error(label+' hinge pairs overlap');
+      for(const centre of [hinge,b-hinge])for(const offset of [-16,16])
+        hole(p,'B',hand==='left'?28:a-28,centre+offset,10);
+    }
     qty.pull++;
     if(hand)qty.hinge+=2;
   }
@@ -79,20 +91,24 @@ export function generateCabinet(recipe,id='preview'){
   const back=panel('Back','front',t,t,0,w-2*t,inner);
   x=t;
   const layout=[];
-  bays.forEach(({kind,count,opening=0,vents=0},i)=>{
+  bays.forEach(({kind,count,opening=0,vents=0,lower=0,run=0,hinge=0},i)=>{
     const width=bayWidths[i],label='Bay '+(i+1)+' ';
     layout.push({x,width});
     if(kind==='drawers'){
-      const step=inner/count,box=width-2*clearance,run=d-2*t-15;
-      if(step<2*t+55||box-2*t<60)throw Error(label+'has insufficient drawer clearance');
+      const first=lower?lower+4:inner/count,rest=lower?(inner-first)/(count-1):first;
+      const box=width-2*clearance;
+      run=run||d-2*t-15;
+      const rear=d-t-run;
+      if(Math.min(first,rest)<2*t+55||box-2*t<60)throw Error(label+'has insufficient drawer clearance');
       for(let j=0;j<count;j++){
-        const prefix=label+'drawer '+(j+1)+' ',y=t+step*j,left=x+clearance;
+        const step=j?rest:first;
+        const prefix=label+'drawer '+(j+1)+' ',y=t+(j?first+(j-1)*rest:0),left=x+clearance;
         const wall=step-t-24;
         front(prefix+'front',x+2,y+2,width-4,step-4,null);
-        panel(prefix+'base','horizontal',left,y+10,t+15,box,run);
+        panel(prefix+'base','horizontal',left,y+10,rear,box,run);
         for(const [side,offset] of [['left',0],['right',box-t]])
-          panel(prefix+side,'side',left+offset,y+10+t,t+15,run,wall);
-        panel(prefix+'back','front',left+t,y+10+t,t+15,box-2*t,wall);
+          panel(prefix+side,'side',left+offset,y+10+t,rear,run,wall);
+        panel(prefix+'back','front',left+t,y+10+t,rear,box-2*t,wall);
         qty.slide++;
       }
     }else{
@@ -118,7 +134,7 @@ export function generateCabinet(recipe,id='preview'){
           }
       }
       const leaves=kind==='open'?0:kind==='single'?1:2;
-      for(let n=0;n<leaves;n++)front(label+'door '+(n+1),x+2+n*width/leaves,t+2,width/leaves-4,inner-4,n?'right':'left');
+      for(let n=0;n<leaves;n++)front(label+'door '+(n+1),x+2+n*width/leaves,t+2,width/leaves-4,inner-4,n?'right':'left',hinge);
     }
     x+=width+t;
   });

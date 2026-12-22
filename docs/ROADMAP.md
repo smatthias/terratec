@@ -10,6 +10,34 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase II · Batch 2
+
+**M02 — Drawer and door settings.** Open **Parametric cabinet**. A stack
+of two or more drawers accepts a finished bottom front height. The remaining
+fronts divide the rest equally with 4 mm between fronts. Box depth shortens
+the drawer from the rear and keeps the front aligned. Zero uses the original
+automatic sizing. Both inputs are in mm and saved with the cabinet plan.
+
+Door bays can opt into a hinge pilot pattern. A nonzero inset sets the
+centre of each pair from the top and bottom of the unbanded core. Each
+pair contains two 5 mm diameter, 10 mm deep holes spaced 32 mm apart on
+face B, 28 mm from the outer core edge. Double doors mirror the pattern.
+These are editable drilling operations included in CAM. Check the fitting
+drawing and shelf positions before use. No hinge cup, plate or slide recess
+is generated. Zero disables the pilots.
+
+**M14 — Sections and assembly checks.** Under **Assembly drawings** open
+**Sections and corner templates**. Each bay has a side section at one
+quarter of its clear width, with Y coordinates measured from the cabinet
+base. Assembly checks reference the same panel numbers as the exploded
+view. Export all sections as a separate printable HTML document.
+
+**M01 — Corner templates.** Select a door or drawer front core and set a
+fillet radius or 45° chamfer setback on all four corners. Export a separate
+SVG in mm. The outline checks existing drill locations. Orange marks face B.
+The template is a drawing aid only. Corner choices are local to the preview
+and leave the saved plan, parts, nesting, cost and CNC profiles rectangular.
+
 ## Phase II · Batch 1
 
 In the furniture designer, open **Parametric cabinet**. These additions
