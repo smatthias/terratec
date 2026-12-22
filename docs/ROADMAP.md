@@ -1671,3 +1671,33 @@ feed and assumed rapid rates. It excludes tool changes, dwell and acceleration.
 The reviewer can display existing CAM failures and partial paths. Its
 reference warnings are advisory. It never writes machine settings, enables
 blocked exports, sends controller commands or satisfies R15 physical evidence.
+
+### Batch 10 of 12 — order costs and profitability
+
+Open Customer sales → Profitability and actual costs. The customer filter
+applies to the dashboard and both reports. Conversion counts orders divided
+by all original quotes, including drafts and alternative quotes. Restored
+copies are excluded. Projects group orders by job ID and currency across
+revisions. Each currency stays separate.
+
+Select an order in Quote history. Record full materials including edging,
+hardware, other costs, whole labour and machine minutes and separate hourly
+rates. Avoid including operator time in both rates. The editable 20% initial
+target is an example. Each timed cost rounds to cents once. Profit uses
+discounted net order value less recorded cost. Variance equals actual cost
+minus quoted cost. The target net price rounds cost divided by one minus the
+target margin up to the next cent. A zero net value has no margin.
+
+Each save adds a complete snapshot with a reference and server timestamp
+in sales-orders.json. The latest snapshot supersedes previous figures.
+Up to 100 snapshots per order fit within the existing shared 8 MiB limit.
+Concurrent corrections require a refresh. Preserve the service data
+directory when backing up. Job copies exclude financial history.
+
+Order values represent local bookings. Payments and balances include tax.
+Actual profit covers costed orders only, and project profit stays pending
+until every order has costs. JSON includes currency and project summaries.
+CSV provides one row per order. Both export the latest saved cost figures
+in cents with hourly rates in cents per hour and targets in basis points.
+Customer quotation output remains separate. Live billing evidence and
+workshop acceptance remain open under R08 and R16.

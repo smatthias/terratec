@@ -1,7 +1,8 @@
 <script setup>
-import {ref,computed,watch} from 'vue';
+import {ref,computed,watch,defineAsyncComponent} from 'vue';
 import {compareQuotes,quoteKey,customerKey,decimalUnits,salesTotals,customerSummary,money,customerQuote} from '../shared/sales.mjs';
 
+const ProfitPanel=defineAsyncComponent(()=>import('./ProfitPanel.vue'));
 const props=defineProps({refreshKey:Number,busy:Boolean});
 defineEmits(['open']);
 const rows=ref([]),waiting=ref(false),message=ref(''),customer=ref(''),choice=ref(''),compare=ref('');
@@ -39,7 +40,8 @@ async function request(body){
     const result=await response.json();
     if(!response.ok)throw Error(result.error);
     rows.value=result;
-    if(body){reset();message.value=body.action==='convert'?'Order created locally.':'Payment recorded locally.';}
+    if(body?.action==='costs')message.value='Actual costs saved.';
+    else if(body){reset();message.value=body.action==='convert'?'Order created locally.':'Payment recorded locally.';}
   }catch(e){message.value=e.message;if(!body)rows.value=[];}
   finally{waiting.value=false;if(pending){pending=false;request();}}
 }
@@ -84,6 +86,7 @@ function print(){
       <option value="">Select a quote</option>
       <option v-for="q in history" :key="quoteKey(q)" :value="quoteKey(q)">{{ describe(q) }}{{ q.restored?' · restored':'' }}{{ q.order?' · ordered':'' }}</option>
     </select></label>
+    <ProfitPanel :money="money" :parse="decimalUnits" :order-key="choice" v-if="history.length" :rows="history" :selected="selected" @save="request"/>
     <template v-if="selected">
       <p>{{ describe(selected) }} · {{ selected.createdAt.slice(0,10) }}</p>
       <button type="button" @click="$emit('open',selected)">Open saved revision</button>

@@ -978,6 +978,19 @@ assert.deepEqual(await snapshot(),before);
     await option.waitFor({state:'attached'});
     await history.selectOption(await option.getAttribute('value'));
     await sales.getByText(/Fixture-1/).waitFor();
+    await sales.getByText('Profitability and actual costs',{exact:true}).click();
+    for(const [label,value] of [['Materials and edging','50'],['Hardware','4.50'],['Other costs','0.50'],
+      ['Labour minutes','90'],['Labour per hour','40'],['Machine minutes','30'],['Machine per hour','50'],
+      ['Cost reference','Internal log']])await sales.getByLabel(label,{exact:true}).fill(value);
+    await sales.getByRole('button',{name:'Save actual costs'}).click();
+    await sales.getByText('Actual costs saved.',{exact:true}).waitFor();
+    const financial=JSON.parse(await downloadText(sales,'Export profitability JSON'));
+    const record=financial.orders.find(o=>o.quoteId===quote.id);
+    assert.equal(record.cost,14000);
+    assert.equal(record.paid,125);
+    assert.equal(record.target,17500);
+    assert.match(await downloadText(sales,'Export order costs CSV'),/machineRateCentsPerHour/);
+    assert.doesNotMatch(await downloadText(sales,'Export customer quotation'),/Internal log|machineRate/);
     await toggle.click();
   }
   await page.getByLabel('Search all quotes',{exact:true}).fill('');

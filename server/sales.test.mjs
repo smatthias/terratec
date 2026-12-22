@@ -1,3 +1,4 @@
+import {costing,profitability,orderCsv} from '../shared/order-costs.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp,readFile,writeFile,rm} from 'node:fs/promises';
@@ -125,4 +126,107 @@ test('quote comparison keeps customer and currency boundaries and exact cent dis
   assert.throws(()=>compareQuotes(q,{...q,customerId:'2'}));
   assert.equal(money(-5,'EUR'),'-€0.05');
   assert.match(money(Number.MAX_SAFE_INTEGER,'EUR'),/\.91$/);
+});
+
+const values={materials:5000,hardware:450,other:50,labourMinutes:90,labourRate:4000,
+  machineMinutes:30,machineRate:5000,targetBps:2000};
+
+test('labour and machine minutes round separately and a target margin rounds price upwards',()=>{
+  const actual=costing(values,16000,12500);
+  assert.deepEqual(actual,{labour:6000,machine:2500,cost:14000,variance:1500,profit:2000,
+    margin:12.5,target:17500,shortfall:1500});
+  const loss=costing({...values,labourMinutes:1,labourRate:30,machineMinutes:0},0,0);
+  assert.equal(loss.labour,1);
+  assert.equal(loss.margin,null);
+  assert.equal(loss.target,6877);
+  assert.equal(loss.profit,-5501);
+  for(const patch of [{machineMinutes:1.5},{hardware:-1},{other:NaN},{targetBps:10000},{extra:1}])
+    assert.throws(()=>costing({...values,...patch},0,0));
+});
+
+test('actuals persist across restart, stale writes conflict, and corrections do not double count',async t=>{
+  const {store,input,dir,job}=await setup(t);
+  const [q]=await store.sales(input),before=await store.read(job.id);
+  const body={action:'costs',key:input.key,orderId:q.order.id,values,note:'Internal work log',expectedCount:0};
+  const writes=await Promise.allSettled([store.sales(body),store.sales(body)]);
+  assert.equal(writes.filter(w=>w.status==='fulfilled').length,1);
+  const reopened=jobStore(dir);
+  const [saved]=await reopened.sales();
+  assert.deepEqual(saved.order.costHistory[0].values,values);
+  assert.doesNotMatch(customerQuote(saved,saved.order),/Internal work log|labour|machineRate/);
+  const [corrected]=await reopened.sales({...body,expectedCount:1,note:'Correction',values:{...values,other:150}});
+  assert.equal(corrected.order.costHistory.length,2);
+  assert.equal(corrected.order.total,q.order.total);
+  assert.equal(corrected.order.paid,0);
+  assert.deepEqual(await reopened.read(job.id),before);
+  const report=profitability([corrected]);
+  assert.equal(report.orders[0].cost,14100);
+  assert.equal(report.currencies[0].actualProfit,q.order.net-14100);
+  assert.equal(report.projects[0].actualProfit,q.order.net-14100);
+  assert.equal(report.orders[0].variance,14100-q.costCents);
+});
+
+test('cost updates require a matching order, complete input and a valid reference',async t=>{
+  const {store,input}=await setup(t);
+  const body={action:'costs',key:input.key,orderId:'wrong',values,note:'Log',expectedCount:0};
+  await assert.rejects(store.sales(body),/changed/);
+  const [q]=await store.sales(input);
+  await assert.rejects(store.sales(body),/changed/);
+  for(const patch of [{values:null},{note:''},{values:{...values,materials:'1'}},{values:{...values,targetBps:10000}}])
+    await assert.rejects(store.sales({...body,orderId:q.order.id,...patch}));
+  assert.deepEqual(await store.sales(),[q]);
+});
+
+test('profit reports separate currencies, restored quotes, partial coverage and tax-inclusive balances',async t=>{
+  const {store,input}=await setup(t);
+  const [q]=await store.sales(input);
+  const [paid]=await store.sales({action:'payment',key:input.key,orderId:q.order.id,amount:50,reference:'Paid',expectedCount:0});
+  const costed={...paid,order:{...paid.order,costHistory:[{values,at:'2026-12-22'}]}};
+  const other={...q,revision:2,quoteId:'other',order:{...q.order,id:'second'}};
+  const draft={...q,order:null,status:'draft'};
+  const report=profitability([costed,other,draft,{...draft,currency:'USD'},{...q,restored:true}]);
+  const [eur,usd]=report.currencies;
+  assert.equal(eur.quotes,3);
+  assert.equal(eur.orders,2);
+  assert.equal(eur.conversion,200/3);
+  assert.equal(eur.balance,2*q.order.total-50);
+  assert.equal(eur.actualProfit,q.order.net-14000);
+  assert.equal(eur.recorded,1);
+  assert.equal(eur.machineMinutes,30);
+  assert.equal(eur.labourMinutes,90);
+  assert.equal(usd.actualProfit,null);
+  assert.equal(report.projects[0].actualProfit,null);
+  assert.equal(report.orders.length,2);
+  assert.equal(report.orders[1].recordedAt,null);
+});
+
+test('order CSV labels units, protects text cells and leaves unreported costs empty',async t=>{
+  const {store,input}=await setup(t);
+  const [q]=await store.sales(input);
+  const csv=orderCsv(profitability([{...q,jobName:' =SUM(2,3)"\njob'}]));
+  assert.match(csv,/labourRateCentsPerHour/);
+  assert.match(csv,/marginPercent/);
+  assert.equal(csv.trim().split('\r\n').length,2);
+  assert.ok(csv.includes('"\' =SUM(2,3)"" job"'));
+  assert.ok(csv.endsWith(',,,,,\r\n'));
+});
+
+test('sales HTTP costs replay after payment without changing the amount owed',async t=>{
+  const {dir,store,input}=await setup(t);
+  const [q]=await store.sales(input);
+  const server=makeServer({dataDir:dir});
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  try{
+    const url='http://127.0.0.1:'+server.address().port+'/api/sales';
+    const post=body=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const body={action:'costs',key:input.key,orderId:q.order.id,expectedCount:0,note:'Entry',values};
+    assert.equal((await post(body)).status,200);
+    assert.equal((await post(body)).status,409);
+    assert.equal((await post({...body,expectedCount:1,values:{...values,other:-1}})).status,400);
+    assert.equal((await post({...body,action:'payment',amount:1,reference:'R1'})).status,200);
+    const [row]=await (await fetch(url)).json();
+    assert.equal(row.order.costHistory.length,1);
+    assert.equal(row.order.paid,1);
+    assert.equal(row.order.total,q.order.total);
+  }finally{await new Promise(resolve=>server.close(resolve));}
 });

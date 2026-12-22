@@ -2,6 +2,7 @@ import {randomUUID,createHash} from 'node:crypto';
 import {mkdir,readFile,rename,rm,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {quoteRegister} from '../shared/quote-register.mjs';
+import {costInputs,costing} from '../shared/order-costs.mjs';
 import {quoteKey,salesTotals} from '../shared/sales.mjs';
 
 const fail=(message,status=400)=>{throw Object.assign(Error(message),{status});};
@@ -37,6 +38,13 @@ export async function readOrders(dir){
       const replay={total:order.total,paid:0,payments:[]};
       for(const entry of order.payments)applyPayment(replay,entry);
       if(replay.paid!==order.paid)throw Error();
+      if(order.costHistory!==undefined){
+        if(!Array.isArray(order.costHistory)||order.costHistory.length>100)throw Error();
+        for(const entry of order.costHistory){
+          if(!validText(entry.note)||typeof entry.at!=='string'||new Date(entry.at).toISOString()!==entry.at)throw Error();
+          costing(entry.values,order.net,order.costCents);
+        }
+      }
     }
     return orders;
   }catch{fail('Sales records failed validation. Original file retained.',422);}
@@ -85,6 +93,18 @@ export async function salesRegister(dir,records,input){
     const order={id:randomUUID(),jobId,revision,quoteId,sourceSha256,currency,totalCents,costCents,
       ...totals,createdAt:new Date().toISOString(),paid:0,payments:[]};
     orders.push(order);row.order=order;
+  }else if(input.action==='costs'){
+    const order=row.order;
+    if(!order||input.orderId!==order.id||input.expectedCount!==(order.costHistory?.length??0))
+      fail('Cost history changed. Refresh sales before saving.',409);
+    if(!validText(input.note))fail('Enter a cost reference of up to 100 characters');
+    if(input.expectedCount>=100)fail('Cost history limit reached');
+    let values;
+    try{
+      values=costInputs(input.values);
+      costing(values,order.net,order.costCents);
+    }catch(error){fail(error.message);}
+    (order.costHistory??=[]).push({values,note:input.note,at:new Date().toISOString()});
   }else if(input.action==='payment'){
     const order=row.order;
     if(!order||input.orderId!==order.id||input.expectedCount!==order.payments.length)
