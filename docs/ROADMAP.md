@@ -10,6 +10,37 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase II · Batch 6
+
+**M06 — Multi-storey study.** Open **Building floor plan → Whole-building
+quantities → Multi-storey study**. The first opening takes a snapshot of
+the current project. **Export study and quantities** saves the editable
+study with its calculated report. Save before closing the floor plan.
+Load the study JSON to resume. Studio project saves do not include it.
+
+Duplicate a floor above the selection or append an existing project file.
+Each of up to 12 levels has independent room geometry and opening records.
+Offsets move the entire storey. Alignment matches the minimum X and Z
+bounds to the level below. One-step undo restores the study snapshot from
+before a duplicate, removal, alignment or import. Export a selected floor
+as a standalone project to continue room edits. Study offsets, stairs and
+roof are separate from that floor project.
+
+Create, resize and remove doors and windows within unlocked rooms.
+Connected openings retain the original pairing and must be edited in the
+source project. Stacked floors count separately. Overlaps within a floor
+withhold combined area, volume and intermediate slab totals.
+
+**M14 — Drawings and quantities.** Review the aligned footprints, front
+elevation and straight stair section. Each flight rises by the tallest
+room height plus the slab above it. Tread count is one less than riser
+count. Roof quantities use the uppermost bounding rectangle with overhang
+and a flat, mono-pitch or gable surface. They can overestimate irregular
+footprints and omit exposed lower terraces. Slab volumes use the floor
+below. No stair or shaft voids are deducted. The allowance applies to
+floor, room-facing wall, roof and tread areas. These are planning estimates
+without structural, headroom, placement or code verification.
+
 ## Phase II · Batch 5
 
 Open **Parametric cabinet → Profile and stock review → Production planning**.
