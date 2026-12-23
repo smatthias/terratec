@@ -1,3 +1,4 @@
+import {portfolioPage} from './demo-portfolio.mjs';
 import {cp,readFile,rm,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
@@ -17,7 +18,12 @@ export async function launchDemo(config,dist=fileURLToPath(new URL('../dist/',im
     const index=join(staticDir,'index.html');
     const page=await readFile(index,'utf8');
     if(!page.includes('<body>')||!page.includes('<title>'))throw Error('Missing demo page template');
-    const label='<aside style="position:fixed;bottom:0;right:0;z-index:2147483647;background:#ffda75;color:#171f28;padding:3px 8px;font:700 12px system-ui;pointer-events:none">SYNTHETIC DEMO · Temporary data</aside>';
+    let navigation='';
+    if(manifest.portfolios){
+      await writeFile(join(staticDir,'portfolio.html'),portfolioPage(manifest),{flag:'wx'});
+      navigation='<a style="pointer-events:auto;color:inherit" href="/portfolio.html" target="_blank" rel="noopener">Customer portfolios ↗</a> · ';
+    }
+    const label='<aside style="position:fixed;bottom:0;right:0;z-index:2147483647;background:#ffda75;color:#171f28;padding:3px 8px;font:700 12px system-ui;pointer-events:none">'+navigation+'SYNTHETIC DEMO · Temporary data</aside>';
     await writeFile(index,page.replace('<title>','<title>DEMO · ').replace('<body>','<body>'+label));
     server=makeServer({dataDir,staticDir,reviewers:''});
     await new Promise((resolve,reject)=>{
@@ -31,6 +37,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const demo=await launchDemo(options(process.argv.slice(2)));
   console.log('SYNTHETIC DEMO · '+demo.manifest.count+' jobs · planning date '+demo.manifest.day);
   console.log(demo.url);
+  if(demo.manifest.portfolios)console.log(demo.url+'/portfolio.html');
   console.log('Press Ctrl+C to stop and remove the temporary workspace.');
   const stop=async()=>{
     process.off('SIGINT',stop);process.off('SIGTERM',stop);

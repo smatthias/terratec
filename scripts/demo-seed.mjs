@@ -1,3 +1,4 @@
+import {portfolioCase,portfolioCustomer,designHistory,portfolioSummary} from './demo-portfolio.mjs';
 import {createHash} from 'node:crypto';
 import {mkdir,mkdtemp,realpath,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -25,8 +26,8 @@ export function options(args){
   const values={};
   for(let i=0;i<args.length;i+=2){
     const flag=args[i],value=args[i+1];
-    if(!['--seed','--count'].includes(flag)||!value||value.startsWith('--')||Object.hasOwn(values,flag.slice(2)))
-      throw Error('Use --seed NAME --count 1..50');
+    if(!['--seed','--count','--scenario'].includes(flag)||!value||value.startsWith('--')||Object.hasOwn(values,flag.slice(2)))
+      throw Error('Use --seed NAME --count 1..50 --scenario basic|portfolio');
     values[flag.slice(2)]=value;
   }
   if(values.count!==undefined){
@@ -36,10 +37,11 @@ export function options(args){
   return values;
 }
 
-export async function generateDemo({seed='workshop-01',count=12}={}){
+export async function generateDemo({seed='workshop-01',count=12,scenario='basic'}={}){
+  if(!['basic','portfolio'].includes(scenario))throw Error('Choose basic or portfolio');
   if(typeof seed!=='string'||!/^[a-zA-Z0-9_-]{1,48}$/.test(seed))throw Error('Use a short alphanumeric seed with optional dash or underscore');
   if(!Number.isInteger(count)||count<1||count>50)throw Error('Choose 1 to 50 jobs');
-  const files=new Map(),links=[];
+  const files=new Map(),links=[],accounts=[];
   const put=(name,value)=>files.set(name,text(value));
   const capacities=validateWorkshopCapacity(workshops.map((name,i)=>({name,sheetsPerDay:i?5:1})));
   put('workshop-capacity.json',{version:1,revision:1,workshops:capacities});
@@ -50,19 +52,27 @@ export async function generateDemo({seed='workshop-01',count=12}={}){
       const s=digest(key);
       return [s.slice(0,8),s.slice(8,12),'4'+s.slice(13,16),'8'+s.slice(17,20),s.slice(20,32)].join('-');
     };
-    const tag='DEMO '+String(i+1).padStart(3,'0'),state=states[i%states.length];
-    const when=minute=>new Date(Date.UTC(2026,10,1+number('day',25),9,minute)).toISOString();
-    const customer={id:id('customer'),version:1,updatedAt:when(0),...validateCustomer({
+    const profile=scenario==='portfolio'?portfolioCase(i,number):null;
+    const tag='DEMO '+String(i+1).padStart(3,'0'),state=profile?.state??states[i%states.length];
+    const when=profile?.when??(minute=>new Date(Date.UTC(2026,10,1+number('day',25),9,minute)).toISOString());
+    if(profile&&profile.visit===0){
+      const {segment,material}=profile;
+      accounts.push({customer:portfolioCustomer(profile,id('account')),segment,material,projects:[]});
+    }
+    const customer=profile?accounts[profile.account].customer:{id:id('customer'),version:1,updatedAt:when(0),...validateCustomer({
       name:tag+' '+['Interiors','Studio','Joinery','Design'][number('client',4)],
       email:'demo-'+(i+1)+'@example.invalid',notes:marker})};
     put('customers/'+customer.id+'.json',customer);
-    const base=validateProject({schemaVersion:1,units:'m',name:tag+' room',room:{width:6,depth:4,height:3}});
-    const furniture=Array.from({length:state==='blocked'?0:1+number('units',3)},(_,n)=>({
-      id:'demo-'+n,type:'cabinet',name:tag+' unit '+(n+1),x:(n-1)*1.6,z:0,rotation:0,
+    const base=validateProject({schemaVersion:1,units:'m',name:tag+' '+(profile?.room??'room'),room:{width:profile?.segment==='Commercial'?8:6,depth:4,height:3}});
+    const units=state==='blocked'?0:profile?.units??(1+number('units',3));
+    const furniture=Array.from({length:units},(_,n)=>({
+      id:'demo-'+n,type:'cabinet',name:tag+' unit '+(n+1),x:(n-(profile?(units-1)/2:1))*1.6,z:0,rotation:0,
+      ...(profile?{material:profile.material}:{}),
       width:(65+number('width'+n,46))/100,height:(100+number('height'+n,91))/100,
       depth:.5,thickness:.018,shelves:1+number('shelves'+n,4)}));
     const project=validateProject({...base,room:{...base.room,furniture}});
     put('projects/'+id('project')+'.json',{id:id('project'),updatedAt:when(1),project});
+    if(profile)put('projects/'+id('project')+'.timeline.json',designHistory(base,project,when));
     const manifest=await createJobManifest(project,when(2));
     if((manifest.validation.status==='blocked')!==(state==='blocked'))throw Error('Unexpected handoff status for '+tag);
     const revision={number:1,manifest,status:'planned',review:null};
@@ -81,7 +91,7 @@ export async function generateDemo({seed='workshop-01',count=12}={}){
         if(state!=='reviewed'){
           const route=state==='assigned'?['assigned']:state==='completed'?['assigned','in-production','completed']:['assigned',state];
           revision.fulfilment={status:state,workshop:workshops[Math.floor(i/7)%2],
-            dueDate:state==='assigned'?'2026-12-22':'2026-12-24',
+            dueDate:profile?.dueDate??(state==='assigned'?'2026-12-22':'2026-12-24'),
             events:route.map((status,n)=>({number:n+1,status,actor:'DEMO operator',note:marker,at:when(7+n)}))};
         }
       }
@@ -89,9 +99,14 @@ export async function generateDemo({seed='workshop-01',count=12}={}){
     const job={id:id('job'),name:tag+' workshop job',createdAt:when(2),updatedAt:when(10),revisions:[revision]};
     await validateJobBackup(JSON.parse(await exportJobBackup(job)));
     put('jobs/'+job.id+'.json',job);
-    links.push({customer:customer.id,project:id('project'),job:job.id,quote:revision.quotes?.[0].id??null,state});
+    const quote=revision.quotes?.[0];
+    const link={customer:customer.id,project:id('project'),job:job.id,quote:quote?.id??null,state};
+    links.push(link);
+    if(profile)accounts[profile.account].projects.push({...link,name:project.name,at:when(1),units,
+      decision:quote?(quote.lifecycle?.status??'draft'):null,cents:quote?.costing.totalCents??null});
   }
   const manifest={format:'terratec-synthetic',version:1,synthetic:true,seed,day,count,links,
+    ...(accounts.length?{scenario,portfolios:portfolioSummary(accounts)}:{}),
     files:Object.fromEntries([...files].map(([path,bytes])=>[path,hash(bytes)]))};
   return {files,manifest};
 }

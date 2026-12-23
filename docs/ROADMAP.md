@@ -10,6 +10,35 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase III · Batch 2 of 10
+
+**Customer portfolios and project histories.** Start the optional scenario
+from a source checkout with dependencies installed and the native core built.
+
+    npm run demo -- --scenario portfolio --seed workshop-01 --count 12
+
+The launcher prints the workspace and portfolio URLs. Use **Customer portfolios**
+in the demo banner to inspect the initial snapshot. Open the corresponding
+DEMO name in Saved projects, then choose History to compare the room survey,
+initial layout and latest layout. The blocked project deliberately withdraws
+its initial cabinet. Each final version matches its job manifest.
+
+The default portfolio models four customers across 12 projects from January
+2025 to December 2026. Residential customers furnish one or two cabinets per
+room and commercial customers plan three or four. Each account keeps its
+material preference and contact across visits. Eight of 11 quotes are marked
+accepted. Quote values exclude tax and are separate from orders and payments.
+The snapshot stays fixed while you edit the workspace.
+
+The count is the number of projects (1–50). Each group of three shares one
+customer. A partial final group works too. For retained test data, run
+
+    npm run demo:seed -- --scenario portfolio --count 50
+
+The generated synthetic.json includes customer IDs, projects, job and quote
+links, decisions and amounts in EUR cents. The basic scenario remains the
+default. All demo records are synthetic and outside release acceptance.
+
 ## Phase III · Batch 1 of 10
 
 **Synthetic data generator.** After installing dependencies and building the
@@ -47,7 +76,6 @@ the same initial records. Increasing the count preserves the previous cases.
 
 | Batch | Scope |
 |---|---|
-| 02 | Customer portfolios and multi-project histories |
 | 03 | Virtual workshop and machine fleets |
 | 04 | Manufacturing lifecycle simulation |
 | 05 | Commercial and financial simulation |
