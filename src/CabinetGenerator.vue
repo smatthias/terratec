@@ -4,6 +4,8 @@ import {cabinetRecipe,generateCabinet,cabinetPlanText,parseCabinetPlan,rateLabel
 import {MATERIALS,WOOD_IDS} from '../shared/materials.mjs';
 
 
+const Advisor=defineAsyncComponent(()=>import('./CabinetAdvisor.vue'));
+const advise=ref(false);
 const Studio=defineAsyncComponent(()=>import('./CabinetStudio.vue'));
 const Bays=defineAsyncComponent(()=>import('./CabinetBays.vue'));
 const Assembly=defineAsyncComponent(()=>import('./CabinetAssembly.vue'));
@@ -43,6 +45,8 @@ async function load(event){
   </div>
   <label>Pull spacing<select v-model="r.pitch"><option :value="0">Single knob</option><option v-for="p in [96,128,160]" :key="p" :value="p">{{ p }} mm</option></select></label>
   <Bays :r="r"/>
+  <button type="button" :aria-expanded="advise" @click="advise=!advise">Cabinet advisor</button>
+  <Advisor v-if="advise" :recipe="r" :generate="generateCabinet" @apply="r=$event"/>
   <Studio :materials="MATERIALS" :woods="WOOD_IDS" :recipe="r" :rate-labels="rateLabels" :preview="preview" @replace="r=$event"/>
   <p v-if="preview.error" role="alert">{{ preview.error }}</p>
   <template v-else>

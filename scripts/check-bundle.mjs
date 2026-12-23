@@ -75,9 +75,9 @@ assert.ok(generator?.isDynamicEntry&&!initial.has(generatorKey),'Cabinet generat
 assert.ok(!Object.values(manifest).some(chunk=>chunk.imports?.includes(generatorKey)),
   'Cabinet generator must have no eager imports');
 const generatorBytes=chunks.find(c=>c.file===generator.file).bytes;
-assert.ok(generatorBytes<=12000,'Cabinet generator exceeds 12 kB lazy budget');
+assert.ok(generatorBytes<=12500,'Cabinet generator exceeds 12.5 kB lazy budget');
 let cabinetToolsBytes=0;
-for(const [key,limit] of [['src/CabinetBays.vue',3500],['src/CabinetAssembly.vue',8500],['src/CabinetDetails.vue',8500],['src/CabinetStudio.vue',8500],['src/FrontWorkshop.vue',10000],['src/CabinetRun.vue',11000],['src/WorkshopTwin.vue',12000],['src/Procurement.vue',13500]]){
+for(const [key,limit] of [['src/CabinetBays.vue',3500],['src/CabinetAssembly.vue',8500],['src/CabinetDetails.vue',8500],['src/CabinetStudio.vue',8500],['src/FrontWorkshop.vue',10000],['src/CabinetRun.vue',11000],['src/WorkshopTwin.vue',12000],['src/Procurement.vue',13000],['src/CabinetAdvisor.vue',9500]]){
   const tool=manifest[key];
   assert.ok(tool?.isDynamicEntry&&!initial.has(key)&&!Object.values(manifest).some(c=>c.imports?.includes(key)),key+' must stay lazy');
   const bytes=chunks.find(c=>c.file===tool.file).bytes;

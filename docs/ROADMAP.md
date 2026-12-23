@@ -10,6 +10,32 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase II · Batch 10
+
+**M10 — AI-assisted engineering.** In **Parametric cabinet → Cabinet advisor**,
+choose balanced, cost, stock or simplicity and select **Compare layouts locally**.
+Each alternative goes through the cabinet generator. Check exclusions, bay
+widths, door layout, warnings and hardware before approving a draft. Undo is
+available in the open advisor until the draft changes. Drawing-only designs
+remain ineligible for CAM. No machine commands or release approvals are issued.
+
+Scores weight the best observed value divided by each option's value for
+estimated cost, sheet count, rectangular blank area and panel plus hole count.
+A zero value earns full credit. These are relative comparisons across the
+listed alternatives. They do not predict machine time or prove a global optimum.
+The comparison JSON includes the recipes and any imported opinion.
+
+For an optional paid OpenAI opinion, export the cabinet plan, configure
+TERRATEC_OPENAI_API_KEY and TERRATEC_OPENAI_MODEL in the shell and run
+
+    node scripts/review-cabinet.mjs --execute cabinet-plan.json balanced > review.json
+
+This sends option numbers, generated labels, widths, metrics, CAM availability,
+scores and the priority. The local review file includes the full source recipe.
+Load it in the advisor with the matching plan and priority. Imported opinions
+are unverified and cannot apply changes. Provider integration was tested with
+simulated responses. Live provider and workshop evidence remain separate.
+
 ## Phase II · Batch 9
 
 **M09 — Inventory and procurement.** In **Parametric cabinet → Profile
