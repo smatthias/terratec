@@ -1,3 +1,4 @@
+import {validWorkshopDate} from '../shared/workshop-calendar.mjs';
 import {teamReview} from './team-review.mjs';
 import {previewWorkshopSchedule} from '../shared/workshop-schedule.mjs';
 import {workshopScheduleStore} from './workshop-schedule-store.mjs';
@@ -109,6 +110,15 @@ export function makeServer({ reviewers=process.env.TERRATEC_REVIEWERS, dataDir =
           res.writeHead(200, {'Content-Type':types[extname(target)] || 'application/octet-stream','Cache-Control': target.includes(sep+'assets'+sep) ? 'public, max-age=31536000, immutable' : 'no-cache'});
           return res.end(req.method === 'HEAD' ? undefined : body);
         } catch (error) { if (error.code === 'ENOENT' || error.code === 'EISDIR') return send(404,{error:'File not found'}); throw error; }
+      }
+      if(path==='/api/management'){
+        if(req.method!=='GET')return send(405,{error:'Method not allowed'});
+        const day=new URL(req.url,'http://localhost').searchParams.get('day');
+        if(!validWorkshopDate(day))return send(400,{error:'Choose a valid planning date'});
+        let settings;
+        try{settings=(await capacity.read()).workshops;}
+        catch(error){if(error.status!==422)throw error;settings=null;}
+        return send(200,await jobs.management(day,settings));
       }
       if(path==='/api/sales'){
         if(req.method==='GET')return send(200,await jobs.sales());

@@ -10,6 +10,31 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase II · Batch 14
+
+**M14 — Management dashboard.** In **Workshop job records → Production
+dashboard → Management dashboard**, choose the UTC planning date above
+the overview. Use **Refresh overview** after changing capacities or orders.
+Filter the job list for approvals, overdue work or issues and select a job
+to open its record. Totals and the JSON export cover all original jobs.
+Restored copies are counted separately and excluded.
+
+Project health uses the latest workshop job revision. Open planned jobs
+need workshop review. Sent quotes on the latest open revision await a
+customer decision. Team design reviews and formal release approvals remain
+separate. A job with multiple issues counts once in the attention total.
+
+Workshop load groups all assigned and in-production sheets by due date.
+The planning date determines overdue status. Utilization is advisory and
+uses configured sheet capacity, including calendar closures. It does not
+measure machine hours. Finance spans all order dates and revisions, grouped
+by currency. Recorded profit covers only costed orders. Per-job actual profit
+requires complete cost coverage. Outstanding balances include tax.
+
+GET /api/management?day=YYYY-MM-DD returns a read-only summary. A corrupt
+capacity or sales ledger is reported as unavailable. Refresh after repairs.
+The exported snapshot includes job names and financial totals.
+
 ## Phase II · Batch 13
 
 **M13 — Automatic review updates and project activity.** Open a shared

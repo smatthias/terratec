@@ -1,3 +1,4 @@
+import {managementReport} from './management.mjs';
 import {qualityState} from '../shared/workshop-quality.mjs';
 import {productionParts} from '../shared/production-board.mjs';
 import {salesRegister} from './sales-store.mjs';
@@ -34,6 +35,13 @@ export function jobStore(dataDir){
   const manifest=async project=>{try{return await createJobManifest(project);}catch(e){fail(e.message);}};
   const expected=(record,value)=>{if(!Number.isInteger(value)||value!==record.revisions.length)fail('Job changed; reload before editing',409);};
   return {read,list,quotes:async()=>quoteRegister(await records()),
+    management:(day,settings)=>serial(async()=>{
+      const snapshot=await records();
+      let sales;
+      try{sales=await salesRegister(dataDir,snapshot);}
+      catch(error){if(error.status!==422)throw error;sales=null;}
+      return managementReport(snapshot,day,settings,sales);
+    }),
     sales:input=>serial(async()=>salesRegister(dataDir,await records(),input)),
     restore:input=>serial(async()=>{
       let imported;try{imported=await validateJobBackup(input);}catch(e){fail(e.message);}

@@ -3,6 +3,8 @@ import {ref,computed,watch,onMounted,defineAsyncComponent} from 'vue';
 import {productionBoard,productionParts,quoteBreakdown,inspectionKey,readInspections,saveInspection,productionSheet} from '../shared/production-board.mjs';
 
 const props=defineProps({jobs:Array,record:Object,revision:Object,busy:Boolean});
+const Management=defineAsyncComponent(()=>import('./ManagementDashboard.vue'));
+const managing=ref(false);
 const Quality=defineAsyncComponent(()=>import('./QualityPanel.vue'));
 defineEmits(['open','schedule','capacity','refresh','quality']);
 const now=new Date();
@@ -67,6 +69,8 @@ function download(){
   <button type="button" :disabled="busy||loading" @click="$emit('refresh');loadSchedule()">Refresh production data</button>
   <button type="button" @click="$emit('schedule')">Show resource calendar</button>
   <button type="button" @click="$emit('capacity')">Show capacity plan</button>
+  <button type="button" :aria-expanded="managing" @click="managing=!managing">Management dashboard</button>
+  <Management v-if="managing" :day="day" :jobs="jobs" :busy="busy" @open="$emit('open',$event)"/>
   <p v-if="scheduleError" role="status">{{ scheduleError }}</p>
   <template v-if="day">
     <div class="metrics">
