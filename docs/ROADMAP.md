@@ -10,6 +10,27 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase II · Batch 11
+
+**M11 — Revision review and feedback.** With at least two recorded versions,
+open **History → Review revisions**. The previous and current versions are
+selected by default. Preview an older version to set the starting point and
+choose a later endpoint to revisit a past comparison. Changes are the net
+additions, edits and removals between the two recorded states.
+
+Comment on the revision or a changed element, request changes or approve the
+whole revision. Each reviewer's latest local decision counts. A request stays
+open until that name approves the revision. Comments leave decisions intact.
+Names are self-reported. This is a design discussion, with no release authority.
+
+Reviews use session storage and Web Crypto (HTTPS or localhost). Export JSON
+before closing the tab or losing versions to history compaction or rapid edits.
+Feedback files contain names, notes, element identifiers, decisions, timestamps
+and a comparison fingerprint. Share the corresponding version history separately.
+Imports require matching version numbers, timestamps and snapshots. Imported
+feedback is advisory, marked separately and deduplicated. Each comparison
+supports up to 200 records and 512 KiB. No server synchronization is involved.
+
 ## Phase II · Batch 10
 
 **M10 — AI-assisted engineering.** In **Parametric cabinet → Cabinet advisor**,

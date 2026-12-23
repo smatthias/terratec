@@ -2,6 +2,8 @@
 // Version history drawer: scrub or jump back in time, preview a version
 // read-only, restore it (as a new version) or restore one element from it.
 import {ref,computed,watch,onBeforeUnmount} from 'vue';
+import RevisionReview from './RevisionReview.vue';
+const reviewing=ref(false);
 import {versionAtTime,elementHistory,ELEMENT_KINDS} from '../shared/timeline.mjs';
 const props=defineProps({timeline:{type:Object,required:true},previewSeq:{type:Number,default:null},focus:{type:Object,default:null},busy:Boolean});
 const emit=defineEmits(['preview','exit','restore','restore-element','close','minimize']);
@@ -67,6 +69,8 @@ const scrub=value=>{note.value='';emit('preview',entries.value[Number(value)].se
       <label>Show changes of<select v-model="elementKey" aria-label="Show changes of"><option value="">All elements</option><option v-for="e in elements" :key="e.key" :value="e.key">{{ kind(e.kind) }} · {{ e.name }}</option></select></label>
       <button v-if="focus && focus.key !== elementKey && elements.some(e => e.key === focus.key)" @click="elementKey = focus.key">Only {{ focus.name }}</button>
     </div>
+    <button v-if="entries.length>1" :aria-expanded="reviewing" @click="reviewing=!reviewing">Review revisions</button>
+    <RevisionReview v-if="reviewing && entries.length>1" :timeline="timeline" :from="shownSeq===head.seq?entries.at(-2).seq:shownSeq" :busy="busy"/>
     <ol class="timeline-list">
       <li v-for="row in rows" :key="row.seq" :class="{ shown: row.seq === shownSeq }">
         <button :aria-pressed="row.seq === shownSeq" :aria-label="'Version ' + row.seq + ' · ' + clock(row.at) + ' · ' + row.label" :disabled="busy" @click="emit('preview', row.seq)">
