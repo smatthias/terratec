@@ -1,3 +1,4 @@
+import {fleetPage} from './demo-fleet.mjs';
 import {portfolioPage} from './demo-portfolio.mjs';
 import {cp,readFile,rm,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -19,6 +20,10 @@ export async function launchDemo(config,dist=fileURLToPath(new URL('../dist/',im
     const page=await readFile(index,'utf8');
     if(!page.includes('<body>')||!page.includes('<title>'))throw Error('Missing demo page template');
     let navigation='';
+    if(manifest.fleet){
+      await writeFile(join(staticDir,'fleet.html'),fleetPage(manifest),{flag:'wx'});
+      navigation='<a style="pointer-events:auto;color:inherit" href="/fleet.html" target="_blank" rel="noopener">Virtual fleet ↗</a> · ';
+    }
     if(manifest.portfolios){
       await writeFile(join(staticDir,'portfolio.html'),portfolioPage(manifest),{flag:'wx'});
       navigation='<a style="pointer-events:auto;color:inherit" href="/portfolio.html" target="_blank" rel="noopener">Customer portfolios ↗</a> · ';
@@ -37,6 +42,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const demo=await launchDemo(options(process.argv.slice(2)));
   console.log('SYNTHETIC DEMO · '+demo.manifest.count+' jobs · planning date '+demo.manifest.day);
   console.log(demo.url);
+  if(demo.manifest.fleet)console.log(demo.url+'/fleet.html');
   if(demo.manifest.portfolios)console.log(demo.url+'/portfolio.html');
   console.log('Press Ctrl+C to stop and remove the temporary workspace.');
   const stop=async()=>{

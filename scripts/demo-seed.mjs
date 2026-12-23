@@ -1,3 +1,4 @@
+import {sites,fleetCase,buildFleet} from './demo-fleet.mjs';
 import {portfolioCase,portfolioCustomer,designHistory,portfolioSummary} from './demo-portfolio.mjs';
 import {createHash} from 'node:crypto';
 import {mkdir,mkdtemp,realpath,rm,writeFile} from 'node:fs/promises';
@@ -27,7 +28,7 @@ export function options(args){
   for(let i=0;i<args.length;i+=2){
     const flag=args[i],value=args[i+1];
     if(!['--seed','--count','--scenario'].includes(flag)||!value||value.startsWith('--')||Object.hasOwn(values,flag.slice(2)))
-      throw Error('Use --seed NAME --count 1..50 --scenario basic|portfolio');
+      throw Error('Use --seed NAME --count 1..50 --scenario basic|portfolio|fleet');
     values[flag.slice(2)]=value;
   }
   if(values.count!==undefined){
@@ -38,12 +39,15 @@ export function options(args){
 }
 
 export async function generateDemo({seed='workshop-01',count=12,scenario='basic'}={}){
-  if(!['basic','portfolio'].includes(scenario))throw Error('Choose basic or portfolio');
+  if(!['basic','portfolio','fleet'].includes(scenario))throw Error('Choose basic, portfolio or fleet');
   if(typeof seed!=='string'||!/^[a-zA-Z0-9_-]{1,48}$/.test(seed))throw Error('Use a short alphanumeric seed with optional dash or underscore');
   if(!Number.isInteger(count)||count<1||count>50)throw Error('Choose 1 to 50 jobs');
   const files=new Map(),links=[],accounts=[];
   const put=(name,value)=>files.set(name,text(value));
-  const capacities=validateWorkshopCapacity(workshops.map((name,i)=>({name,sheetsPerDay:i?5:1})));
+  const fleet=scenario==='fleet',fleetJobs=[];
+  const capacities=validateWorkshopCapacity(fleet?
+    sites.map((name,i)=>({name,sheetsPerDay:4+i%5})):
+    workshops.map((name,i)=>({name,sheetsPerDay:i?5:1})));
   put('workshop-capacity.json',{version:1,revision:1,workshops:capacities});
   for(let i=0;i<count;i++){
     const digest=key=>hash(JSON.stringify([seed,i,key]));
@@ -52,8 +56,9 @@ export async function generateDemo({seed='workshop-01',count=12,scenario='basic'
       const s=digest(key);
       return [s.slice(0,8),s.slice(8,12),'4'+s.slice(13,16),'8'+s.slice(17,20),s.slice(20,32)].join('-');
     };
+    const dispatch=fleet?fleetCase(i):null;
     const profile=scenario==='portfolio'?portfolioCase(i,number):null;
-    const tag='DEMO '+String(i+1).padStart(3,'0'),state=profile?.state??states[i%states.length];
+    const tag='DEMO '+String(i+1).padStart(3,'0'),state=dispatch?.state??profile?.state??states[i%states.length];
     const when=profile?.when??(minute=>new Date(Date.UTC(2026,10,1+number('day',25),9,minute)).toISOString());
     if(profile&&profile.visit===0){
       const {segment,material}=profile;
@@ -67,8 +72,8 @@ export async function generateDemo({seed='workshop-01',count=12,scenario='basic'
     const units=state==='blocked'?0:profile?.units??(1+number('units',3));
     const furniture=Array.from({length:units},(_,n)=>({
       id:'demo-'+n,type:'cabinet',name:tag+' unit '+(n+1),x:(n-(profile?(units-1)/2:1))*1.6,z:0,rotation:0,
-      ...(profile?{material:profile.material}:{}),
-      width:(65+number('width'+n,46))/100,height:(100+number('height'+n,91))/100,
+      ...(profile?{material:profile.material}:dispatch?.stock??{}),
+      width:(65+number('width'+n,dispatch?.stock.stockWidthMm===1050?31:46))/100,height:(100+number('height'+n,91))/100,
       depth:.5,thickness:.018,shelves:1+number('shelves'+n,4)}));
     const project=validateProject({...base,room:{...base.room,furniture}});
     put('projects/'+id('project')+'.json',{id:id('project'),updatedAt:when(1),project});
@@ -90,8 +95,8 @@ export async function generateDemo({seed='workshop-01',count=12,scenario='basic'
         });
         if(state!=='reviewed'){
           const route=state==='assigned'?['assigned']:state==='completed'?['assigned','in-production','completed']:['assigned',state];
-          revision.fulfilment={status:state,workshop:workshops[Math.floor(i/7)%2],
-            dueDate:profile?.dueDate??(state==='assigned'?'2026-12-22':'2026-12-24'),
+          revision.fulfilment={status:state,workshop:dispatch?.workshop??workshops[Math.floor(i/7)%2],
+            dueDate:dispatch?.dueDate??profile?.dueDate??(state==='assigned'?'2026-12-22':'2026-12-24'),
             events:route.map((status,n)=>({number:n+1,status,actor:'DEMO operator',note:marker,at:when(7+n)}))};
         }
       }
@@ -99,13 +104,17 @@ export async function generateDemo({seed='workshop-01',count=12,scenario='basic'
     const job={id:id('job'),name:tag+' workshop job',createdAt:when(2),updatedAt:when(10),revisions:[revision]};
     await validateJobBackup(JSON.parse(await exportJobBackup(job)));
     put('jobs/'+job.id+'.json',job);
+    if(fleet)fleetJobs.push(job);
     const quote=revision.quotes?.[0];
     const link={customer:customer.id,project:id('project'),job:job.id,quote:quote?.id??null,state};
     links.push(link);
     if(profile)accounts[profile.account].projects.push({...link,name:project.name,at:when(1),units,
       decision:quote?(quote.lifecycle?.status??'draft'):null,cents:quote?.costing.totalCents??null});
   }
+  const plan=fleet?buildFleet(fleetJobs):null;
+  if(plan)put('workshop-schedule.json',plan.schedule);
   const manifest={format:'terratec-synthetic',version:1,synthetic:true,seed,day,count,links,
+    ...(plan?{scenario,fleet:plan.snapshot}:{}),
     ...(accounts.length?{scenario,portfolios:portfolioSummary(accounts)}:{}),
     files:Object.fromEntries([...files].map(([path,bytes])=>[path,hash(bytes)]))};
   return {files,manifest};

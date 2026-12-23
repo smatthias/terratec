@@ -10,6 +10,38 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase III · Batch 3 of 10
+
+**Virtual workshop fleet.** Run the demo with its synthetic fleet scenario.
+
+    npm run demo -- --scenario fleet --seed workshop-01 --count 50
+
+Open **Virtual fleet** in the demo banner, then select **Only workshops
+with unfilled time** to inspect shortages. In the workspace, open **Workshop
+job records → Resource schedule** to inspect generated reservations. Choose
+23 or 24 December 2026 UTC for the planning date. The management dashboard
+measures sheet load by due date separately from these timed reservations.
+
+The fleet contains ten workshops, each with Compact, Standard and Wide
+virtual CNC machines and two operators. Early shifts run 07:00–15:00 UTC
+and late shifts 12:00–20:00 UTC. The generator matches stock dimensions
+and material to machines and checks operator qualifications. It processes
+active jobs in due-date order, selecting one machine and operator per job
+to minimize unfilled time, then preferring the earliest finish. It may split
+work across days. It does not book work beyond the due date.
+
+The initial snapshot compares the same demand with and without full-day
+maintenance, breakdowns and leave. Workload is a synthetic estimate of
+30 minutes per job plus 32 per sheet and 4 per panel. The separate comparison
+uses identical shifts, capabilities and priorities. The chosen plan and
+calendar closures are saved in the temporary resource schedule. Shift and
+capability checks apply to generation only. Manual schedule edits do not
+recompute the fleet snapshot. No physical machine readiness is implied.
+
+Use demo:seed with the same arguments for retained fixtures. The initial
+synthetic.json includes per-job results, unfilled minutes and resource
+profiles. The basic and portfolio scenarios remain separate.
+
 ## Phase III · Batch 2 of 10
 
 **Customer portfolios and project histories.** Start the optional scenario
@@ -76,7 +108,6 @@ the same initial records. Increasing the count preserves the previous cases.
 
 | Batch | Scope |
 |---|---|
-| 03 | Virtual workshop and machine fleets |
 | 04 | Manufacturing lifecycle simulation |
 | 05 | Commercial and financial simulation |
 | 06 | Failure injection and recovery |
