@@ -5,7 +5,7 @@ import {ref,computed,watch,onBeforeUnmount} from 'vue';
 import RevisionReview from './RevisionReview.vue';
 const reviewing=ref(false);
 import {versionAtTime,elementHistory,ELEMENT_KINDS} from '../shared/timeline.mjs';
-const props=defineProps({timeline:{type:Object,required:true},previewSeq:{type:Number,default:null},focus:{type:Object,default:null},busy:Boolean});
+const props=defineProps({project:String,timeline:{type:Object,required:true},previewSeq:{type:Number,default:null},focus:{type:Object,default:null},busy:Boolean});
 const emit=defineEmits(['preview','exit','restore','restore-element','close','minimize']);
 const MIN=60000,JUMPS=[['5 min ago',5*MIN],['15 min ago',15*MIN],['1 h ago',60*MIN],['3 h ago',180*MIN]];
 const now=ref(Date.now()),timer=setInterval(()=>{now.value=Date.now();},30000);
@@ -70,7 +70,7 @@ const scrub=value=>{note.value='';emit('preview',entries.value[Number(value)].se
       <button v-if="focus && focus.key !== elementKey && elements.some(e => e.key === focus.key)" @click="elementKey = focus.key">Only {{ focus.name }}</button>
     </div>
     <button v-if="entries.length>1" :aria-expanded="reviewing" @click="reviewing=!reviewing">Review revisions</button>
-    <RevisionReview v-if="reviewing && entries.length>1" :timeline="timeline" :from="shownSeq===head.seq?entries.at(-2).seq:shownSeq" :busy="busy"/>
+    <RevisionReview :project="project" v-if="reviewing && entries.length>1" :timeline="timeline" :from="shownSeq===head.seq?entries.at(-2).seq:shownSeq" :busy="busy"/>
     <ol class="timeline-list">
       <li v-for="row in rows" :key="row.seq" :class="{ shown: row.seq === shownSeq }">
         <button :aria-pressed="row.seq === shownSeq" :aria-label="'Version ' + row.seq + ' · ' + clock(row.at) + ' · ' + row.label" :disabled="busy" @click="emit('preview', row.seq)">

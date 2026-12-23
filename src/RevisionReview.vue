@@ -1,8 +1,9 @@
 <script setup>
-import {ref,watch,computed} from 'vue';
+import {ref,watch,computed,defineAsyncComponent} from 'vue';
 import {reviewPair,actions,localStatus,reviewText,mergeReview} from '../shared/revision-review.mjs';
 import {ELEMENT_KINDS} from '../shared/timeline.mjs';
-const props=defineProps(['timeline','from','busy']);
+const TeamReview=defineAsyncComponent(()=>import('./TeamReview.vue'));
+const props=defineProps(['project','timeline','from','busy']);
 const pair=ref(null),rows=ref([]),author=ref(''),note=ref(''),key=ref(''),action=ref(actions[0]),error=ref('');
 const target=ref(null);
 const end=computed(()=>target.value??props.timeline.entries.at(-1).seq);
@@ -52,14 +53,17 @@ const label=c=>ELEMENT_KINDS[c.kind]+' · '+c.name+' · '+c.action;
  <section aria-label="Revision review" class="review">
   <p v-if="error" role="alert">{{error}}</p>
   <template v-if="pair">
-   <label>Compare version {{from}} with<select v-model="target">
-    <option :value="null">Current version</option>
+   <label>Compare {{from}} with<select v-model="target">
+    <option :value="null">Current</option>
     <option v-for="e in timeline.entries.slice(0,-1).filter(e=>e.seq>from)" :value="e.seq" :key="e.seq">{{e.seq}} · {{e.label}}</option>
    </select></label>
    <strong>Version {{from}} → {{end}} · {{localStatus(rows)}}</strong>
-   <p>Select an older version in History to change the comparison. Feedback stays in this tab session. Export to keep it. Names are unverified. Only local decisions affect this design review.</p>
+   <p>Export before closing this tab. Local names are unverified.</p>
    <ul><li v-for="c in pair.changes" :key="c.key">{{label(c)}}</li></ul>
-   <p v-if="!pair.changes.length">No net element changes</p>
+   <p v-if="!pair.changes.length">No changes</p>
+   <TeamReview v-if="project" :key="project" :project="project" :pair="pair" :from="from" :to="end" :busy="busy"/>
+   <p v-else>Save for team review.</p>
+   <strong>Local feedback</strong>
    <fieldset :disabled="busy">
     <label>Reviewer<input v-model="author" maxlength="60"></label>
     <label>Action<select v-model="action" @change="key=''"><option v-for="a in actions" :key="a">{{a}}</option></select></label>

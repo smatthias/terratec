@@ -292,7 +292,7 @@ const viewport = ref(null), busy = ref(false), metrics = ref(null), view = ref('
 // whole or one element at a time. Kept in this browser (IndexedDB) and, on
 // Save, on the server beside the project.
 const PREVIEW_MESSAGE='Viewing an earlier version · restore it or go back to now to edit';
-const timelineStore=createTimelineStore({onError:()=>{recoveryNotice.value='Version history could not be stored in this browser. Save the project to keep it on the server.';}});
+const timelineStore=createTimelineStore({onError:()=>{recoveryNotice.value='Local history unavailable. Save to keep history on the server.';}});
 const timeline=shallowRef(createTimeline(validateProject(project.value),{at:Date.now(),label:'New project'})),showTimeline=ref(false),historyMinimized=ref(false);
 // The History button opens and closes the panel; a minimised panel (its button waits in the taskbar) comes back instead.
 function toggleHistory() {if(showTimeline.value&&historyMinimized.value) {historyMinimized.value=false;return;}showTimeline.value=!showTimeline.value;historyMinimized.value=false;}
@@ -326,7 +326,7 @@ watch([project,dragging],()=>{
 function previewVersion(seq) {
   if(busy.value || dragging.value) return;
   if(seq===timeline.value.entries.at(-1).seq) {exitPreview();return;}
-  if(!previewing.value && !currentState()) {message.value='Correct the current project before viewing earlier versions';return;}
+  if(!previewing.value && !currentState()) {message.value='Fix project errors before previewing history';return;}
   try {
     const state=restorable(stateAt(timeline.value,seq));
     cancelDrag();stopPlacementModes();exitInspection();previewSeq.value=seq;project.value=state;
@@ -1195,7 +1195,7 @@ onBeforeUnmount(() => {
       <template #inspector><FurnitureInspector v-if="inspectedItem" :item="inspectedItem" :designs="project.furnitureDesigns ?? []" :clearance="selectedClearance" @rotate="rotateSelection" @zoom="frameInspected" @exit="exitInspection"/></template>
     </BenchDesk></div>
     <KeepAlive><DesignerWorkspace v-if="perspective === 'designer'" :taskbar="taskbarEl" :designs="project.furnitureDesigns ?? []" :apply-designs="applyDesigns" :place-design="placeDesign" :placed-design-ids="(project.rooms ?? [{room:project.room}]).flatMap(entry=>entry.room.furniture.filter(item=>item.type==='design').map(item=>item.designId))" :focus-design-id="focusDesignId" :cabinet="selectedFurniture ?? null" :workspace-key="draftKey+':'+restoreCount" :project-bytes="projectBytes" :max-bytes="MAX_PROJECT_BYTES" @message="message = $event" @active="designerActiveId = $event"/></KeepAlive>
-    <TimelinePanel v-if="showTimeline" v-show="!historyMinimized" :timeline="timeline" :preview-seq="previewSeq" :focus="timelineFocus" :busy="busy || dragging" @preview="previewVersion" @exit="exitPreview" @restore="restoreVersion" @restore-element="restoreElement" @close="exitPreview(); showTimeline = false; historyMinimized = false" @minimize="historyMinimized = true"/>
+    <TimelinePanel :project="activeProjectId" v-if="showTimeline" v-show="!historyMinimized" :timeline="timeline" :preview-seq="previewSeq" :focus="timelineFocus" :busy="busy || dragging" @preview="previewVersion" @exit="exitPreview" @restore="restoreVersion" @restore-element="restoreElement" @close="exitPreview(); showTimeline = false; historyMinimized = false" @minimize="historyMinimized = true"/>
     <footer class="taskbar"><div ref="taskbarEl" class="taskbar-apps"></div><button v-if="showTimeline" class="task-window" :class="{top:!historyMinimized,minimized:historyMinimized}" :aria-pressed="!historyMinimized" aria-label="Window Version history" :title="historyMinimized ? 'Show Version history' : 'Minimise Version history'" @click="historyMinimized = !historyMinimized">Version history</button><p class="taskbar-message" role="status" aria-live="polite" :title="busy ? 'Working…' : message">{{ busy ? 'Working…' : message }}</p><span class="version">FOUNDATION 01 · METRES</span></footer>
   </div>
 </template>

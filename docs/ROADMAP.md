@@ -10,6 +10,36 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase II · Batch 12
+
+**M12 — Shared project reviews.** Save a project with two or more versions.
+Open **History → Review revisions → Shared project review**, enter the
+project review token and refresh. Reviewers on the same server can exchange
+feedback on matching saved versions. Refresh manually for updates. A stale
+post requires refresh and resubmission. Local and imported feedback remain
+separate. Team approval has no release authority.
+
+The server disables team reviews by default. For each person and project,
+generate a unique random token and its digest on a trusted machine with
+
+    node --input-type=module -e "import {randomBytes,createHash} from 'node:crypto'; const t=randomBytes(32).toString('hex'); console.log(t,createHash('sha256').update(t).digest('hex'))"
+
+Keep the first value private and deliver it to the reviewer securely. Set
+TERRATEC_REVIEWERS on the server to a JSON array with one object per token.
+Replace the example placeholders with the saved project UUID and second value.
+
+    [{"project":"PROJECT_UUID","author":"Alex","role":"reviewer","sha256":"TOKEN_DIGEST"}]
+
+Use viewer for read access, commenter for comments, or reviewer for comments,
+change requests and approvals. Use a unique name per project. Remove a grant
+and restart to revoke it. Run one server writer per data directory. Back up
+the reviews directory alongside project history. Each comparison allows
+200 entries and 512 KiB. Records remain on disk when history is compacted.
+
+Use HTTPS or localhost. This feature controls review access only. Existing
+project, history and workshop APIs require a trusted environment. Keep the
+whole service behind access controls. No public hosting is configured here.
+
 ## Phase II · Batch 11
 
 **M11 — Revision review and feedback.** With at least two recorded versions,
