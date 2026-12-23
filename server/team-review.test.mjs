@@ -36,7 +36,7 @@ async function setup(t){
     method:'POST',headers:{Authorization:'Bearer '+keys[role],'Content-Type':'application/json'},
     body:JSON.stringify({from:1,to:2,id,action:'Read',expected:0,key:'',note:'',...fields})
   });
-  return {send,restart,members};
+  return {send,restart,members,projects,project,timeline,b};
 }
 test('team access is disabled by default, project bound and role checked',async t=>{
   const {send,restart,members}=await setup(t);
@@ -68,4 +68,30 @@ test('concurrent submissions cannot silently overwrite one another',async t=>{
   assert.deepEqual(replies.map(r=>r.status).sort(),[200,409]);
   assert.equal((await (await send('viewer')).json()).rows.length,1);
   assert.equal((await send('reviewer',{note:'x'.repeat(9000)})).status,413);
+});
+test('poll cursor detects feedback, role and saved activity changes without sending design data',async t=>{
+  const {send,project,projects,timeline,b}=await setup(t);
+  const read=async(cursor,role='viewer')=>(await send(role,{cursor})).json();
+  const first=await read();
+  assert.deepEqual(first.activity.map(v=>v.seq),[2,1]);
+  assert.deepEqual(await read(first.cursor),{unchanged:true,cursor:first.cursor});
+  assert.equal((await read(first.cursor,'commenter')).role,'commenter');
+  await send('reviewer',{action:'Comment',note:'Review this'});
+  const next=await read(first.cursor);
+  assert.notEqual(next.cursor,first.cursor);
+  assert.equal(next.rows[0].note,'Review this');
+  let state=b,history=timeline;
+  for(let i=1;i<=25;i++){
+    const after={...state,name:'New '+i};
+    history=appendVersion(history,state,after,{at:5000+i*5000});
+    state=after;
+  }
+  await projects.saveTimeline(project,history);
+  const latest=await read(next.cursor);
+  assert.equal(latest.activity.length,20);
+  assert.equal(latest.activity[0].seq,27);
+  assert.deepEqual(Object.keys(latest.activity[0]).sort(),['at','count','label','seq']);
+  assert.deepEqual(latest.rows,next.rows);
+  assert.equal((await send('unknown',{cursor:latest.cursor})).status,403);
+  assert.equal((await send('viewer',{id:'wrong',cursor:latest.cursor})).status,409);
 });

@@ -27,7 +27,7 @@ assert.ok(designerBytes<=85000,'Furniture designer exceeds 85 kB budget');
 const teamKey='src/TeamReview.vue',team=manifest[teamKey];
 assert.ok(team?.isDynamicEntry&&!initial.has(teamKey),'Team reviews must stay lazy');
 const teamBytes=chunks.find(c=>c.file===team.file).bytes;
-assert.ok(teamBytes<=4000,'Team reviews exceed 4 kB budget');
+assert.ok(teamBytes<=6000,'Team reviews exceed 6 kB budget');
 const historyKey='src/TimelinePanel.vue',historyPanel=manifest[historyKey];
 assert.ok(historyPanel?.isDynamicEntry&&!initial.has(historyKey),historyKey+' must stay lazy');
 const historyBytes=chunks.find(c=>c.file===historyPanel.file).bytes;
@@ -81,7 +81,7 @@ assert.ok(!Object.values(manifest).some(chunk=>chunk.imports?.includes(generator
 const generatorBytes=chunks.find(c=>c.file===generator.file).bytes;
 assert.ok(generatorBytes<=12500,'Cabinet generator exceeds 12.5 kB lazy budget');
 let cabinetToolsBytes=0;
-for(const [key,limit] of [['src/CabinetBays.vue',3500],['src/CabinetAssembly.vue',8500],['src/CabinetDetails.vue',8500],['src/CabinetStudio.vue',8500],['src/FrontWorkshop.vue',10000],['src/CabinetRun.vue',11000],['src/WorkshopTwin.vue',12000],['src/Procurement.vue',13000],['src/CabinetAdvisor.vue',9500]]){
+for(const [key,limit] of [['src/CabinetBays.vue',3500],['src/CabinetAssembly.vue',8500],['src/CabinetDetails.vue',6500],['src/CabinetStudio.vue',8500],['src/FrontWorkshop.vue',10000],['src/CabinetRun.vue',11000],['src/WorkshopTwin.vue',12000],['src/Procurement.vue',13000],['src/CabinetAdvisor.vue',9500]]){
   const tool=manifest[key];
   assert.ok(tool?.isDynamicEntry&&!initial.has(key)&&!Object.values(manifest).some(c=>c.imports?.includes(key)),key+' must stay lazy');
   const bytes=chunks.find(c=>c.file===tool.file).bytes;

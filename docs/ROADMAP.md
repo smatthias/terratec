@@ -10,12 +10,29 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase II · Batch 13
+
+**M13 — Automatic review updates and project activity.** Open a shared
+review and select **Refresh team review** once to connect. The expanded
+panel checks every 15 seconds while visible and idle. Uncheck auto-refresh
+to use manual updates. Disconnect clears the token and the current draft.
+The server rechecks project access and revision identity on each poll and
+returns a short unchanged response when the comparison and activity match.
+
+**Recent project activity** lists the latest 20 saved timeline entries,
+newest first. Team feedback belongs to the selected pair. Incoming feedback
+and saved history changes display an in-app notice. Check the changes and
+select **Mark updates read** before posting. Updates preserve unsent text
+on the same pair. A conflicting post requires another successful read.
+Changing comparisons starts a new draft. There are no external notifications
+or automatic edits to the project. Open the saved project to load new geometry.
+
 ## Phase II · Batch 12
 
 **M12 — Shared project reviews.** Save a project with two or more versions.
 Open **History → Review revisions → Shared project review**, enter the
 project review token and refresh. Reviewers on the same server can exchange
-feedback on matching saved versions. Refresh manually for updates. A stale
+feedback on matching saved versions. Batch 13 adds automatic updates. A stale
 post requires refresh and resubmission. Local and imported feedback remain
 separate. Team approval has no release authority.
 

@@ -60,7 +60,11 @@ export function teamReview(dataDir,projects,config){
         try{await writeFile(tmp,text,{mode:0o600,flag:'wx'});await rename(tmp,file);}
         finally{await rm(tmp,{force:true});}
       }
-      return {author,role,rows,status:localStatus(rows).replace('Approved locally','Approved by team reviewer')};
+      const activity=timeline.entries.slice(-20).reverse().map(({seq,at,label,changes})=>
+        ({seq,at,label:label.slice(0,120),count:changes.length}));
+      const cursor=createHash('sha256').update(JSON.stringify([id,author,role,activity,rows])).digest('hex');
+      if(action==='Read'&&input.cursor===cursor)return {cursor,unchanged:true};
+      return {author,role,rows,activity,cursor,status:localStatus(rows).replace('Approved locally','Approved by team reviewer')};
     });
     tail=run.catch(()=>{});
     return run;
