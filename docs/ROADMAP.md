@@ -10,6 +10,53 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase III · Batch 1 of 10
+
+**Synthetic data generator.** After installing dependencies and building the
+native core, run the following command from the source checkout.
+
+    npm run demo -- --seed workshop-01 --count 12
+
+The launcher builds the UI, starts a loopback server on an available port and
+prints its URL. Open a DEMO project in Saved projects or go to Workshop job
+records → Production dashboard → Management dashboard. Use 2026-12-23 as
+the planning date. The default sample has 12 customers, 12 room projects,
+12 jobs, 11 quotes and two workshop capacities. An empty room deliberately
+blocks one job. Some quotes are marked accepted for simulation. There are
+no orders, actual payments or provider calls in the generated dataset.
+
+This server uses a fresh temporary data directory, a separate copy of the
+web build and no team review credentials. Ctrl+C or SIGTERM removes its
+workspace. Browser storage and downloaded files can remain. Use a separate
+browser profile for demonstrations. Do not copy demo records into a live
+workspace or use them for production, physical machining or release evidence.
+
+For a retained fixture instead, use the following command.
+
+    npm run demo:seed -- --seed workshop-01 --count 12
+
+The command prints the temporary root. Its data folder is ready for local
+tests. The sibling synthetic.json contains the seed, reference date, linked
+IDs and initial SHA-256 file digests. Retained fixtures are subject to OS
+temporary-file cleanup. Remove the generated root when finished. No output
+directory override is supported. Use 1–50 jobs and a seed of 1–48 letters,
+digits, underscores or hyphens. The same seed and source revision reproduce
+the same initial records. Increasing the count preserves the previous cases.
+
+### Planned Phase III batches
+
+| Batch | Scope |
+|---|---|
+| 02 | Customer portfolios and multi-project histories |
+| 03 | Virtual workshop and machine fleets |
+| 04 | Manufacturing lifecycle simulation |
+| 05 | Commercial and financial simulation |
+| 06 | Failure injection and recovery |
+| 07 | End-to-end business scenarios |
+| 08 | Performance and scale tests |
+| 09 | Interactive demonstration controls |
+| 10 | Validation and evidence dashboard |
+
 ## Phase II · Batch 15
 
 **M15 — Workshop integration and regression coverage.** The management
