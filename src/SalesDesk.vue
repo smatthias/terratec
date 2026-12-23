@@ -82,7 +82,7 @@ function print(){
       <p>Ordered {{ money(group.billed,group.currency) }} · Paid {{ money(group.paid,group.currency) }}</p>
       <b>Outstanding {{ money(group.balance,group.currency) }}</b>
     </article>
-    <label>Quote history<select v-model="choice">
+    <label>Quote history<select aria-label="Quote history" v-model="choice">
       <option value="">Select a quote</option>
       <option v-for="q in history" :key="quoteKey(q)" :value="quoteKey(q)">{{ describe(q) }}{{ q.restored?' · restored':'' }}{{ q.order?' · ordered':'' }}</option>
     </select></label>
