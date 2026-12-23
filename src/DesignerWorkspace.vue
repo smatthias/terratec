@@ -131,7 +131,13 @@ function deleteActive() {
   if(placedCount.value) {say(`“${name}” has ${placedCount.value} placement${placedCount.value===1?'':'s'} across the project; remove all placements before deleting the design`);return;}
   if(replaceDesigns(props.designs.filter(d=>d.id!==activeId.value),'Design “'+name+'” deleted')) activeId.value=props.designs[0]?.id??null;
 }
-function rename(event) {run(d=>D.renameDesign(d,event.target.value),'Design renamed');}
+// Keep typing local until change. Layout redraws must not restore the last saved value.
+const nameDraft=ref(null);
+watch([activeId,formKey,()=>props.workspaceKey],()=>nameDraft.value=null);
+function rename(event) {
+  run(d=>D.renameDesign(d,event.target.value),'Design renamed');
+  nameDraft.value=null;
+}
 
 // ---- Part, feature and layer commands
 // Adds a piece from the library; the new piece is selected for editing.
@@ -449,7 +455,7 @@ onBeforeUnmount(()=>{
         <CabinetGenerator v-if="generatorOpen" :key="workspaceKey" @create="addDesign($event,'Cabinet design created',true)"/>
         <button :disabled="!cabinet" :title="cabinet?'Convert '+cabinet.name:'Select a cabinet in the room first'" @click="fromCabinet">Design from selected cabinet</button>
         <template v-if="design">
-          <label>Design name<input :key="formKey+design.id" :value="design.name" maxlength="60" @change="rename"></label>
+          <label>Design name<input :key="formKey+design.id" :value="nameDraft??design.name" @input="nameDraft=$event.target.value" maxlength="60" @change="rename"></label>
           <button v-if="placeDesign" class="place-design" :disabled="!design.parts.length" title="Add this design to the room as furniture at the nearest free spot" @click="placeActive">Place in room{{ placedCount?' ('+placedCount+' in project)':'' }}</button>
           <p v-if="placedCount" class="hint">Design edits update every placement across all rooms. An edit is rejected if any placement no longer fits.</p>
           <div class="design-row"><button @click="duplicateActive">Duplicate design</button>
