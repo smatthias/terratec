@@ -10,11 +10,32 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase II · Batch 15
+
+**M15 — Workshop integration and regression coverage.** The management
+dashboard updates after the job register reloads or a sale, payment, cost
+entry or capacity change is saved in this workspace. Changes within 120 ms
+share a refresh. Requests time out after 15 seconds. Use **Refresh overview**
+for changes from other workspaces.
+
+Combine **Search overview** with **Job focus** to narrow the list by job
+name, ID or workshop. Clear both filters in one step. Search runs locally.
+Totals and **Export overview JSON** always cover all original jobs.
+Opening a row loads the latest saved job. During refresh or after a failure,
+the last same-date snapshot remains visible with opening and export disabled.
+Changing the date clears the old snapshot immediately.
+
+The production browser regression follows an order through actual costs,
+automatic dashboard updates, filtered export and reopening the job. The
+refresh tests cover overlapping requests, cancellation and retry. This
+completes the 15 Phase II feature batches. Release evidence is tracked
+independently by the 18-package finish plan.
+
 ## Phase II · Batch 14
 
 **M14 — Management dashboard.** In **Workshop job records → Production
 dashboard → Management dashboard**, choose the UTC planning date above
-the overview. Use **Refresh overview** after changing capacities or orders.
+the overview. Use **Refresh overview** to reload changes from other workspaces.
 Filter the job list for approvals, overdue work or issues and select a job
 to open its record. Totals and the JSON export cover all original jobs.
 Restored copies are counted separately and excluded.

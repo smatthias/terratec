@@ -1,10 +1,11 @@
 <script setup>
 import QuoteRegister from './QuoteRegister.vue';
 import JobQuotes from './JobQuotes.vue';
-import {ref,computed,onMounted,watch,defineAsyncComponent} from 'vue';
+import {provide,ref,computed,onMounted,watch,defineAsyncComponent} from 'vue';
 import {exportJobBackup,MAX_JOB_BACKUP_BYTES} from '../shared/job-backup.mjs';
 import {filterJobs,jobRollup} from '../shared/job-register.mjs';
 import {verifyJobManifest} from '../shared/job-manifest.mjs';
+provide('overviewRevision',ref(0));
 const ProductionBoard=defineAsyncComponent(()=>import('./ProductionBoard.vue'));
 const productionOpen=ref(false);
 const WorkshopCapacity=defineAsyncComponent(()=>import('./WorkshopCapacity.vue'));

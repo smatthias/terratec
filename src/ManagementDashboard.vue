@@ -1,9 +1,12 @@
 <script setup>
-import {computed,ref,watch} from 'vue';
+import {useOverview} from './overview-refresh.js';
+import {computed,ref,inject} from 'vue';
 const props=defineProps({day:String,jobs:Array,busy:Boolean});
 defineEmits(['open']);
-const report=ref(null),error=ref(''),filter=ref('All jobs'),refresh=ref(0);
+const {report,error,loading,refresh}=useOverview(props,inject('overviewRevision',ref(0)));
+const filter=ref('All jobs'),query=ref('');
 const rows=computed(()=>report.value.rows.filter(r=>{
+  if(![r.name,r.workshop,r.id].join(' ').toLowerCase().includes(query.value.trim().toLowerCase()))return false;
   switch(filter.value){
     case 'Needs attention':return r.issues.length;
     case 'Approvals':return r.sent||r.state==='planned';
@@ -11,19 +14,12 @@ const rows=computed(()=>report.value.rows.filter(r=>{
     default:return true;
   }
 }));
-watch([()=>props.day,()=>props.jobs,refresh],async([day],_,cleanup)=>{
-  report.value=null;error.value='';
-  if(!day){error.value='Choose a planning date';return;}
-  const controller=new AbortController();
-  cleanup(()=>controller.abort());
-  try{
-    const response=await fetch('/api/management?day='+encodeURIComponent(day),{signal:controller.signal});
-    if(!response.ok)throw Error();
-    const data=await response.json();
-    if(!controller.signal.aborted)report.value=data;
-  }catch{if(!controller.signal.aborted)error.value='Management data unavailable. Try refreshing.';}
-},{immediate:true});
-const money=(n,c)=>n===null?'Unavailable':new Intl.NumberFormat('en',{style:'currency',currency:c}).format(n/100);
+const formats=new Map();
+function money(n,c){
+  if(n===null)return 'Unavailable';
+  if(!formats.has(c))formats.set(c,new Intl.NumberFormat('en',{style:'currency',currency:c}));
+  return formats.get(c).format(n/100);
+}
 function download(){
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([JSON.stringify(report.value,null,2)],{type:'application/json'}));
@@ -33,11 +29,11 @@ function download(){
 <template>
  <section aria-label="Management dashboard" class="overview">
   <h4>Management dashboard</h4>
-  <button type="button" @click="refresh++">Refresh overview</button>
+  <button type="button" :disabled="loading" @click="refresh">Refresh overview</button>
   <p v-if="error" role="alert">{{error}}</p>
-  <p v-else-if="!report" role="status">Loading management data…</p>
-  <template v-else>
-   <button type="button" @click="download">Export overview JSON</button>
+  <p v-if="loading" role="status">Loading management data…</p>
+  <template v-if="report">
+   <button type="button" :disabled="loading||!!error" @click="download">Export overview JSON</button>
    <p>{{report.at}} · {{report.rows.length}} original jobs · {{report.excluded}} restored copies excluded</p>
    <div class="cards">
     <article v-for="(n,k) in {'Need attention':report.attention,'Overdue':report.overdue,'Workshop reviews':report.reviews,'Sent quotes awaiting reply':report.sent}" :key="k">
@@ -45,9 +41,11 @@ function download(){
     </article>
    </div>
    <h5>Project health by latest job revision</h5>
-   <label>Job focus<select v-model="filter"><option>All jobs</option><option>Needs attention</option><option>Approvals</option><option>Overdue</option></select></label>
-   <p v-if="!rows.length">No matching jobs</p>
-   <button type="button" class="job" v-for="j in rows" :key="j.id" :disabled="busy" @click="$emit('open',j.id)">
+   <label>Search overview<input type="search" v-model="query" placeholder="Job, ID or workshop"></label>
+   <label>Job focus<select aria-label="Job focus" v-model="filter"><option>All jobs</option><option>Needs attention</option><option>Approvals</option><option>Overdue</option></select></label>
+   <button type="button" @click="query='';filter='All jobs'">Clear overview filters</button>
+   <p role="status">{{rows.length}} of {{report.rows.length}} jobs · totals and export cover all jobs</p>
+   <button type="button" class="job" v-for="j in rows" :key="j.id" :disabled="busy||loading||!!error" @click="$emit('open',j.id)">
     <b>{{j.name}} · r{{j.revision}} · {{j.state}}</b>
     <span>{{j.workshop}} {{j.dueDate}}</span>
     <span v-for="p in j.profits" :key="p.currency">All revisions · estimated profit {{money(p.estimatedProfit,p.currency)}} · fully costed profit {{money(p.actualProfit,p.currency)}}</span>

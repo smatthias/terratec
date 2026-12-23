@@ -978,6 +978,12 @@ assert.deepEqual(await snapshot(),before);
     await option.waitFor({state:'attached'});
     await history.selectOption(await option.getAttribute('value'));
     await sales.getByText(/Fixture-1/).waitFor();
+    // Phase II handoff from sales to management and back to the saved job.
+    const boardToggle=page.getByRole('button',{name:'Production dashboard',exact:true});
+    await boardToggle.click();
+    await page.getByRole('button',{name:'Management dashboard',exact:true}).click();
+    const overview=page.getByRole('region',{name:'Management dashboard',exact:true});
+    await overview.getByText(/0\/1 costed/).waitFor();
     await sales.getByText('Profitability and actual costs',{exact:true}).click();
     for(const [label,value] of [['Materials and edging','50'],['Hardware','4.50'],['Other costs','0.50'],
       ['Labour minutes','90'],['Labour per hour','40'],['Machine minutes','30'],['Machine per hour','50'],
@@ -989,6 +995,24 @@ assert.deepEqual(await snapshot(),before);
     assert.equal(record.cost,14000);
     assert.equal(record.paid,125);
     assert.equal(record.target,17500);
+    await overview.getByText(/1\/1 costed/).waitFor();
+    const search=overview.getByLabel('Search overview',{exact:true});
+    await search.fill('no-matching-workshop-xyz');
+    await overview.getByText(/0 of 1 jobs/).waitFor();
+    const snapshot=JSON.parse(await downloadText(overview,'Export overview JSON'));
+    assert.equal(snapshot.rows.length,1);
+    assert.equal(snapshot.rows[0].id,record.jobId);
+    assert.equal(snapshot.finance[0].actualProfit,record.net-record.cost);
+    assert.equal(snapshot.finance[0].paid,record.paid);
+    assert.doesNotMatch(JSON.stringify(snapshot),/Internal log|customer@example/);
+    await overview.getByRole('button',{name:'Clear overview filters'}).click();
+    await overview.getByLabel('Job focus',{exact:true}).selectOption({label:'Approvals'});
+    await search.fill('WORKSHOP TEST');
+    await overview.getByRole('button',{name:/Workshop test.*planned/i}).click();
+    await page.getByTestId('job-record-message').filter({hasText:'Workshop job opened'}).waitFor();
+    assert.equal(await page.getByLabel('Workshop job',{exact:true}).inputValue(),record.jobId);
+    await boardToggle.click();
+    await overview.waitFor({state:'hidden'});
     assert.match(await downloadText(sales,'Export order costs CSV'),/machineRateCentsPerHour/);
     assert.doesNotMatch(await downloadText(sales,'Export customer quotation'),/Internal log|machineRate/);
     await toggle.click();

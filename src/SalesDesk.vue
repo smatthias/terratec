@@ -1,8 +1,9 @@
 <script setup>
-import {ref,computed,watch,defineAsyncComponent} from 'vue';
+import {inject,ref,computed,watch,defineAsyncComponent} from 'vue';
 import {compareQuotes,quoteKey,customerKey,decimalUnits,salesTotals,customerSummary,money,customerQuote} from '../shared/sales.mjs';
 
 const ProfitPanel=defineAsyncComponent(()=>import('./ProfitPanel.vue'));
+const overview=inject('overviewRevision',ref(0));
 const props=defineProps({refreshKey:Number,busy:Boolean});
 defineEmits(['open']);
 const rows=ref([]),waiting=ref(false),message=ref(''),customer=ref(''),choice=ref(''),compare=ref('');
@@ -40,6 +41,7 @@ async function request(body){
     const result=await response.json();
     if(!response.ok)throw Error(result.error);
     rows.value=result;
+    if(body)overview.value++;
     if(body?.action==='costs')message.value='Actual costs saved.';
     else if(body){reset();message.value=body.action==='convert'?'Order created locally.':'Payment recorded locally.';}
   }catch(e){message.value=e.message;if(!body)rows.value=[];}
