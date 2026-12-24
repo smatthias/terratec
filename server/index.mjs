@@ -1,3 +1,5 @@
+import {validWorkshopDate} from '../shared/workshop-calendar.mjs';
+import {teamReview} from './team-review.mjs';
 import {previewWorkshopSchedule} from '../shared/workshop-schedule.mjs';
 import {workshopScheduleStore} from './workshop-schedule-store.mjs';
 import {MAX_BILLING_BACKUP_BYTES} from '../shared/billing-store-backup.mjs';
@@ -21,9 +23,10 @@ import { validateProject } from './project.mjs';
 
 const run = promisify(execFile);
 const root = fileURLToPath(new URL('../', import.meta.url));
-export function makeServer({ dataDir = resolve(root, 'data'), corePath = resolve(root, 'build/terratec-core'), staticDir }  = {}) {
+export function makeServer({ reviewers=process.env.TERRATEC_REVIEWERS, dataDir = resolve(root, 'data'), corePath = resolve(root, 'build/terratec-core'), staticDir }  = {}) {
   const capacity=workshopCapacityStore(dataDir),billing=billingReferenceStore(dataDir);
   const projects=projectStore(dataDir),jobs=jobStore(dataDir),customers=customerStore(dataDir);
+  const reviews=teamReview(dataDir,projects,reviewers);
   const schedule = workshopScheduleStore(dataDir);
   const allocations=workshopAllocationStore(dataDir,async()=>({jobs:await jobs.list(),capacity:await capacity.read()}));
   return createServer(async (req, res) => {
@@ -108,6 +111,31 @@ export function makeServer({ dataDir = resolve(root, 'data'), corePath = resolve
           return res.end(req.method === 'HEAD' ? undefined : body);
         } catch (error) { if (error.code === 'ENOENT' || error.code === 'EISDIR') return send(404,{error:'File not found'}); throw error; }
       }
+      if(path==='/api/management'){
+        if(req.method!=='GET')return send(405,{error:'Method not allowed'});
+        const day=new URL(req.url,'http://localhost').searchParams.get('day');
+        if(!validWorkshopDate(day))return send(400,{error:'Choose a valid planning date'});
+        let settings;
+        try{settings=(await capacity.read()).workshops;}
+        catch(error){if(error.status!==422)throw error;settings=null;}
+        return send(200,await jobs.management(day,settings));
+      }
+      if(path==='/api/sales'){
+        if(req.method==='GET')return send(200,await jobs.sales());
+        if(req.method!=='POST')return send(405,{error:'Method not allowed'});
+        if(req.headers['content-type']?.split(';')[0].trim().toLowerCase()!=='application/json')
+          return send(415,{error:'Use application/json'});
+        const chunks=[];let size=0;
+        for await(const chunk of req){
+          size+=chunk.length;
+          if(size>4096)return tooLarge('Sales request exceeds 4 KiB');
+          chunks.push(chunk);
+        }
+        let input;
+        try{input=JSON.parse(Buffer.concat(chunks).toString('utf8'));}
+        catch{return send(400,{error:'Invalid sales JSON'});}
+        return send(200,await jobs.sales(input));
+      }
       if(path==='/api/quotes'&&req.method==='GET')return send(200,await jobs.quotes());
       const customerRestore=path==='/api/customers/restore';
       const customerMatch=path.match(/^\/api\/customers\/([^/]+)$/);
@@ -120,7 +148,7 @@ export function makeServer({ dataDir = resolve(root, 'data'), corePath = resolve
         return send(customerRestore?201:customerMatch?200:201,customerRestore?await customers.restore(input):await customers.save(input,customerMatch?.[1]));
       }
       const restoring=path==='/api/jobs/restore';
-      const jobMatch=path.match(/^\/api\/jobs\/([^/]+)(?:\/(revisions|review|fulfilment|quotes|quote-status))?$/);
+      const jobMatch=path.match(/^\/api\/jobs\/([^/]+)(?:\/(revisions|review|fulfilment|quality|quotes|quote-status))?$/);
       if(path==='/api/jobs'||jobMatch){
         if(req.method==='GET'&&path==='/api/jobs')return send(200,await jobs.list());
         if(req.method==='GET'&&jobMatch&&!jobMatch[2]&&!restoring)return send(200,await jobs.read(jobMatch[1]));
@@ -129,8 +157,24 @@ export function makeServer({ dataDir = resolve(root, 'data'), corePath = resolve
         const chunks=[];let size=0;
         for await(const chunk of req){size+=chunk.length;if(size>(restoring?MAX_JOB_BACKUP_BYTES:131072))return tooLarge(restoring?'Job backup exceeds 16 MiB':'Job request exceeds 128 KiB');chunks.push(chunk);}
         let input;try{input=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{return send(400,{error:'Invalid job JSON'});}
-        const record=restoring?await jobs.restore(input):path==='/api/jobs'?await jobs.create(input):jobMatch[2]==='revisions'?await jobs.revise(jobMatch[1],input):jobMatch[2]==='review'?await jobs.review(jobMatch[1],input):jobMatch[2]==='quotes'?await jobs.quote(jobMatch[1],input):jobMatch[2]==='quote-status'?await jobs.quoteStatus(jobMatch[1],input):await jobs.fulfil(jobMatch[1],input);
+        const record=restoring?await jobs.restore(input):path==='/api/jobs'?await jobs.create(input):jobMatch[2]==='revisions'?await jobs.revise(jobMatch[1],input):jobMatch[2]==='review'?await jobs.review(jobMatch[1],input):jobMatch[2]==='quality'?await jobs.quality(jobMatch[1],input):jobMatch[2]==='quotes'?await jobs.quote(jobMatch[1],input):jobMatch[2]==='quote-status'?await jobs.quoteStatus(jobMatch[1],input):await jobs.fulfil(jobMatch[1],input);
         return send(path==='/api/jobs'||restoring?201:200,record);
+      }
+      const reviewMatch=path.match(/^\/api\/projects\/([^/]+)\/reviews$/);
+      if(reviewMatch){
+        if(req.method!=='POST')return send(405,{error:'Method not allowed'});
+        if(req.headers['content-type']?.split(';')[0].trim().toLowerCase()!=='application/json')return send(415,{error:'Use application/json'});
+        const chunks=[];
+        let size=0;
+        for await(const chunk of req){
+          size+=chunk.length;
+          if(size>8192)return tooLarge('Review request exceeds 8 KiB');
+          chunks.push(chunk);
+        }
+        let input;
+        try{input=JSON.parse(Buffer.concat(chunks).toString('utf8'));}
+        catch{return send(400,{error:'Invalid review JSON'});}
+        return send(200,await reviews(reviewMatch[1],req.headers.authorization,input));
       }
       const timelineMatch=path.match(/^\/api\/projects\/([^/]+)\/timeline$/);
       if(timelineMatch){

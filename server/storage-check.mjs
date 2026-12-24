@@ -1,3 +1,4 @@
+import {readOrders} from './sales-store.mjs';
 import {workshopScheduleStore} from './workshop-schedule-store.mjs';
 import {billingReferenceStore} from './billing-reference-store.mjs';
 import {workshopAllocationStore} from './workshop-allocation-store.mjs';
@@ -46,6 +47,7 @@ export async function checkStorage(dataDir){
   }
   try{await workshopCapacityStore(dataDir).read();}catch(error){issues.push({code:'CAPACITY_INVALID',collection:'workshop-capacity',message:storageError(error).message});}
   try{await workshopAllocationStore(dataDir).read();}catch(error){issues.push({code:'ALLOCATION_INVALID',collection:'workshop-allocation',message:storageError(error).message});}
+  try{await readOrders(dataDir);}catch(error){issues.push({code:'SALES_INVALID',collection:'sales-orders',message:storageError(error).message});}
   try{await billingReferenceStore(dataDir).read();}catch(error){issues.push({code:'BILLING_REFERENCE_INVALID',collection:'billing-reference',message:storageError(error).message});}
   return {status:issues.length?'attention':'ok',writable,counts,issues,scope:'Write/rename/delete probe and JSON readability; project schema and version-history validation. Not a full job/customer integrity audit.'};
 }

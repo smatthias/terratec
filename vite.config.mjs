@@ -12,7 +12,7 @@ export default defineConfig({
   {name:'dimensions',test:/src[\\/](?:dimensions|placement-preview)\.js$/,priority:5},
   {name:'three-core',test:/node_modules[\\/]three[\\/]build[\\/]three\.core\.js$/,priority:30},
   {name:'three-renderer',test:/node_modules[\\/]three[\\/]build[\\/]three\.module\.js$/,priority:20},
-  {name:'three-addons',test:/node_modules[\\/]three[\\/]examples[\\/]/,priority:10},
+  {name:'three-addons',test:/node_modules[\\/]three[\\/]examples[\\/](?!.*RoundedBoxGeometry)/,priority:10},
   {name:'vue-runtime',test:/node_modules[\\/](?:@vue|vue)[\\/]/,priority:10}
  ]}}}}
 });

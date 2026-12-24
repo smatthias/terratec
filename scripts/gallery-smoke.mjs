@@ -25,7 +25,7 @@ for(const key of ['kitchen','living','office']){
  for(const name of ['Overview','Interior','Detail']){
   await p.getByRole('button',{name,exact:true}).click()
   await p.mouse.move(1,1)
-  await p.waitForTimeout(600)
+  await p.locator('.angles[data-moving="false"]').waitFor();await p.waitForTimeout(300)
   if(process.argv.includes('--capture'))await p.addStyleTag({content:'.angles,.exit-show{opacity:0}'})
   const frame=await p.screenshot({quality:90,type:'jpeg',path:process.argv.includes('--capture')?(name==='Overview'?'public/gallery/'+key+'.jpg':'docs/'+key+name+'.jpg'):undefined})
   assert.ok(frame.length>12000)

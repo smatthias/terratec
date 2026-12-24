@@ -6,7 +6,9 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {test} from 'node:test';
 import {reviewDesignProposal} from '../shared/proposal-adapter.mjs';
-import {proposeOpenAIWallMove} from './openai-design-proposal.mjs';
+import {prepareDesignCommands,applyPreparedDesignCommands} from '../shared/design-commands.mjs';
+import {createDesignReceipt,verifyDesignReceipt} from '../shared/design-receipt.mjs';
+import {proposeOpenAIDesign,proposeOpenAIWallMove} from './openai-design-proposal.mjs';
 
 const config = {apiKey: 'fixture-key', model: 'fixture-model'};
 const project = () => ({
@@ -80,7 +82,9 @@ test('operator CLI emits a reviewable proposal and leaves the input file intact'
       const instruction = JSON.parse(body.input).instruction;
       return Response.json({status: 'completed', output: [{type: 'message', role: 'assistant',
         content: instruction === 'Decline' ? [{type: 'refusal', refusal: 'fixture'}] :
-          [{type: 'output_text', text: ${JSON.stringify(JSON.stringify(move))}}]
+          [{type: 'output_text', text: body.text.format.name==='terratec_design'
+            ? JSON.stringify({edit:'add 2 oak cabinets',reason:'Requested pair'})
+            : ${JSON.stringify(JSON.stringify(move))}}]
       }]});
     };
   `);
@@ -98,6 +102,13 @@ test('operator CLI emits a reviewable proposal and leaves the input file intact'
   assert.equal(verified.commands[0].command.distance, 0.25);
   assert.equal(await readFile(projectPath, 'utf8'), original);
 
+  const design=spawnSync(process.execPath,['--import',mock,cli,'--design',projectPath,'Two oak cabinets'],{
+    cwd:temp,encoding:'utf8',env:{...process.env,NODE_OPTIONS:'',TERRATEC_OPENAI_API_KEY:'fixture-key',TERRATEC_OPENAI_MODEL:'fixture-model'}
+  });
+  assert.equal(design.status,0,design.stderr);
+  assert.equal((await reviewDesignProposal(source,design.stdout)).commands.length,2);
+  assert.equal(await readFile(projectPath,'utf8'),original);
+
   const refusal = run('Decline');
   assert.equal(refusal.status, 1);
   assert.equal(refusal.stdout, '');
@@ -108,4 +119,33 @@ test('operator CLI emits a reviewable proposal and leaves the input file intact'
   assert.match(missingKey.stderr, /Configure/);
   await writeFile(projectPath, ' '.repeat(65537));
   assert.match(run('Move a wall').stderr, /project size limit/);
+});
+
+test('model cabinet request goes through local placement, explicit review and a verified receipt',async()=>{
+  const p=project();
+  const adapter=await proposeOpenAIDesign(p,'Two birch cabinets',{
+    ...config,fetchImpl:async(_,options)=>{
+      const body=JSON.parse(options.body);
+      assert.equal(body.text.format.name,'terratec_design');
+      assert.equal(body.store,false);
+      assert.ok(!options.body.includes(p.name));
+      return output({edit:'add 2 birch cabinets',reason:'Use birch for both cabinets'});
+    }
+  });
+  const review=await reviewDesignProposal(p,adapter);
+  assert.equal(review.commands.length,2);
+  assert.ok(review.commands.every(c=>c.command.item.material==='birch'));
+  const next=applyPreparedDesignCommands(p,prepareDesignCommands(p,review.commandText));
+  const receipt=await createDesignReceipt(p,review.commandText,next,adapter);
+  await verifyDesignReceipt(p,next,receipt,adapter);
+  await assert.rejects(()=>reviewDesignProposal({...p,name:'changed'},adapter),/does not match/);
+});
+test('model parametric edits pass through solver and reject unscoped output',async()=>{
+  const run=edit=>proposeOpenAIDesign(project(),'Edit dimensions',{...config,fetchImpl:async()=>output({edit,reason:'Requested change'})});
+  const adapter=await run('set north and east to 80 degrees; make north and east equal');
+  const review=await reviewDesignProposal(project(),adapter);
+  assert.deepEqual(review.commands.map(c=>c.command.op),['set-angle','equal-length']);
+  for(const line of ['','add 2 cabinets','remove north','set north and east to 210 degrees','add 1 oak cabinet; remove east']){
+    await assert.rejects(()=>run(line));
+  }
 });

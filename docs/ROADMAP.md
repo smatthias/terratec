@@ -1,8 +1,557 @@
 # TerraTec progress
 
-Overall: **approximately 95% — inherited planning estimate, not a validated remaining-effort estimate**. The audit found stale gap descriptions and major unclosed integrations. Freeze these percentages until R01 establishes the acceptance baseline in [FINISH_CHECKLIST.md](FINISH_CHECKLIST.md).
+**Finish plan: 18 work packages total, 12/18 accepted, 6 remaining.** This counter measures final acceptance, not absence of implemented functionality. A package can span several development batches. The current counter is checked by `npm run check:finish-plan` before Node tests. See [the reporting and regression checkpoint](BATCH_VALIDATION_2026-12-19.md).
 
-**Finish plan: 18 work packages total, 3/18 accepted, 15 remaining.** This counter measures final acceptance, not absence of implemented functionality. A package can span several development batches.
+Run `npm run check:finish-plan -- --board` for current acceptance, recent engineering
+work and outstanding dependencies. Generate an interactive snapshot with
+`node scripts/check-finish-plan.mjs --html > acceptance.html`. See the
+[R01 scope register](RELEASE_BASELINE.md) for product decisions.
+
+R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
+and review of all nine decisions. R08, R09 and R15–R18 remain open.
+
+## Phase III · Batch 4 of 10
+
+**Manufacturing lifecycle simulation.** Run the replay from the source checkout.
+
+    npm run demo -- --scenario lifecycle --seed workshop-01 --count 50
+
+Open **Production replay** from the temporary workspace. Play, step through
+events or drag the clock. Select the filter to isolate quality holds, delays
+and missing capacity. The clock reads the original fleet bookings. The
+workspace stores final job and inspection records and stays unchanged
+when you rewind. Use demo:seed with the same arguments to retain the data.
+
+Only booked minutes count. After setup, each started 32-minute sheet cycle
+issues stock in manifest order. Unfinished jobs cannot ship. Each workshop
+has one independent finishing bench operating around the clock in finish
+order. Inspection takes two minutes per component with a ten-minute minimum.
+A simulated defect adds 45 minutes for repair and ten for reinspection.
+Transit takes four hours with a possible twelve-hour delay. Job IDs determine
+defects and delays reproducibly. Arrival at or after midnight UTC following
+the due date is late. These synthetic events provide no release evidence.
+
+## Phase III · Batch 3 of 10
+
+**Virtual workshop fleet.** Run the demo with its synthetic fleet scenario.
+
+    npm run demo -- --scenario fleet --seed workshop-01 --count 50
+
+Open **Virtual fleet** in the demo banner, then select **Only workshops
+with unfilled time** to inspect shortages. In the workspace, open **Workshop
+job records → Resource schedule** to inspect generated reservations. Choose
+23 or 24 December 2026 UTC for the planning date. The management dashboard
+measures sheet load by due date separately from these timed reservations.
+
+The fleet contains ten workshops, each with Compact, Standard and Wide
+virtual CNC machines and two operators. Early shifts run 07:00–15:00 UTC
+and late shifts 12:00–20:00 UTC. The generator matches stock dimensions
+and material to machines and checks operator qualifications. It processes
+active jobs in due-date order, selecting one machine and operator per job
+to minimize unfilled time, then preferring the earliest finish. It may split
+work across days. It does not book work beyond the due date.
+
+The initial snapshot compares the same demand with and without full-day
+maintenance, breakdowns and leave. Workload is a synthetic estimate of
+30 minutes per job plus 32 per sheet and 4 per panel. The separate comparison
+uses identical shifts, capabilities and priorities. The chosen plan and
+calendar closures are saved in the temporary resource schedule. Shift and
+capability checks apply to generation only. Manual schedule edits do not
+recompute the fleet snapshot. No physical machine readiness is implied.
+
+Use demo:seed with the same arguments for retained fixtures. The initial
+synthetic.json includes per-job results, unfilled minutes and resource
+profiles. The basic and portfolio scenarios remain separate.
+
+## Phase III · Batch 2 of 10
+
+**Customer portfolios and project histories.** Start the optional scenario
+from a source checkout with dependencies installed and the native core built.
+
+    npm run demo -- --scenario portfolio --seed workshop-01 --count 12
+
+The launcher prints the workspace and portfolio URLs. Use **Customer portfolios**
+in the demo banner to inspect the initial snapshot. Open the corresponding
+DEMO name in Saved projects, then choose History to compare the room survey,
+initial layout and latest layout. The blocked project deliberately withdraws
+its initial cabinet. Each final version matches its job manifest.
+
+The default portfolio models four customers across 12 projects from January
+2025 to December 2026. Residential customers furnish one or two cabinets per
+room and commercial customers plan three or four. Each account keeps its
+material preference and contact across visits. Eight of 11 quotes are marked
+accepted. Quote values exclude tax and are separate from orders and payments.
+The snapshot stays fixed while you edit the workspace.
+
+The count is the number of projects (1–50). Each group of three shares one
+customer. A partial final group works too. For retained test data, run
+
+    npm run demo:seed -- --scenario portfolio --count 50
+
+The generated synthetic.json includes customer IDs, projects, job and quote
+links, decisions and amounts in EUR cents. The basic scenario remains the
+default. All demo records are synthetic and outside release acceptance.
+
+## Phase III · Batch 1 of 10
+
+**Synthetic data generator.** After installing dependencies and building the
+native core, run the following command from the source checkout.
+
+    npm run demo -- --seed workshop-01 --count 12
+
+The launcher builds the UI, starts a loopback server on an available port and
+prints its URL. Open a DEMO project in Saved projects or go to Workshop job
+records → Production dashboard → Management dashboard. Use 2026-12-23 as
+the planning date. The default sample has 12 customers, 12 room projects,
+12 jobs, 11 quotes and two workshop capacities. An empty room deliberately
+blocks one job. Some quotes are marked accepted for simulation. There are
+no orders, actual payments or provider calls in the generated dataset.
+
+This server uses a fresh temporary data directory, a separate copy of the
+web build and no team review credentials. Ctrl+C or SIGTERM removes its
+workspace. Browser storage and downloaded files can remain. Use a separate
+browser profile for demonstrations. Do not copy demo records into a live
+workspace or use them for production, physical machining or release evidence.
+
+For a retained fixture instead, use the following command.
+
+    npm run demo:seed -- --seed workshop-01 --count 12
+
+The command prints the temporary root. Its data folder is ready for local
+tests. The sibling synthetic.json contains the seed, reference date, linked
+IDs and initial SHA-256 file digests. Retained fixtures are subject to OS
+temporary-file cleanup. Remove the generated root when finished. No output
+directory override is supported. Use 1–50 jobs and a seed of 1–48 letters,
+digits, underscores or hyphens. The same seed and source revision reproduce
+the same initial records. Increasing the count preserves the previous cases.
+
+### Planned Phase III batches
+
+| Batch | Scope |
+|---|---|
+| 05 | Commercial and financial simulation |
+| 06 | Failure injection and recovery |
+| 07 | End-to-end business scenarios |
+| 08 | Performance and scale tests |
+| 09 | Interactive demonstration controls |
+| 10 | Validation and evidence dashboard |
+
+## Phase II · Batch 15
+
+**M15 — Workshop integration and regression coverage.** The management
+dashboard updates after the job register reloads or a sale, payment, cost
+entry or capacity change is saved in this workspace. Changes within 120 ms
+share a refresh. Requests time out after 15 seconds. Use **Refresh overview**
+for changes from other workspaces.
+
+Combine **Search overview** with **Job focus** to narrow the list by job
+name, ID or workshop. Clear both filters in one step. Search runs locally.
+Totals and **Export overview JSON** always cover all original jobs.
+Opening a row loads the latest saved job. During refresh or after a failure,
+the last same-date snapshot remains visible with opening and export disabled.
+Changing the date clears the old snapshot immediately.
+
+The production browser regression follows an order through actual costs,
+automatic dashboard updates, filtered export and reopening the job. The
+refresh tests cover overlapping requests, cancellation and retry. This
+completes the 15 Phase II feature batches. Release evidence is tracked
+independently by the 18-package finish plan.
+
+## Phase II · Batch 14
+
+**M14 — Management dashboard.** In **Workshop job records → Production
+dashboard → Management dashboard**, choose the UTC planning date above
+the overview. Use **Refresh overview** to reload changes from other workspaces.
+Filter the job list for approvals, overdue work or issues and select a job
+to open its record. Totals and the JSON export cover all original jobs.
+Restored copies are counted separately and excluded.
+
+Project health uses the latest workshop job revision. Open planned jobs
+need workshop review. Sent quotes on the latest open revision await a
+customer decision. Team design reviews and formal release approvals remain
+separate. A job with multiple issues counts once in the attention total.
+
+Workshop load groups all assigned and in-production sheets by due date.
+The planning date determines overdue status. Utilization is advisory and
+uses configured sheet capacity, including calendar closures. It does not
+measure machine hours. Finance spans all order dates and revisions, grouped
+by currency. Recorded profit covers only costed orders. Per-job actual profit
+requires complete cost coverage. Outstanding balances include tax.
+
+GET /api/management?day=YYYY-MM-DD returns a read-only summary. A corrupt
+capacity or sales ledger is reported as unavailable. Refresh after repairs.
+The exported snapshot includes job names and financial totals.
+
+## Phase II · Batch 13
+
+**M13 — Automatic review updates and project activity.** Open a shared
+review and select **Refresh team review** once to connect. The expanded
+panel checks every 15 seconds while visible and idle. Uncheck auto-refresh
+to use manual updates. Disconnect clears the token and the current draft.
+The server rechecks project access and revision identity on each poll and
+returns a short unchanged response when the comparison and activity match.
+
+**Recent project activity** lists the latest 20 saved timeline entries,
+newest first. Team feedback belongs to the selected pair. Incoming feedback
+and saved history changes display an in-app notice. Check the changes and
+select **Mark updates read** before posting. Updates preserve unsent text
+on the same pair. A conflicting post requires another successful read.
+Changing comparisons starts a new draft. There are no external notifications
+or automatic edits to the project. Open the saved project to load new geometry.
+
+## Phase II · Batch 12
+
+**M12 — Shared project reviews.** Save a project with two or more versions.
+Open **History → Review revisions → Shared project review**, enter the
+project review token and refresh. Reviewers on the same server can exchange
+feedback on matching saved versions. Batch 13 adds automatic updates. A stale
+post requires refresh and resubmission. Local and imported feedback remain
+separate. Team approval has no release authority.
+
+The server disables team reviews by default. For each person and project,
+generate a unique random token and its digest on a trusted machine with
+
+    node --input-type=module -e "import {randomBytes,createHash} from 'node:crypto'; const t=randomBytes(32).toString('hex'); console.log(t,createHash('sha256').update(t).digest('hex'))"
+
+Keep the first value private and deliver it to the reviewer securely. Set
+TERRATEC_REVIEWERS on the server to a JSON array with one object per token.
+Replace the example placeholders with the saved project UUID and second value.
+
+    [{"project":"PROJECT_UUID","author":"Alex","role":"reviewer","sha256":"TOKEN_DIGEST"}]
+
+Use viewer for read access, commenter for comments, or reviewer for comments,
+change requests and approvals. Use a unique name per project. Remove a grant
+and restart to revoke it. Run one server writer per data directory. Back up
+the reviews directory alongside project history. Each comparison allows
+200 entries and 512 KiB. Records remain on disk when history is compacted.
+
+Use HTTPS or localhost. This feature controls review access only. Existing
+project, history and workshop APIs require a trusted environment. Keep the
+whole service behind access controls. No public hosting is configured here.
+
+## Phase II · Batch 11
+
+**M11 — Revision review and feedback.** With at least two recorded versions,
+open **History → Review revisions**. The previous and current versions are
+selected by default. Preview an older version to set the starting point and
+choose a later endpoint to revisit a past comparison. Changes are the net
+additions, edits and removals between the two recorded states.
+
+Comment on the revision or a changed element, request changes or approve the
+whole revision. Each reviewer's latest local decision counts. A request stays
+open until that name approves the revision. Comments leave decisions intact.
+Names are self-reported. This is a design discussion, with no release authority.
+
+Reviews use session storage and Web Crypto (HTTPS or localhost). Export JSON
+before closing the tab or losing versions to history compaction or rapid edits.
+Feedback files contain names, notes, element identifiers, decisions, timestamps
+and a comparison fingerprint. Share the corresponding version history separately.
+Imports require matching version numbers, timestamps and snapshots. Imported
+feedback is advisory, marked separately and deduplicated. Each comparison
+supports up to 200 records and 512 KiB. No server synchronization is involved.
+
+## Phase II · Batch 10
+
+**M10 — AI-assisted engineering.** In **Parametric cabinet → Cabinet advisor**,
+choose balanced, cost, stock or simplicity and select **Compare layouts locally**.
+Each alternative goes through the cabinet generator. Check exclusions, bay
+widths, door layout, warnings and hardware before approving a draft. Undo is
+available in the open advisor until the draft changes. Drawing-only designs
+remain ineligible for CAM. No machine commands or release approvals are issued.
+
+Scores weight the best observed value divided by each option's value for
+estimated cost, sheet count, rectangular blank area and panel plus hole count.
+A zero value earns full credit. These are relative comparisons across the
+listed alternatives. They do not predict machine time or prove a global optimum.
+The comparison JSON includes the recipes and any imported opinion.
+
+For an optional paid OpenAI opinion, export the cabinet plan, configure
+TERRATEC_OPENAI_API_KEY and TERRATEC_OPENAI_MODEL in the shell and run
+
+    node scripts/review-cabinet.mjs --execute cabinet-plan.json balanced > review.json
+
+This sends option numbers, generated labels, widths, metrics, CAM availability,
+scores and the priority. The local review file includes the full source recipe.
+Load it in the advisor with the matching plan and priority. Imported opinions
+are unverified and cannot apply changes. Provider integration was tested with
+simulated responses. Live provider and workshop evidence remain separate.
+
+## Phase II · Batch 9
+
+**M09 — Inventory and procurement.** In **Parametric cabinet → Profile
+and stock review → Production planning**, run **Plan production**, then
+open **Inventory and procurement**. The forecast uses the new full sheets
+after offcut reuse, edging rounded up to whole millimetres, and hardware
+counts. Drawer slides are grouped by box depth and side clearance.
+Labels are planning specifications. Verify exact fittings before ordering.
+Rail estimates are excluded.
+
+Record receipts and issues against the selected stock item with a reference.
+Stock starts at zero. Issues cannot take the balance below zero. Set a
+minimum to retain after production. Shortage shows uncovered demand,
+while the purchase target includes the reserve. Drafting a purchase order
+does not consume or receive stock.
+
+Save up to eight suppliers and record price per pack, units per pack and
+lead days for each item. The planner compares supplier combinations using
+one supplier per line, whole packs and one delivery charge per supplier.
+The lowest total before tax wins, with shorter maximum lead time breaking
+ties. Missing required offers withhold the total and draft orders.
+
+Data stays in this browser. Export the private ledger and forecast as JSON
+for review. Prices are in euro cents. Draft orders are printable HTML with
+one section per supplier. No orders are transmitted. Reload procurement
+data after edits in another window and rerun production after offcut changes.
+
+## Phase II · Batch 8
+
+**M08 — Digital workshop.** In **Parametric cabinet → Profile and stock
+review → Production planning**, run **Plan production** and open **Digital
+workshop**. Each stock sheet or offcut is one batch. The numbered cells
+represent stock, drilling, routing, finishing and dispatch. Choose a station
+and click a cell to move it or swap it with another station. Toggle obstacle
+cells to close aisles. A blocked route stops the estimate. Save and load
+one layout and its rates in the current browser.
+
+Choose a batch and move the time slider or select a timeline entry to trace
+its progress. Routes use the shortest four-way path through free cells.
+Each batch skips drilling when it has no holes. Both faces share one drilling
+visit. Setup applies once per drilling or routing visit. Router time comes
+from the cabinet profile estimate. Finishing time is per panel.
+
+The model assumes all stock is available at time zero, independent transport,
+continuous shifts and separate operators. Each processing station serves
+arrivals in time order across one to four parallel units. Utilisation divides
+busy time by total elapsed time and unit count. Queued minutes sum waiting
+across batches. Compare adding one unit or swapping processing stations.
+Alternatives are ranked by elapsed time and distance and can be reverted.
+They exclude equipment costs, physical machine footprints, aisle congestion
+and staff constraints. Export the simulation as JSON for review. No live
+reservations, inventory, dispatch or machine commands are changed.
+
+## Phase II · Batch 7
+
+**M07 and M14 — Electrical and plumbing.** In the multi-storey study
+open **Electrical and plumbing**. Click the floor diagram to populate
+local X/Z coordinates or enter metres directly. Enter height above the
+floor and add an outlet, switch, junction, tap, manifold, drain or stack.
+Use the storey selector to add points to other levels. Choose a source
+on the selected level and a destination of the same system on any level.
+Select an existing point before changing coordinates to move it.
+
+Runs follow X then Z on the source level, then change elevation at the
+destination. Dashed rings mark vertical connections. Quantities use the
+sum of all individual runs, with the study allowance shown separately.
+Shared sections are counted for each connection. Duplicating a storey
+copies internal runs only. Removing a point or storey removes its links.
+
+**Export study and quantities** saves the editable network. Loading a
+study recalculates lengths from the points. Individual floor project files
+exclude installations. **Export printable installation plans** creates
+an offline HTML drawing set with a route schedule and floor diagrams.
+
+These are conceptual estimates. Placement can extend outside room
+footprints. The planner does not verify obstacles, fittings, drainage
+fall, electrical capacity, clearances or regulatory compliance.
+
+## Phase II · Batch 6
+
+**M06 — Multi-storey study.** Open **Building floor plan → Whole-building
+quantities → Multi-storey study**. The first opening takes a snapshot of
+the current project. **Export study and quantities** saves the editable
+study with its calculated report. Save before closing the floor plan.
+Load the study JSON to resume. Studio project saves do not include it.
+
+Duplicate a floor above the selection or append an existing project file.
+Each of up to 12 levels has independent room geometry and opening records.
+Offsets move the entire storey. Alignment matches the minimum X and Z
+bounds to the level below. One-step undo restores the study snapshot from
+before a duplicate, removal, alignment or import. Export a selected floor
+as a standalone project to continue room edits. Study offsets, stairs and
+roof are separate from that floor project.
+
+Create, resize and remove doors and windows within unlocked rooms.
+Connected openings retain the original pairing and must be edited in the
+source project. Stacked floors count separately. Overlaps within a floor
+withhold combined area, volume and intermediate slab totals.
+
+**M14 — Drawings and quantities.** Review the aligned footprints, front
+elevation and straight stair section. Each flight rises by the tallest
+room height plus the slab above it. Tread count is one less than riser
+count. Roof quantities use the uppermost bounding rectangle with overhang
+and a flat, mono-pitch or gable surface. They can overestimate irregular
+footprints and omit exposed lower terraces. Slab volumes use the floor
+below. No stair or shaft voids are deducted. The allowance applies to
+floor, room-facing wall, roof and tread areas. These are planning estimates
+without structural, headroom, placement or code verification.
+
+## Phase II · Batch 5
+
+Open **Parametric cabinet → Profile and stock review → Production planning**.
+All values describe a local planning scenario. The quote, saved inventory,
+machine settings and workshop schedule stay unchanged.
+
+**M04 — Cutter presets and passes.** The library stores up to 50 named
+diameter, step and feed presets in this browser. Selecting one also sets
+the clearance review diameter. The initial values are examples. Use
+**Plan production** after editing. Select a panel and move the depth
+slider to inspect successive target depths up to the board thickness.
+For the front selected in the profile drawing the slider also moves the
+plan-view cursor. Travel uses the outer perimeter plus π times cutter
+diameter per pass. Time divides this travel by the entered feed and
+excludes drilling, entry, retraction, acceleration and setup.
+
+**M05 and M09 — Material comparison.** Compare the initial clearance
+layout with optimised fresh stock. Optionally include existing local
+offcuts from the cutting optimizer. The comparison matches wood and
+thickness and respects rotation restrictions. Offcut savings compare
+against optimised fresh stock at the current sheet price, assigning no
+purchase cost to reused pieces. Reload after external inventory changes.
+If panels remain unplaced, the planner withholds totals and the sequence.
+
+**M08 — Proposed sequence.** The planner groups face B and A drilling
+before outside profiles for each stock piece. The order follows the
+optimised layout and can differ from the original sheet preview. Export
+the scenario as JSON for review. Monetary amounts use euro cents and
+layout coordinates use mm from the top left. The scenario contains no NC
+instructions, fixture validation, reservations or machine authorisation.
+
+## Phase II · Batch 4
+
+In **Parametric cabinet**, open **Profile and stock review**. Stock review
+also works with square fronts. For the contour tools, choose a fillet or
+chamfer first and select the front under **Profile drawing**.
+
+**M04 and M14 — Front preparation.** Move the path slider to inspect the
+outside cutter centre at a given percentage of path length. The cutter
+diameter is adjustable from 1 to 10 mm. Fillets use concentric arcs and
+chamfers use tangent transitions. The orange dot represents the cutter
+and the larger ring marks its location. The preview covers one planar
+pass only. It excludes depth, tabs, leads, workholding and machine checks.
+
+Export one DXF per selected front. The CORE layer contains a closed polyline
+in mm at nominal core dimensions before edging. Arc bulges preserve fillets.
+Drilling circles use separate layers for face and depth. Both faces use
+the original U/V frame. Face B has no setup mirroring. The drawing has no
+cutter compensation and contains no machine commands. Shaped NC export
+and transfer to the rectangular designer remain disabled.
+
+**M05 — Stock review.** Compare sheets with and without 90° rotation.
+The review reserves one cutter diameter at the border and two between
+rectangular blanks. Shaped outlines display in the packed orientation.
+Net area and utilisation exclude corner waste and retain drilling area.
+If any blanks fail to fit, utilisation is withheld. The independent stock
+scenario leaves the existing quote and saved nesting settings unchanged.
+
+**M02 and M03 — Accessories and appearance.** Enable a rail estimate on
+a non-drawer bay to see its span and centre in stock review. The centre
+is 75 mm below the top of the lower opening and midway through the depth.
+The estimate requires 150 mm of clear height. It excludes socket allowances,
+drilling, hardware costs and rail solids. The option persists in the plan.
+Turn a shaped front in the material preview to inspect its face, thickness
+and edge shading. This is an orthographic illustration.
+
+## Phase II · Batch 3
+
+**M02 — Wardrobes.** Open **Parametric cabinet → Wardrobe presets**.
+Choose a double wardrobe, a wardrobe with drawers or an open dressing unit.
+Apply replaces the dimensions and bays and retains the current material,
+stock, hardware settings and rates. Undo restores the previous recipe.
+Long clear openings reserve space for hanging garments. Rails are excluded.
+
+**M01 and M14 — Saved profiles.** Set front corners per bay to square,
+fillet or 45° chamfer. Radius or setback applies to all four corners of
+each door or drawer core in that bay. Dimensions, drill clearance, perimeter
+and area before drilling recalculate with the layout. Choose a front under
+**Profile drawing** and export an annotated reference SVG in mm. Orange
+holes indicate face B. The SVG includes dimension margins.
+
+**M03 — Material preview.** Toggle the front elevation and interior.
+Wood panels use illustrative grain in the selected material colour.
+The preview does not determine sheet nesting or grain constraints.
+
+**Manufacturing boundary.** Export and load cabinet plans to retain edits.
+Rectangular plans use version 1. Shaped plans use version 2 and require
+this generator. The generator withholds the rectangular designer model,
+CAM and assembly sheets for shaped plans. Nesting and estimates still use
+rectangular stock blanks. Save the shaped plan before clearing all corners
+to generate a separate rectangular design.
+
+## Phase II · Batch 2
+
+**M02 — Drawer and door settings.** Open **Parametric cabinet**. A stack
+of two or more drawers accepts a finished bottom front height. The remaining
+fronts divide the rest equally with 4 mm between fronts. Box depth shortens
+the drawer from the rear and keeps the front aligned. Zero uses the original
+automatic sizing. Both inputs are in mm and saved with the cabinet plan.
+
+Door bays can opt into a hinge pilot pattern. A nonzero inset sets the
+centre of each pair from the top and bottom of the unbanded core. Each
+pair contains two 5 mm diameter, 10 mm deep holes spaced 32 mm apart on
+face B, 28 mm from the outer core edge. Double doors mirror the pattern.
+These are editable drilling operations included in CAM. Check the fitting
+drawing and shelf positions before use. No hinge cup, plate or slide recess
+is generated. Zero disables the pilots.
+
+**M14 — Sections and assembly checks.** Under **Assembly drawings** open
+**Bay sections and checks**. Each bay has a side section at one
+quarter of its clear width, with Y coordinates measured from the cabinet
+base. Assembly checks reference the same panel numbers as the exploded
+view. Export all sections as a separate printable HTML document.
+
+**M01 — Corner templates.** Initial drawing-only templates were superseded by the saved front profiles in Batch 3.
+
+## Phase II · Batch 1
+
+In the furniture designer, open **Parametric cabinet**. These additions
+extend the generator and leave the Release checklist independent.
+
+| Milestone | Implemented | Further work |
+| --- | --- | --- |
+| M01 CAD geometry | Circular back-panel drill patterns constrained to each lower compartment | General curve and solid editing |
+| M02 Parametric furniture | Per-bay lower opening, automatic shelf and pin adjustment | Further furniture families and fittings |
+| M14 Technical drawings | Exploded assembly, numbered panel schedule and dimensioned drill views | General designer drawing views |
+
+For open or door bays with shelves, set **Lower opening** to the clear
+height above the bottom board in mm. Zero distributes all clear heights
+equally. The remaining openings share the leftover space equally and each
+opening needs at least 45 mm. Choose zero, four or eight **Back vents** per
+non-drawer bay. The 5 mm through holes are centred in the lower compartment
+with a maximum pattern radius of 60 mm. Vent patterns require at least
+55 mm of lower clearance. These are editable drilling features. Review
+material, tooling and the resulting machining plan before use.
+
+Open **Assembly drawings** to vary the spread or highlight a numbered
+panel. **Export printable assembly** generates a standalone A4 landscape
+HTML document with a full assembly, dimensions in mm, a panel schedule
+and drill views for panels with holes. The diagram is illustrative.
+Use written coordinates from the panel's original minimum U/V corner,
+including for face B. The plan reflects the current generator preview.
+Export the cabinet plan to retain parameters before creating an independent
+editable design. Subsequent designer edits do not update this plan.
+
+## Release
+
+This milestone groups the six outstanding acceptance stages. Select **Release
+milestone** in the acceptance dashboard to track all six, including completed
+stages. The [finish checklist](FINISH_CHECKLIST.md) defines the evidence for each.
+
+| Stage | Required outcome | Depends on |
+| --- | --- | --- |
+| R08 | Stripe sandbox handoff | — |
+| R09 | OpenAI run and reviewed editor receipt | — |
+| R15 | Authorized Genmitsu 4040-PRO dry run | R06 |
+| R16 | Representative workshop pilot | R04–R08, R14, R15 |
+| R17 | Integrated regression on one fixed revision | R02–R16 |
+| R18 | Release approval and publication | R01, R17 |
+
+The milestone counts each accepted member once. Overall acceptance still
+uses the original 18 stages.
+
+## Historical planning estimates
+
+The former overall estimate of 95% and the milestone estimates below are frozen.
+They do not measure release acceptance or remaining effort.
 
 | Milestone | Done | Current capability / improvement | Next step |
 | --- | ---: | --- | --- |
@@ -1399,3 +1948,353 @@ zero independent audit errors/fixes and both nonblank PDFs. See
 Checklist: 4/18 accepted, 14 remain; percentage estimates remain frozen.
 Next: R06 controller/machine target and supported output validation. R01 choices
 remain open; the CAD engineering target is not recorded as user-confirmed.
+
+### Selected providers: Stripe sandbox and OpenAI
+
+The user confirmed Stripe sandbox and OpenAI API on 19 December 2026. R01 records these choices; R08/R09 remain open pending credentials, account/customer/tax mappings, an OpenAI model and real-provider acceptance evidence. The existing operator adapters now bound full HTTP exchanges including streamed bodies (Stripe: 15 s / 2 MiB; OpenAI: 20 s / 64 KiB), cancel failed streams and sanitize errors. Durable Stripe lost-response reconciliation remains intact.
+
+An offline provider-status command reports configuration booleans without secrets or network traffic, is included in extracted archives, and never claims live acceptance. Private environment setup and explicit operator commands are documented in PROVIDERS.md.
+
+Validation: 897 Node tests pass, including response overflow, stalled headers/body, invalid UTF-8/JSON, secret-safe errors and configuration states. Build/bundle checks and fresh archive installation, restart, replacement, offline recovery and packaged status checks pass. No acceptance count or frozen milestone estimate is increased by this preparatory batch.
+
+### Repeatable selected-provider workflow checks
+
+The operator CLI now checks OpenAI proposals through source-bound review, stale-source rejection and detached preview/apply/undo/redo, and Stripe sandbox drafts through persisted handoff, remote identity/totals reconciliation and completed-record replay without new create calls. Explicit --run-provider is required; credentials are checked before input is opened or network traffic begins. Project, billing and mapping files are bounded regular-file reads. The command is included in release archives.
+
+These reports are local observations with acceptanceComplete:false. OpenAI editor application/receipt evidence and live Stripe interruption-recovery evidence still require separate operator acceptance; no finish package is closed by fixture-injected results.
+
+Validation: 902 Node tests cover the existing suite plus detached workflow, stale/replay/remote-drift guards, explicit CLI gating, bounded input and a successful/refused CLI flow using an injected provider. Build/bundle and fresh extracted-package installation/restart/replacement/offline recovery and packaged command help pass. No provider credentials are configured here; real-provider execution remains the next action.
+
+### Stripe sandbox interruption rehearsal
+
+The optional stripe-recovery check simulates a lost invoice response, verifies
+the persisted pending operation and requires the same remote invoice before
+creating items. It reuses the totals and replay checks. Fixture tests cover
+recovery, refusal of existing quotes, unresolved identity, transport failures
+and CLI gating. R08 remains open pending sandbox execution and operator review.
+
+### OpenAI editor receipt verification
+
+The provider check can retain its exact proposal and report for explicit editor
+review, preview and application. Offline verification binds the exported receipt
+and both projects to that run. Browser smoke coverage now includes an injected
+OpenAI response. R09 remains open for real provider execution and operator review.
+
+### Acceptance board and R15 preparation
+
+Run `npm run check:finish-plan -- --board` for all 18 current checklist states.
+R08, R09 and R15 gained software checks while external evidence remains open.
+The [offline R15 review](GRBL_DRY_RUN.md) compares retained NC files with 24
+R06 reference variants, checks the named setup and flags interrupted trials.
+
+### Workshop production dashboard
+
+In Workshop job records, open Production dashboard. The board groups latest
+revisions by their existing workflow state. Select a UTC planning date to see
+booked minutes, deadlines and active sheet demand. Refresh after changing
+reservations. The dashboard reads existing reservations and does not calculate
+available capacity. Use the capacity plan and resource calendar for scheduling.
+
+Open a card to view its components and latest saved quote. The printable HTML
+sheet includes layout sizes, saved pricing, validation issues and inspection
+history. Use the browser print dialog for PDF. Prices are estimates from the
+saved quote. No actual machine usage or realized margin is inferred.
+
+Component inspections are local to the browser origin, job ID, revision and
+manifest hash. A rejection requires notes. Reinspection preserves history.
+Only current reviewed, unblocked and nonterminal revisions allow edits.
+Export the sheet before clearing browser data or changing devices. Inspection
+notes are outside job backups, unauthenticated and unsuitable for concurrent
+editing. They never authorize machine action or change fulfilment. R16 still
+requires a real workshop pilot with reconciliation and recovery evidence.
+
+### Parametric cabinet generator
+
+In Furniture designer, open Parametric cabinet. Choose the overall dimensions,
+board and sheet stock. Divide the clear width across one to six bays using
+relative weights. Each bay can have adjustable shelves behind an open, single
+or double front, or a stack of one to six drawers. Each drawer has a base,
+two sides, a back and a front. Slide clearance is per side.
+
+The live elevation shows finished fronts. The generated design stores panel
+cores, with front edging deducted on four sides. The estimate uses the nested
+sheet count and editable EUR rates for sheets, edging and hardware. It assumes
+two hinges per door and one slide pair per drawer. Rates are illustrative and
+independent of saved quotes. Labour, tax and other fittings are excluded.
+
+Export the JSON plan to preserve generator inputs and the edge schedule.
+Loading it recomputes geometry, nesting and costs. Creating a design commits
+an independent editable copy after project size validation. Later edits to the
+copy do not change the plan. Pull spacing produces one or two through holes per
+front. Shelf-pin drilling uses blind holes on the corresponding inside faces.
+All holes use a nominal 5 mm diameter. Hinge and slide drilling, attachment
+joinery and motion clearance are outside this template. Review the fitting
+specifications, assembly and machine setup before manufacturing.
+
+This extends the R02 workspace after its scoped acceptance. It adds no release
+gate and does not establish physical machine or workshop acceptance.
+
+### Material optimization and cutting layouts
+
+Open Project manufacturing → Material optimizer. Set optional per-sheet EUR
+prices, add measured offcuts and choose Compare cutting plans. Trial kerf and
+trim override batch settings only for this comparison. Blank fields retain
+each batch's defaults. Grain lock forbids rotation and cannot relax a stock
+restriction. X follows the stock length. Profile pieces remain on the existing
+linear cut list.
+
+The comparison reruns the baseline with the same constraints, then tries
+different panel orders, guillotine split directions and rotation preferences
+with and without local stock. It prioritizes placing all panels, then fewer
+purchased sheets, lower input area, fewer pieces of stock and a larger usable
+remainder. It is a heuristic. Batches receive compatible offcuts in batch order.
+A physical label can appear at most once in a plan. The comparison handles
+up to 1,000 panels and 100 locally stored offcuts.
+
+Unused area includes trim, kerf and remaining rectangles. Purchase savings
+assume free reuse of existing stock and require all prices and complete plans.
+An incomplete optimized layout blocks label printing. Export comparison JSON
+for exact coordinates or open the HTML labels in a browser to print. Verify
+grain, dimensions and cut sequence before workshop use.
+
+The comparison leaves job manifests, quotes and project layouts unchanged.
+Inventory is browser-local and independent of project backups. It provides
+no shared reservations. Remove pieces after use and measure actual remnants
+before adding them. R16 retains the separate workshop pilot requirement.
+
+### Customer sales and local orders
+
+Open Customer sales in All job quotes. Filter by customer and choose a saved
+quote. Linked customers are grouped by their stored ID. Unlinked quotes use
+the normalized customer name, or job ID if there is no name. Review the
+reference before using a name match. Compare saved amounts and quantities
+within one customer and currency. Open saved revision returns to the existing
+quote lifecycle controls. Restored job copies are included in quote counts.
+
+Discount and tax are operator-entered estimates. Each step rounds to cents,
+with tax applied after discount. Estimated profit uses the discounted amount
+before tax minus the saved costing subtotal. Margin uses discounted revenue.
+Export customer quotation produces printable HTML without internal notes,
+costs or margin. Preview rates are temporary until order conversion.
+
+Only an accepted customer quote on the latest original revision can become
+a local order. Verify customer agreement to the displayed terms before
+confirming. One order is allowed per job revision. Conversion freezes rates
+and totals. Record received payments with unique references against that order.
+There is no payment processing, invoicing, refund or automatic Stripe sync.
+The original quote, billing exchange, job status and workshop assignment do
+not change. Reported balances are grouped by currency.
+
+Orders and payment entries live in sales-orders.json under the service data
+directory. Preserve the full data directory including original jobs during
+backup and recovery. Restoring an individual job creates a distinct copy
+without orders. The single-service write queue prevents overlapping local
+changes. A failed checksum or missing source blocks sales writes. The R08
+provider trial and R16 workshop pilot remain open.
+
+### Batch 05 of 12 — precision room editing
+
+Select a wall and a reference in Saved constraints. The numeric angle is
+the unsigned turn between the two A-to-B wall directions, strictly between
+0° and 180°. Use parallel for collinear directions. Equal length is an
+independent rule and can coexist with one angular rule per pair. Schema 9
+stores both new rule types. Older readers that only understand parallel
+and perpendicular may reject projects containing these rules.
+
+Group corner edits use the first selected corner as the anchor. Match one
+coordinate, reflect the anchor onto a second corner about a constant X or Z,
+or translate selected corners by a common grid-rounded offset. These edits
+are one-time operations. Selected corners stay pinned while other corners
+may move to satisfy saved rules. The editor validates the complete room
+before recording one history entry. R03 engineering changed without a
+change to formal release acceptance.
+
+### Batch 06 of 12 — assisted design
+
+The active-room editor compares cabinet floor plans and editable panel
+estimates, and accepts local dimension instructions. The command registry
+now supports 19 operations. The OpenAI operator tool can propose layouts
+and parametric edits through its optional --design mode. See
+PROPOSAL_ADAPTER.md for the supported patterns and review workflow.
+R09 still requires a real provider run and reviewed editor receipt.
+
+### Batch 07 of 12 — production forecasts and measured returns
+
+Open Project manufacturing → Material optimizer → Compare cutting plans →
+Production time, scrap and cost. Replace the sample shop rates before using
+Compare production priorities. Select a row to change the displayed cutting
+layout and printable labels. Export production forecasts saves all three
+layouts, assumptions and estimates in JSON. Existing quotes stay unchanged.
+
+All three priorities try the same deterministic orders, optional rotations
+and offcuts. An adaptive split also tries preserving the larger continuous
+strip at each placement. Fewer rotations break otherwise equal scores.
+Stock and offcut grain locks remain mandatory. Each batch prioritizes fitting
+all panels, then purchases, scrap or time as selected. Offcuts are assigned
+in batch order. These heuristics do not guarantee a global optimum.
+
+- Recoverable area counts free rectangles meeting the minimum on both axes.
+  Scrap is unused input area minus recoverable area, including kerf and trim.
+- Minutes include setup per nonempty batch, handling per loaded sheet or
+  offcut, handling per separation and split distance divided by cutting speed.
+  No trim passes, tooling changes, machining, finishing or tax are included.
+- Shop cost uses total minutes at the hourly rate. Stock cost counts new
+  sheets only. Missing purchase prices leave totals unpriced. An incomplete
+  layout cannot be forecast or reconciled.
+- The six-panel regression case uses 1000 × 1000 mm sheets, 3 mm kerf and a
+  150 mm minimum side. The purchase and scrap plans each need two sheets.
+  Estimated scrap falls from 241771 to 129343 mm² in that example.
+
+After cutting, select measured pieces to keep, give them unique labels and
+confirm actual use. Updating inventory removes all offcuts consumed by the
+selected plan and adds only the checked measured returns. Measurements
+follow the displayed X/Y orientation and cannot exceed the free rectangle.
+The update checks the browser-local stock snapshot. Reload and compare
+again after a conflicting edit. This does not reserve shared stock or
+establish R15 physical trial or R16 pilot evidence.
+
+### Batch 08 of 12 — workshop dispatch
+
+In Resource schedule, preview the selected jobs, machine/operator pairs
+and UTC work windows. Open Workshop priorities and delivery, load the job
+material requirements and enter available full sheets. Set priority from
+0 to 9, prerequisites and calendar days for delivery. Compare dispatch
+plans and switch between the listed and priority orders. Export both
+plans as JSON for review. The comparison never saves reservations.
+
+Both orders schedule ready jobs subject to dependencies. Priority order
+tries higher priority first, then earlier due date, then shorter work.
+This is a heuristic. Compare incomplete jobs alongside late counts.
+Missing dates remain undated. A prerequisite releases its successors after
+both its additional work and its last saved reservation. Times use UTC
+and midnight at the end of a window is shown as 24:00 on that date.
+
+Sheet counts come from the full latest manifest, including ongoing jobs.
+Enter stock available to this queue, including sheets set aside for it.
+The comparison separates workshops, material, thickness and sheet size.
+A job consumes no stock if any required material is missing. Starting
+a job holds its full requirement in that scenario, even for partial work.
+Hardware, profiles, deliveries of future stock, offcuts and separate daily
+sheet capacity targets are outside this calculation.
+
+Workload bars cover open minutes within the selected windows. Amber shows
+saved reservations, green shows proposed work and the remainder is free.
+The comparison checks the saved schedule revision and active job versions
+before running. Reload after external changes. R07 gains planning tools
+while R16 still requires evidence from a workshop pilot.
+
+### Batch 09 of 12 — Genmitsu 4040-PRO simulation
+
+In the designer CNC plan, open Simulate Genmitsu 4040-PRO. Select a panel
+face, set an assumed rapid rate, then play, pause, step by move, seek by
+time or jump to a tool block or warning. The simulation loads on demand.
+It uses CAM moves before post-processing, including complete helical bores.
+The existing gantry bench remains available for exported NC playback.
+
+The [standard-kit manual](https://m.media-amazon.com/images/I/B1FAjwwY5BL.pdf)
+provides the nominal 400 × 400 × 78 mm envelope, 2000 mm/min maximum feed
+and 9000 rpm spindle reference. The editable 1000 mm/min rapid estimate
+is an illustrative planning input. The reviewer keeps the saved XY offset
+or assumes a centered panel when machine limits are disabled. The Z check
+compares the total commanded span with nominal travel. Actual work zero,
+mounting clearance, tool reach and usable travel still need verification.
+
+Brighter cyan indicates a deeper flat-cutter sweep clipped to the panel.
+The view clips to nominal XY travel. Fixture warnings use conservative
+swept boxes for the applicable panel and face. They can over-report
+contact and do not model holders, gantry or undocumented clamps. Motion
+time begins at the work origin at clearance and uses constant programmed
+feed and assumed rapid rates. It excludes tool changes, dwell and acceleration.
+
+The reviewer can display existing CAM failures and partial paths. Its
+reference warnings are advisory. It never writes machine settings, enables
+blocked exports, sends controller commands or satisfies R15 physical evidence.
+
+### Batch 10 of 12 — order costs and profitability
+
+Open Customer sales → Profitability and actual costs. The customer filter
+applies to the dashboard and both reports. Conversion counts orders divided
+by all original quotes, including drafts and alternative quotes. Restored
+copies are excluded. Projects group orders by job ID and currency across
+revisions. Each currency stays separate.
+
+Select an order in Quote history. Record full materials including edging,
+hardware, other costs, whole labour and machine minutes and separate hourly
+rates. Avoid including operator time in both rates. The editable 20% initial
+target is an example. Each timed cost rounds to cents once. Profit uses
+discounted net order value less recorded cost. Variance equals actual cost
+minus quoted cost. The target net price rounds cost divided by one minus the
+target margin up to the next cent. A zero net value has no margin.
+
+Each save adds a complete snapshot with a reference and server timestamp
+in sales-orders.json. The latest snapshot supersedes previous figures.
+Up to 100 snapshots per order fit within the existing shared 8 MiB limit.
+Concurrent corrections require a refresh. Preserve the service data
+directory when backing up. Job copies exclude financial history.
+
+Order values represent local bookings. Payments and balances include tax.
+Actual profit covers costed orders only, and project profit stays pending
+until every order has costs. JSON includes currency and project summaries.
+CSV provides one row per order. Both export the latest saved cost figures
+in cents with hourly rates in cents per hour and targets in basis points.
+Customer quotation output remains separate. Live billing evidence and
+workshop acceptance remain open under R08 and R16.
+
+### Batch 11 of 12 — quality and material traceability
+
+Open Production dashboard, select a reviewed job and expand Quality checks
+and rework. Quick inspections still live in the current browser. The new
+checklist records events on the job revision in the service data directory.
+
+The first saved quality entry activates completion checks for that revision.
+Every component must then pass dimensions, material and grain, machining,
+and surface and finish before workshop completion. Existing jobs without
+saved quality entries retain their original workflow. Cancellation remains
+available. A checklist does not establish physical acceptance or authorize
+operation.
+
+Record the material lot, operator and notes. A rejection includes a failed
+category, severity and rework owner. Log a repair or replacement with the
+resulting lot, then reinspect that lot. A failed reinspection may open
+another repair cycle. Critical defects stay open until a complete pass.
+The lot search retains both original and replacement references.
+
+The service checks the manifest, revision and event count before appending
+a numbered timestamped entry. Historical and closed revisions are read only.
+There is room for 5000 entries per revision, including required follow-up
+checks. Job backups include the history and retain the existing 16 MiB limit.
+Restore validates transitions and completed checklists. Operator names are
+self-reported. Export quality JSON for the component and lot summary with
+history, or CSV for one row per event. R16 still needs a workshop pilot.
+
+### Executive workshop report and release gaps
+
+Run from the repository root against a private, consistent snapshot of the
+workshop data directory. Keep the output outside that directory.
+
+```sh
+node scripts/executive-dashboard.mjs "$TERRATEC_DATA_DIR" > overview.html
+node scripts/executive-dashboard.mjs "$TERRATEC_DATA_DIR" --json > overview.json
+```
+
+Open the HTML offline. Treat both outputs as confidential. JSON financial
+values are integer cents per currency. The report shows the latest original
+job revisions, flags untracked inspections, lists unmatched reservation keys
+(which can be external references), and counts profit only for costed orders.
+Restored copies are checked and excluded from operating totals. Missing data
+is not evidence. The report reads files sequentially without locking writers.
+
+Each stored job is exported and validated in memory, including revision
+manifests and quality history. This tests export and import compatibility.
+It cannot prove an external backup exists or detect every prior change to a
+valid record. Orders and schedules are separate stores. Preserve those files
+with the job directory. Inspect issues on exit status 1. Sales are withheld
+if a job fails validation. An empty directory, open release stages and unmatched
+reservation keys alone do not cause failure.
+
+The synthetic order test covers quotation, scheduling, production, rejection,
+repair, reinspection, costs, payment and restore. Run it with
+`node --test server/sales.test.mjs`. Formal status comes from the finish
+checklist. R08, R09 and R15 need external evidence. R16 depends on billing and
+the machine trial. R17 requires integrated regression on one fixed revision
+after prerequisites close. R18 requires a separate publication decision.

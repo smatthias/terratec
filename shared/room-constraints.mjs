@@ -8,10 +8,10 @@ export function validateConstraints(raw,room,checkGeometry=true) {
   if(!Array.isArray(raw)||raw.length>64) throw Error('Room supports up to 64 constraints');
   const corners=new Set(cornerIds(room)),walls=new Set(wallIds(room)),seen=new Set();
   const result=raw.map(c=>{
-    if(!c||!['point','length','parallel','perpendicular'].includes(c.type)) throw Error('Unknown room constraint type');
-    const angular=['parallel','perpendicular'].includes(c.type);
+    if(!c||!['point','length','parallel','perpendicular','angle','equal'].includes(c.type)) throw Error('Unknown room constraint type');
+    const angular=['parallel','perpendicular','angle','equal'].includes(c.type);
     const pair=angular?[c.wall,c.other].sort():null;
-    const key=angular?'angle:'+pair.join(':'):c.type+':'+(c.type==='point'?c.corner:c.wall);
+    const key=angular?(c.type==='equal'?'equal:':'angle:')+pair.join(':'):c.type+':'+(c.type==='point'?c.corner:c.wall);
     if(seen.has(key)) throw Error('Duplicate room constraint');seen.add(key);
     if(c.type==='point') {
       if(!corners.has(c.corner)||![c.x,c.z].every(v=>finite(v)&&Math.abs(v)<=1000)) throw Error('Locked point needs a valid corner and coordinates within ±1000 m');
@@ -19,6 +19,10 @@ export function validateConstraints(raw,room,checkGeometry=true) {
     }
     if(angular) {
       if(!walls.has(c.wall)||!walls.has(c.other)||c.wall===c.other) throw Error('Choose two different existing walls');
+      if(c.type==='angle'){
+        if(!finite(c.degrees)||c.degrees<=0||c.degrees>=180) throw Error('Wall angle must be between 0 and 180 degrees');
+        return {type:'angle',degrees:c.degrees,wall:pair[0],other:pair[1]};
+      }
       return {type:c.type,wall:pair[0],other:pair[1]};
     }
     if(!walls.has(c.wall)||!finite(c.length)||c.length<.1||c.length>Math.SQRT2*1000) throw Error('Fixed length needs a valid wall and length');
@@ -29,10 +33,13 @@ export function validateConstraints(raw,room,checkGeometry=true) {
 }
 const ruleKey=c=>c.type+':'+(c.type==='point'?c.corner:c.other?[c.wall,c.other].sort().join(':'):c.wall);
 export function constraintDiagnostics(room){return (room.constraints??[]).map(c=>{
- let residual;if(c.type==='point'){const p=cornerPoint(room,c.corner);residual=Math.hypot(p.x-c.x,p.z-c.z);}else{const a=wallSegment(room,c.wall);if(c.type==='length')residual=Math.abs(a.length-c.length);else{const b=wallSegment(room,c.other);residual=a.length<1e-12||b.length<1e-12?Infinity:Math.abs(c.type==='parallel'?a.tx*b.tz-a.tz*b.tx:a.tx*b.tx+a.tz*b.tz);}}
+ let residual;if(c.type==='point'){const p=cornerPoint(room,c.corner);residual=Math.hypot(p.x-c.x,p.z-c.z);}else{const a=wallSegment(room,c.wall);if(c.type==='length')residual=Math.abs(a.length-c.length);else{const b=wallSegment(room,c.other);residual=a.length<1e-12||b.length<1e-12?Infinity:
+   c.type==='equal'?Math.abs(a.length-b.length):
+   c.type==='angle'?Math.abs(Math.atan2(Math.abs(a.tx*b.tz-a.tz*b.tx),a.tx*b.tx+a.tz*b.tz)-c.degrees*Math.PI/180):
+   Math.abs(c.type==='parallel'?a.tx*b.tz-a.tz*b.tx:a.tx*b.tx+a.tz*b.tz);}}
  residual=Number.isFinite(residual)?residual:Infinity;
  const walls=c.type==='point'?Object.values(cornerWalls(room,c.corner)):c.other?[c.wall,c.other]:[c.wall];
- return {key:ruleKey(c),constraint:{...c},residual,unit:c.other?'normalized':'m',walls,satisfied:residual<=CONSTRAINT_TOLERANCE};
+ return {key:ruleKey(c),constraint:{...c},residual,unit:c.type==='angle'?'rad':c.type==='equal'?'m':c.other?'normalized':'m',walls,satisfied:residual<=CONSTRAINT_TOLERANCE};
 });}
 export function constraintResidual(room){return Math.max(0,...constraintDiagnostics(room).map(row=>row.residual));}
 function failure(message,room,outline,pinned,code,focus=null,iterations=0){
@@ -69,17 +76,26 @@ export function solveConstraints(room,outline,pinned=[]) {
     }
     for(const c of angles) {
       const [a,b,d,e]=c.ids.map(i=>next[i]),u={x:b.x-a.x,z:b.z-a.z},v={x:e.x-d.x,z:e.z-d.z};
-      const parallel=c.type==='parallel',f=parallel?u.x*v.z-u.z*v.x:u.x*v.x+u.z*v.z;
-      const scale=Math.hypot(u.x,u.z)*Math.hypot(v.x,v.z);
-      if(scale<1e-12) throw failure('Angle constraint collapsed a wall',room,next,pinned,'collapsed-angle',c,iteration+1);
+      const lu=Math.hypot(u.x,u.z),lv=Math.hypot(v.x,v.z),cross=u.x*v.z-u.z*v.x,dot=u.x*v.x+u.z*v.z;
+      if(Math.min(lu,lv)<1e-12) throw failure('Relationship collapsed a wall',room,next,pinned,'collapsed-angle',c,iteration+1);
+      const parallel=c.type==='parallel',gradients=new Map();
+      let f=parallel?cross:dot,scale=lu*lv,gu=parallel?{x:v.z,z:-v.x}:v,gv=parallel?{x:-u.z,z:u.x}:u;
+      if(c.type==='equal'){
+        f=lu-lv;scale=1;
+        gu={x:u.x/lu,z:u.z/lu};gv={x:-v.x/lv,z:-v.z/lv};
+      }else if(c.type==='angle'){
+        // Keep the nearest orientation. atan2 remains sensitive at parallel walls.
+        const turn=Math.atan2(cross,dot);
+        f=turn-(turn<0?-1:1)*c.degrees*Math.PI/180;scale=1;
+        gu={x:u.z/lu**2,z:-u.x/lu**2};gv={x:-v.z/lv**2,z:v.x/lv**2};
+      }
       if(Math.abs(f)/scale<=CONSTRAINT_TOLERANCE*.1) continue;
-      const gu=parallel?{x:v.z,z:-v.x}:v,gv=parallel?{x:-u.z,z:u.x}:u,gradients=new Map();
       c.ids.forEach((id,i)=>{
         const g=i<2?gu:gv,sign=i%2?1:-1,old=gradients.get(id)??{x:0,z:0};
         gradients.set(id,{x:old.x+sign*g.x,z:old.z+sign*g.z});
       });
       const free=[...gradients].filter(([id])=>!fixed.has(id)),norm=free.reduce((n,[,g])=>n+g.x*g.x+g.z*g.z,0);
-      if(norm<1e-20) throw failure('Wall angle conflicts with edited or locked points',room,next,pinned,'fixed-angle',c,iteration+1);
+      if(norm<1e-20) throw failure(c.type==='equal'?'Equal lengths conflict with edited or locked points':'Wall angle conflicts with edited or locked points',room,next,pinned,'fixed-angle',c,iteration+1);
       for(const [id,g] of free) {next[id].x-=f*g.x/norm;next[id].z-=f*g.z/norm;}
     }
     if(constraintResidual({...room,outline:next})<=CONSTRAINT_TOLERANCE) return next;
@@ -101,13 +117,14 @@ export function setLengthConstraint(room,wall,length) {
   return {...next,outline:solveConstraints(next,next.outline)};
 }
 
-export function setAngleConstraint(room,wall,other,type) {
+export function setAngleConstraint(room,wall,other,type,degrees) {
   assertUnlocked(room,'change wall angles');
-  if(!['parallel','perpendicular',null].includes(type)) throw Error('Unknown wall relationship');
+  if(!['parallel','perpendicular','angle','equal','remove-equal',null].includes(type)) throw Error('Unknown wall relationship');
   wallSegment(room,wall);wallSegment(room,other);
   if(wall===other) throw Error('Choose two different existing walls');
-  const constraints=(room.constraints??[]).filter(c=>!c.other||![wall,other].includes(c.wall)||![wall,other].includes(c.other));
-  if(type) constraints.push({type,wall,other});
+  const equal=type==='equal'||type==='remove-equal';
+  const constraints=(room.constraints??[]).filter(c=>(c.type==='equal')!==equal||!c.other||![wall,other].includes(c.wall)||![wall,other].includes(c.other));
+  if(type&&type!=='remove-equal') constraints.push({type,wall,other,degrees});
   const next={...room,constraints:validateConstraints(constraints,room,false)??[]};
   return {...next,outline:solveConstraints(next,next.outline)};
 }

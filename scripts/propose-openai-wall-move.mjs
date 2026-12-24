@@ -1,9 +1,9 @@
 import {constants} from 'node:fs';
 import {open} from 'node:fs/promises';
 import {MAX_PROJECT_BYTES, parseProjectJson} from '../shared/project-json.mjs';
-import {proposeOpenAIWallMove} from '../server/openai-design-proposal.mjs';
+import {proposeOpenAIWallMove,proposeOpenAIDesign} from '../server/openai-design-proposal.mjs';
 
-const usage = 'node scripts/propose-openai-wall-move.mjs PROJECT.json "WALL MOVE INSTRUCTION"';
+const usage = 'node scripts/propose-openai-wall-move.mjs [--design] PROJECT.json "INSTRUCTION"';
 
 async function readProject(path) {
   const file = await open(path, constants.O_RDONLY | constants.O_NONBLOCK);
@@ -28,7 +28,8 @@ async function readProject(path) {
 }
 
 try {
-  const [projectPath, instruction, ...extra] = process.argv.slice(2);
+  const design=process.argv[2]==='--design';
+  const [projectPath, instruction, ...extra] = process.argv.slice(design?3:2);
   if (projectPath === '--help' && instruction === undefined) {
     console.log(usage);
   } else {
@@ -36,7 +37,7 @@ try {
       process.exitCode = 2;
       throw Error('Usage: ' + usage);
     }
-    const proposal = await proposeOpenAIWallMove(await readProject(projectPath), instruction, {
+    const proposal = await (design?proposeOpenAIDesign:proposeOpenAIWallMove)(await readProject(projectPath), instruction, {
       apiKey: process.env.TERRATEC_OPENAI_API_KEY,
       model: process.env.TERRATEC_OPENAI_MODEL
     });

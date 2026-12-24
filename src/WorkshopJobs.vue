@@ -1,10 +1,13 @@
 <script setup>
 import QuoteRegister from './QuoteRegister.vue';
 import JobQuotes from './JobQuotes.vue';
-import {ref,computed,onMounted,watch,defineAsyncComponent} from 'vue';
+import {provide,ref,computed,onMounted,watch,defineAsyncComponent} from 'vue';
 import {exportJobBackup,MAX_JOB_BACKUP_BYTES} from '../shared/job-backup.mjs';
 import {filterJobs,jobRollup} from '../shared/job-register.mjs';
 import {verifyJobManifest} from '../shared/job-manifest.mjs';
+provide('overviewRevision',ref(0));
+const ProductionBoard=defineAsyncComponent(()=>import('./ProductionBoard.vue'));
+const productionOpen=ref(false);
 const WorkshopCapacity=defineAsyncComponent(()=>import('./WorkshopCapacity.vue'));
 const WorkshopSchedulePreview=defineAsyncComponent(()=>import('./WorkshopSchedulePreview.vue'));
 const capacityOpen=ref(false),scheduleOpen=ref(false);
@@ -18,11 +21,27 @@ const totals=computed(()=>jobRollup(jobs.value));
 const outsideChoice=computed(()=>jobs.value.find(j=>j.id===choice.value)&&!visibleJobs.value.some(j=>j.id===choice.value));
 function openListed(id){choice.value=id;return load();}
 const workshop=ref(''),dueDate=ref(''),actor=ref(''),trackingNote=ref('');
-function fulfil(status){return run(async()=>{record.value=await request('/api/jobs/'+record.value.id+'/fulfilment',{revision:revision.value,expectedRevision:record.value.revisions.length,expectedEvent:selected().fulfilment?.events.length??0,status,workshop:workshop.value,dueDate:dueDate.value,actor:actor.value,note:trackingNote.value});await refresh();message.value='Workshop progress recorded: '+status;});}
+function updateRevision(action,fields,success){
+  return run(async()=>{
+    record.value=await request('/api/jobs/'+record.value.id+'/'+action,
+      {...fields,revision:revision.value,expectedRevision:record.value.revisions.length});
+    await refresh();
+    message.value=success;
+  });
+}
+function fulfil(status){
+  return updateRevision('fulfilment',{expectedEvent:selected().fulfilment?.events.length??0,status,
+    workshop:workshop.value,dueDate:dueDate.value,actor:actor.value,note:trackingNote.value},
+    'Workshop progress recorded: '+status);
+}
 function backup(){return run(async()=>emit('record',await exportJobBackup(record.value)));}
 function restoreFile(event){const file=event.target.files?.[0];event.target.value='';if(!file)return;return run(async()=>{if(file.size>MAX_JOB_BACKUP_BYTES)throw Error('Job backup exceeds 16 MiB');const input=JSON.parse(await file.text());const restored=await request('/api/jobs/restore',input);record.value=restored;choice.value=restored.id;revision.value=restored.revisions.length;comparison.value='';await refresh();message.value='Workshop job restored as a new local record';});}
-function saveQuote({pricing,details}){return run(async()=>{record.value=await request('/api/jobs/'+record.value.id+'/quotes',{revision:revision.value,expectedRevision:record.value.revisions.length,expectedQuoteCount:selected().quotes?.length??0,pricing,details});await refresh();message.value='Revision quote snapshot saved';});}
-function quoteStatus(input){return run(async()=>{record.value=await request('/api/jobs/'+record.value.id+'/quote-status',{...input,revision:revision.value,expectedRevision:record.value.revisions.length});await refresh();message.value='Quote status recorded: '+input.status;});}
+function saveQuote({pricing,details}){
+  return updateRevision('quotes',{expectedQuoteCount:selected().quotes?.length??0,pricing,details},'Revision quote snapshot saved');
+}
+function quoteStatus(input){
+  return updateRevision('quote-status',input,'Quote status recorded: '+input.status);
+}
 const selected=()=>record.value?.revisions.find(r=>r.number===revision.value);
 const capacityCandidate=computed(()=>record.value&&revision.value===record.value.revisions.length&&selected()?.status==='reviewed'&&!selected()?.fulfilment&&workshop.value.trim()?{id:record.value.id,workshop:workshop.value,dueDate:dueDate.value,summary:selected().manifest.summary}:null);
 watch(()=>props.project,()=>comparison.value='',{deep:true});
@@ -32,19 +51,24 @@ async function run(action){if(busy.value)return;busy.value=true;try{await action
 function load(){return run(async()=>{record.value=await request('/api/jobs/'+choice.value);revision.value=record.value.revisions.length;quoteFocus.value='';comparison.value='';message.value='Workshop job opened';});}
 function create(){return run(async()=>{record.value=await request('/api/jobs',{name:name.value,project:props.project});choice.value=record.value.id;revision.value=1;await refresh();message.value='Workshop job created';});}
 function revise(){return run(async()=>{record.value=await request('/api/jobs/'+record.value.id+'/revisions',{project:props.project,expectedRevision:record.value.revisions.length});revision.value=record.value.revisions.length;comparison.value='';await refresh();message.value='Workshop job revision saved';});}
-function review(){return run(async()=>{record.value=await request('/api/jobs/'+record.value.id+'/review',{revision:revision.value,expectedRevision:record.value.revisions.length,reviewer:reviewer.value,note:note.value});await refresh();message.value='Workshop revision marked reviewed';});}
+function review(){
+  return updateRevision('review',{reviewer:reviewer.value,note:note.value},'Workshop revision marked reviewed');
+}
 function compare(){return run(async()=>{const snapshot=JSON.stringify(props.project),result=await verifyJobManifest(JSON.stringify(selected().manifest),JSON.parse(snapshot));comparison.value=result.matchesCurrent&&snapshot===JSON.stringify(props.project)?'Revision matches current project':'Revision differs from current project';});}
 onMounted(()=>run(refresh));
 </script>
 <template>
   <section aria-label="Workshop job records" class="workshop-jobs">
-    <h3>Workshop job records</h3><p class="hint">Stored by this local service, independently of project saves. Revisions keep immutable model snapshots. Reviewed records document a local review, not production approval.</p>
+    <h3>Workshop job records</h3><p class="hint">Jobs save separately. Review does not authorize production.</p>
+    <button type="button" :aria-expanded="productionOpen" @click="productionOpen=!productionOpen">Production dashboard</button>
+    <ProductionBoard v-if="productionOpen" :jobs="jobs" :record="record" :revision="selected()" :busy="busy"
+      @quality="updateRevision('quality',$event,'Quality entry saved')" @open="openListed" @refresh="run(refresh)" @schedule="scheduleOpen=true" @capacity="capacityOpen=true"/>
     <button type="button" :aria-expanded="capacityOpen" @click="capacityOpen=!capacityOpen">Workshop capacity planning</button>
     <WorkshopCapacity v-if="capacityOpen" :jobs="jobs" :candidate="capacityCandidate"/>
     <button type="button" :aria-expanded="scheduleOpen" @click="scheduleOpen=!scheduleOpen">Resource schedule</button>
     <WorkshopSchedulePreview v-if="scheduleOpen" :jobs="jobs"/>
     <QuoteRegister :refresh-key="registerVersion" :busy="busy" @open="openQuote"/><fieldset :disabled="busy"><label>Workshop job name<input v-model="name" maxlength="80"></label><button :disabled="!name.trim()" @click="create">Create workshop job</button>
-    <label>Restore workshop job backup<input type="file" accept=".json,application/json" aria-label="Restore workshop job backup file" @change="restoreFile"></label><p class="hint">Restore verifies all snapshots and history, creates a new job ID and renames name conflicts. Existing jobs stay intact. Restored review/tracking claims are not authenticated.</p><button @click="run(refresh)">Refresh workshop jobs</button>
+    <label>Restore workshop job backup<input type="file" accept=".json,application/json" aria-label="Restore workshop job backup file" @change="restoreFile"></label><p class="hint">Restore validates a copy. Actor identities are unverified.</p><button @click="run(refresh)">Refresh workshop jobs</button>
     <section aria-label="Workshop job register">
       <p data-testid="job-rollup">{{ totals.total }} jobs · {{ totals.planned||0 }} planned · {{ totals.reviewed||0 }} reviewed · {{ (totals.assigned||0)+(totals['in-production']||0) }} active · {{ totals.completed||0 }} completed · {{ totals.cancelled||0 }} cancelled · {{ totals.blocked||0 }} blocked</p>
       <label>Search workshop jobs<input v-model="query" type="search" placeholder="Name, workshop or ID"></label>
@@ -70,7 +94,7 @@ onMounted(()=>run(refresh));
         <ol><li v-for="event in selected().fulfilment.events" :key="event.number">{{ event.status }} · {{ event.at }} · {{ event.actor }} · {{ event.note }}</li></ol>
       </section>
       <template v-if="revision===record.revisions.length&&selected().status==='reviewed'&&(!selected().fulfilment||['assigned','in-production'].includes(selected().fulfilment.status))">
-        <p class="hint">Local tracking only. Assignment does not contact a workshop or send machine instructions. Close an active assignment before creating another model revision.</p>
+        <p class="hint">Local tracking only. Close the assignment before revising.</p>
         <label>Tracking actor<input v-model="actor" maxlength="80"></label><label>Tracking notes<textarea v-model="trackingNote" maxlength="1000"></textarea></label>
         <template v-if="!selected().fulfilment"><label>Assigned workshop<input v-model="workshop" maxlength="80"></label><label>Workshop due date<input v-model="dueDate" type="date"></label><button :disabled="!actor.trim()||!trackingNote.trim()||!workshop.trim()" @click="fulfil('assigned')">Assign workshop</button></template>
         <template v-else><button v-if="selected().fulfilment.status==='assigned'" :disabled="!actor.trim()||!trackingNote.trim()" @click="fulfil('in-production')">Start production tracking</button><button v-if="selected().fulfilment.status==='in-production'" :disabled="!actor.trim()||!trackingNote.trim()" @click="fulfil('completed')">Mark workshop completed</button><button :disabled="!actor.trim()||!trackingNote.trim()" @click="fulfil('cancelled')">Cancel workshop assignment</button></template>

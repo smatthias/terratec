@@ -1,8 +1,10 @@
 <script setup>
-import {onMounted,onBeforeUnmount,watch} from 'vue'
+import {ref,defineAsyncComponent,onMounted,onBeforeUnmount,watch} from 'vue'
 import {CanvasTexture,SRGBColorSpace} from 'three'
 import {bounds} from '../shared/geometry.mjs'
-const props=defineProps({state:Function,view:String,active:Boolean,hasItems:Boolean})
+const Showcase=defineAsyncComponent(()=>import('./Showcase.vue'))
+const props=defineProps({showing:Boolean,demo:Boolean,state:Function,view:String,active:Boolean,hasItems:Boolean})
+const showcase=ref(null)
 let map,timer,stamp
 // Bake the floor finish and soft contact shading into a single bounded texture.
 // Redraw after edits settle so a cabinet drag never allocates a canvas per frame.
@@ -50,48 +52,20 @@ function finish(){
  floor.userData.baseColor=enabled?0xffffff:0x9eb8ac
  material.color.setHex(floor.userData.baseColor)
  material.needsUpdate=true
+ showcase.value?.applyFinish()
 }
 function refresh(){clearTimeout(timer);timer=setTimeout(finish,90)}
 defineExpose({refresh})
 watch(()=>props.view,finish)
 onMounted(finish)
 onBeforeUnmount(()=>{clearTimeout(timer);map?.dispose()})
-function jump(mode){
- const {camera,controls,room,item}=props.state()
- if(!camera?.isPerspectiveCamera||!controls)return
- const b=bounds(room.outline),h=room.height
- controls.enableDamping=false;controls.update()
- const eye=camera.position,target=controls.target,aspect=camera.aspect
- if(mode==='Detail'){
-  const f=item??room.furniture[0]
-  if(!f)return
-  const angle=f.rotation*Math.PI/180,d=Math.max(f.width/aspect,f.height,.35)*1.6+f.depth/2
-  target.set(f.x,f.height*.5,f.z)
-  eye.set(f.x+d*Math.sin(angle+.39),f.height*.5+d*.43,f.z+d*Math.cos(angle+.39))
- }else if(mode==='Interior'){
-  target.set(b.x,h*.39,b.minZ)
-  eye.set(b.x+b.width*.13,Math.min(1.6,h*.8),b.maxZ-b.depth*.04)
- }else{
-  const d=Math.max(Math.hypot(b.width,b.depth)/aspect,h+.58*Math.max(b.width,b.depth))*1.65
-  target.set(b.x,h*.36,b.z)
-  eye.copy(target).addScaledVector(camera.up,d*.49)
-  eye.x+=d*.52;eye.z+=d*.78
- }
- controls.update();controls.enableDamping=true
-}
 </script>
 <template>
 <a class="gallery" href="/gallery/index.html" target="_blank" rel="noopener">Gallery ↗</a>
 <Teleport to=".workspace">
-<div v-if="active&&view==='3D'" class="angles" role="group" aria-label="Room camera">
-<button v-for="name in ['Overview','Interior','Detail']" :key="name" :disabled="name==='Detail'&&!hasItems" @click="jump(name)">{{name}}</button>
-</div>
+<Showcase ref="showcase" v-if="showing&&active&&view==='3D'" :state="state" :demo="demo" :has-items="hasItems"/>
 </Teleport>
 </template>
 <style scoped>
 .gallery{color:white;font-size:12px;padding:5px;text-decoration:none}
-.angles{display:none;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#102d2bef;padding:5px;border-radius:10px;z-index:10001}
-:global(.presenting .angles){display:flex;gap:4px}
-.angles button{color:white;padding:7px 12px;border:0}
-.angles button:hover,.angles button:focus{background:#386b60}
 </style>
