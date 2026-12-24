@@ -1,3 +1,4 @@
+import {lifecyclePage} from './demo-lifecycle.mjs';
 import {fleetPage} from './demo-fleet.mjs';
 import {portfolioPage} from './demo-portfolio.mjs';
 import {cp,readFile,rm,writeFile} from 'node:fs/promises';
@@ -28,6 +29,10 @@ export async function launchDemo(config,dist=fileURLToPath(new URL('../dist/',im
       await writeFile(join(staticDir,'portfolio.html'),portfolioPage(manifest),{flag:'wx'});
       navigation='<a style="pointer-events:auto;color:inherit" href="/portfolio.html" target="_blank" rel="noopener">Customer portfolios ↗</a> · ';
     }
+    if(manifest.lifecycle){
+      await writeFile(join(staticDir,'lifecycle.html'),lifecyclePage(manifest.lifecycle),{flag:'wx'});
+      navigation='<a style="pointer-events:auto;color:inherit" href="/lifecycle.html" target="_blank" rel="noopener">Production replay ↗</a> · ';
+    }
     const label='<aside style="position:fixed;bottom:0;right:0;z-index:2147483647;background:#ffda75;color:#171f28;padding:3px 8px;font:700 12px system-ui;pointer-events:none">'+navigation+'SYNTHETIC DEMO · Temporary data</aside>';
     await writeFile(index,page.replace('<title>','<title>DEMO · ').replace('<body>','<body>'+label));
     server=makeServer({dataDir,staticDir,reviewers:''});
@@ -42,6 +47,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const demo=await launchDemo(options(process.argv.slice(2)));
   console.log('SYNTHETIC DEMO · '+demo.manifest.count+' jobs · planning date '+demo.manifest.day);
   console.log(demo.url);
+  if(demo.manifest.lifecycle)console.log(demo.url+'/lifecycle.html');
   if(demo.manifest.fleet)console.log(demo.url+'/fleet.html');
   if(demo.manifest.portfolios)console.log(demo.url+'/portfolio.html');
   console.log('Press Ctrl+C to stop and remove the temporary workspace.');

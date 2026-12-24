@@ -10,6 +10,27 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase III · Batch 4 of 10
+
+**Manufacturing lifecycle simulation.** Run the replay from the source checkout.
+
+    npm run demo -- --scenario lifecycle --seed workshop-01 --count 50
+
+Open **Production replay** from the temporary workspace. Play, step through
+events or drag the clock. Select the filter to isolate quality holds, delays
+and missing capacity. The clock reads the original fleet bookings. The
+workspace stores final job and inspection records and stays unchanged
+when you rewind. Use demo:seed with the same arguments to retain the data.
+
+Only booked minutes count. After setup, each started 32-minute sheet cycle
+issues stock in manifest order. Unfinished jobs cannot ship. Each workshop
+has one independent finishing bench operating around the clock in finish
+order. Inspection takes two minutes per component with a ten-minute minimum.
+A simulated defect adds 45 minutes for repair and ten for reinspection.
+Transit takes four hours with a possible twelve-hour delay. Job IDs determine
+defects and delays reproducibly. Arrival at or after midnight UTC following
+the due date is late. These synthetic events provide no release evidence.
+
 ## Phase III · Batch 3 of 10
 
 **Virtual workshop fleet.** Run the demo with its synthetic fleet scenario.
@@ -108,7 +129,6 @@ the same initial records. Increasing the count preserves the previous cases.
 
 | Batch | Scope |
 |---|---|
-| 04 | Manufacturing lifecycle simulation |
 | 05 | Commercial and financial simulation |
 | 06 | Failure injection and recovery |
 | 07 | End-to-end business scenarios |

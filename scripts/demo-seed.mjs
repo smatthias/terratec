@@ -1,3 +1,4 @@
+import {simulateLifecycle} from './demo-lifecycle.mjs';
 import {sites,fleetCase,buildFleet} from './demo-fleet.mjs';
 import {portfolioCase,portfolioCustomer,designHistory,portfolioSummary} from './demo-portfolio.mjs';
 import {createHash} from 'node:crypto';
@@ -28,7 +29,7 @@ export function options(args){
   for(let i=0;i<args.length;i+=2){
     const flag=args[i],value=args[i+1];
     if(!['--seed','--count','--scenario'].includes(flag)||!value||value.startsWith('--')||Object.hasOwn(values,flag.slice(2)))
-      throw Error('Use --seed NAME --count 1..50 --scenario basic|portfolio|fleet');
+      throw Error('Use --seed NAME --count 1..50 --scenario basic|portfolio|fleet|lifecycle');
     values[flag.slice(2)]=value;
   }
   if(values.count!==undefined){
@@ -39,12 +40,12 @@ export function options(args){
 }
 
 export async function generateDemo({seed='workshop-01',count=12,scenario='basic'}={}){
-  if(!['basic','portfolio','fleet'].includes(scenario))throw Error('Choose basic, portfolio or fleet');
+  if(!['basic','portfolio','fleet','lifecycle'].includes(scenario))throw Error('Choose basic, portfolio, fleet or lifecycle');
   if(typeof seed!=='string'||!/^[a-zA-Z0-9_-]{1,48}$/.test(seed))throw Error('Use a short alphanumeric seed with optional dash or underscore');
   if(!Number.isInteger(count)||count<1||count>50)throw Error('Choose 1 to 50 jobs');
   const files=new Map(),links=[],accounts=[];
   const put=(name,value)=>files.set(name,text(value));
-  const fleet=scenario==='fleet',fleetJobs=[];
+  const fleet=['fleet','lifecycle'].includes(scenario),fleetJobs=[];
   const capacities=validateWorkshopCapacity(fleet?
     sites.map((name,i)=>({name,sheetsPerDay:4+i%5})):
     workshops.map((name,i)=>({name,sheetsPerDay:i?5:1})));
@@ -113,7 +114,16 @@ export async function generateDemo({seed='workshop-01',count=12,scenario='basic'
   }
   const plan=fleet?buildFleet(fleetJobs):null;
   if(plan)put('workshop-schedule.json',plan.schedule);
+  const lifecycle=scenario==='lifecycle'?simulateLifecycle(plan.snapshot,fleetJobs):null;
+  if(lifecycle){
+    for(const [i,job] of fleetJobs.entries()){
+      await validateJobBackup(JSON.parse(await exportJobBackup(job)));
+      links[i].state=job.revisions.at(-1).fulfilment.status;
+      put('jobs/'+job.id+'.json',job);
+    }
+  }
   const manifest={format:'terratec-synthetic',version:1,synthetic:true,seed,day,count,links,
+    ...(lifecycle?{lifecycle}:{}),
     ...(plan?{scenario,fleet:plan.snapshot}:{}),
     ...(accounts.length?{scenario,portfolios:portfolioSummary(accounts)}:{}),
     files:Object.fromEntries([...files].map(([path,bytes])=>[path,hash(bytes)]))};
