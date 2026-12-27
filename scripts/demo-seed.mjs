@@ -1,3 +1,4 @@
+import {commercialSnapshot} from './demo-commercial.mjs';
 import {simulateLifecycle} from './demo-lifecycle.mjs';
 import {sites,fleetCase,buildFleet} from './demo-fleet.mjs';
 import {portfolioCase,portfolioCustomer,designHistory,portfolioSummary} from './demo-portfolio.mjs';
@@ -29,7 +30,7 @@ export function options(args){
   for(let i=0;i<args.length;i+=2){
     const flag=args[i],value=args[i+1];
     if(!['--seed','--count','--scenario'].includes(flag)||!value||value.startsWith('--')||Object.hasOwn(values,flag.slice(2)))
-      throw Error('Use --seed NAME --count 1..50 --scenario basic|portfolio|fleet|lifecycle');
+      throw Error('Use --seed NAME --count 1..50 --scenario basic|portfolio|fleet|lifecycle|commercial');
     values[flag.slice(2)]=value;
   }
   if(values.count!==undefined){
@@ -40,11 +41,12 @@ export function options(args){
 }
 
 export async function generateDemo({seed='workshop-01',count=12,scenario='basic'}={}){
-  if(!['basic','portfolio','fleet','lifecycle'].includes(scenario))throw Error('Choose basic, portfolio, fleet or lifecycle');
+  if(!['basic','portfolio','fleet','lifecycle','commercial'].includes(scenario))throw Error('Choose basic, portfolio, fleet, lifecycle or commercial');
   if(typeof seed!=='string'||!/^[a-zA-Z0-9_-]{1,48}$/.test(seed))throw Error('Use a short alphanumeric seed with optional dash or underscore');
   if(!Number.isInteger(count)||count<1||count>50)throw Error('Choose 1 to 50 jobs');
   const files=new Map(),links=[],accounts=[];
   const put=(name,value)=>files.set(name,text(value));
+  const commercial=scenario==='commercial',salesJobs=[];
   const fleet=['fleet','lifecycle'].includes(scenario),fleetJobs=[];
   const capacities=validateWorkshopCapacity(fleet?
     sites.map((name,i)=>({name,sheetsPerDay:4+i%5})):
@@ -58,7 +60,7 @@ export async function generateDemo({seed='workshop-01',count=12,scenario='basic'
       return [s.slice(0,8),s.slice(8,12),'4'+s.slice(13,16),'8'+s.slice(17,20),s.slice(20,32)].join('-');
     };
     const dispatch=fleet?fleetCase(i):null;
-    const profile=scenario==='portfolio'?portfolioCase(i,number):null;
+    const profile=commercial||scenario==='portfolio'?portfolioCase(i,number):null;
     const tag='DEMO '+String(i+1).padStart(3,'0'),state=dispatch?.state??profile?.state??states[i%states.length];
     const when=profile?.when??(minute=>new Date(Date.UTC(2026,10,1+number('day',25),9,minute)).toISOString());
     if(profile&&profile.visit===0){
@@ -106,6 +108,7 @@ export async function generateDemo({seed='workshop-01',count=12,scenario='basic'
     await validateJobBackup(JSON.parse(await exportJobBackup(job)));
     put('jobs/'+job.id+'.json',job);
     if(fleet)fleetJobs.push(job);
+    if(commercial)salesJobs.push(job);
     const quote=revision.quotes?.[0];
     const link={customer:customer.id,project:id('project'),job:job.id,quote:quote?.id??null,state};
     links.push(link);
@@ -122,7 +125,10 @@ export async function generateDemo({seed='workshop-01',count=12,scenario='basic'
       put('jobs/'+job.id+'.json',job);
     }
   }
+  const sales=commercial?commercialSnapshot(salesJobs,day):null;
+  if(sales)put('sales-orders.json',{version:1,orders:sales.orders,checksum:hash(JSON.stringify(sales.orders))});
   const manifest={format:'terratec-synthetic',version:1,synthetic:true,seed,day,count,links,
+    ...(sales?{commercial:sales.snapshot}:{}),
     ...(lifecycle?{lifecycle}:{}),
     ...(plan?{scenario,fleet:plan.snapshot}:{}),
     ...(accounts.length?{scenario,portfolios:portfolioSummary(accounts)}:{}),

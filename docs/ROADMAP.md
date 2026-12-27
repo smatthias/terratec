@@ -10,6 +10,28 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase III · Batch 5 of 10
+
+**Commercial and financial simulation.** From a built source checkout run
+
+    npm run demo -- --scenario commercial --seed workshop-01 --count 12
+
+Open **Orders and cash flow** in the demo banner. The scenario converts
+accepted portfolio quotes into workspace orders. Every third order starting
+with the first receives a 5% discount. The simulation applies 19% tax after
+discount, collects 30% upfront and schedules the balance for day 30.
+Every third order remains partially paid. Other completed orders settle
+on their due dates. Unfinished work has estimated costs only. Completed
+work includes materials, hardware, labour, machine time and incidentals.
+
+The initial snapshot on 23 December 2026 stays fixed after workspace edits.
+Filter overdue invoices or switch between six-week collection assumptions.
+The base case recovers overdue amounts in week two. The delayed case omits
+them and shifts other receipts by 14 days. Both charge all estimated
+unfinished production costs in week one. Cash changes exclude opening
+balances, tax remittances and new sales. Invoice schedules are synthetic
+and local. No external billing or payment service is used.
+
 ## Phase III · Batch 4 of 10
 
 **Manufacturing lifecycle simulation.** Run the replay from the source checkout.
@@ -129,7 +151,6 @@ the same initial records. Increasing the count preserves the previous cases.
 
 | Batch | Scope |
 |---|---|
-| 05 | Commercial and financial simulation |
 | 06 | Failure injection and recovery |
 | 07 | End-to-end business scenarios |
 | 08 | Performance and scale tests |
