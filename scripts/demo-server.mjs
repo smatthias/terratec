@@ -1,3 +1,4 @@
+import {evidence,evidencePage} from './demo-evidence.mjs';
 import {controlPlans,controlsPage} from './demo-controls.mjs';
 import {businessPage} from './demo-business.mjs';
 import {recoveryPage} from './demo-recovery.mjs';
@@ -46,6 +47,8 @@ export async function launchDemo(config,dist=fileURLToPath(new URL('../dist/',im
       navigation='<a style="pointer-events:auto;color:inherit" href="/lifecycle.html" target="_blank" rel="noopener">Production replay ↗</a> · ';
     }
     if(manifest.business){
+      const report=await evidence({manifest,dataDir});
+      await writeFile(join(staticDir,'validation.html'),evidencePage(report),{flag:'wx'});
       await writeFile(join(staticDir,'controls.html'),controlsPage(await controlPlans(manifest)),{flag:'wx'});
       await writeFile(join(staticDir,'business.html'),businessPage(manifest),{flag:'wx'});
       navigation='<a style="pointer-events:auto;color:inherit" href="/business.html" target="_blank" rel="noopener">Business scenarios ↗</a> · ';
@@ -64,7 +67,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const demo=await launchDemo(options(process.argv.slice(2)));
   console.log('SYNTHETIC DEMO · '+demo.manifest.count+' jobs · planning date '+demo.manifest.day);
   console.log(demo.url);
-  if(demo.manifest.business)console.log(demo.url+'/business.html',demo.url+'/controls.html');
+  if(demo.manifest.business)console.log(demo.url+'/business.html',demo.url+'/controls.html',demo.url+'/validation.html');
   if(demo.manifest.recovery)console.log(demo.url+'/recovery.html');
   if(demo.manifest.commercial)console.log(demo.url+'/commercial.html');
   if(demo.manifest.lifecycle)console.log(demo.url+'/lifecycle.html');

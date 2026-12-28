@@ -1,3 +1,4 @@
+import {launchDemo} from './demo-server.mjs';
 import {controlPlans,controlsPage} from './demo-controls.mjs';
 import {businessPage} from './demo-business.mjs';
 import {recoveryPage} from './demo-recovery.mjs';
@@ -109,6 +110,16 @@ try{
    await clock.waitForFunction(t=>document.getElementById('clock').textContent!==t,initialTime);
    await clock.locator('#restart').click();
    assert.equal(await value('clock'),initialTime);
+   const validationDemo=await launchDemo({scenario:'business'});
+   try{
+     await clock.goto(validationDemo.url+'/validation.html');
+     assert.equal(await clock.locator('article.pass').count(),6);
+     assert.equal(await clock.locator('#stages article:visible').count(),6);
+     await clock.locator('#open').uncheck();
+     assert.equal(await clock.locator('#stages article:visible').count(),18);
+     const [download]=await Promise.all([clock.waitForEvent('download'),clock.locator('a[download]').click()]);
+     assert.equal(JSON.parse(await readFile(await download.path(),'utf8')).passed,true);
+   }finally{await validationDemo.close();}
  }finally{await clock.close();}
  await newPage();const calculate=()=>clickResponse(page.getByRole('button',{name:/^Calculate geometry/}),'/api/geometry','POST');assert.equal((await calculate()).area,24);await page.getByText('24.00 m²',{exact:true}).waitFor();await page.getByLabel('Project name',{exact:true}).fill('Packaged browser studio');
  const record=await clickResponse(page.getByRole('button',{name:'Save project',exact:true}),'/api/projects','POST');await page.getByText('Project saved',{exact:true}).waitFor();assert.equal(record.project.name,'Packaged browser studio');

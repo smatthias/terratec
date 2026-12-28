@@ -10,6 +10,25 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase III · Batch 10 of 10
+
+**Validation and evidence dashboard.** Phase III engineering is complete.
+Open **Business scenarios → Validation and evidence** in the business demo.
+The dashboard checks the initial synthetic workspace against its seed file
+hashes, order identities, schedule, recovery totals, quality history and
+payments. It does not monitor edits made after launch.
+
+Clear the outstanding filter to see all 18 formal stages. Dependencies
+and required evidence come from the acceptance board. Simulation results
+cannot promote a release stage. The JSON download includes the seed,
+count, manifest digest, validation outcomes and acceptance snapshot.
+
+Run `node scripts/demo-evidence.mjs` after building the native core to
+generate a fresh 50-enquiry report. CI retains `validation.html` and
+`validation.json` in the workspace-screenshots artifact alongside the
+separate benchmark results. Failed simulation checks return a nonzero
+exit status. The report identifies the CI revision when available.
+
 ## Phase III · Batch 9 of 10
 
 **Interactive demonstration controls.** Run the business demo and open
@@ -241,12 +260,6 @@ temporary-file cleanup. Remove the generated root when finished. No output
 directory override is supported. Use 1–50 jobs and a seed of 1–48 letters,
 digits, underscores or hyphens. The same seed and source revision reproduce
 the same initial records. Increasing the count preserves the previous cases.
-
-### Planned Phase III batches
-
-| Batch | Scope |
-|---|---|
-| 10 | Validation and evidence dashboard |
 
 ## Phase II · Batch 15
 
