@@ -142,7 +142,10 @@ try{
    assert.equal(await clock.locator('#backlog').textContent(),'164');
    await clock.locator('#short').check();
    assert.equal(await clock.locator('#stockList details:not(.risk)').count(),0);
-   await clock.locator('#reset').click();
+   await clock.locator('#resetPlan').click();
+   assert.equal(await clock.locator('#policy').inputValue(),'timely');
+   assert.equal(await clock.locator('#short').isChecked(),false);
+   assert.equal(await clock.locator('#backlog').textContent(),'0');
    await clock.locator('#delay').selectOption('2');
    assert.equal(await clock.locator('#backlog').textContent(),'189');
    await clock.locator('#day').press('End');

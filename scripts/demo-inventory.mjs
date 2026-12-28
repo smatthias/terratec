@@ -73,7 +73,7 @@ function mountInventory(data){
   }
   for(const key of ['policy','delay','short'])el(key).onchange=render;
   el('day').oninput=render;
-  el('reset').onclick=()=>{el('settings').reset();el('short').checked=false;render();};
+  el('resetPlan').onclick=()=>{el('settings').reset();el('short').checked=false;render();};
   render();
 }
 
@@ -95,7 +95,7 @@ input{accent-color:#147365}b{display:block;font-size:1.28rem;font-variant-numeri
 <label>Extra delay <select id="delay"><option value="0">None</option><option value="1">1 day</option>
 <option value="2">2 days</option><option value="3">3 days</option></select></label>
 <label>Day <input id="day" type="range" min="0" max="8" value="3"> <output id="when"></output></label>
-<button type="button" id="reset">Reset</button></form>
+<button type="button" id="resetPlan">Reset</button></form>
 <section>${Object.entries(metrics).map(([id,label])=>'<article>'+label+'<b id="'+id+'"></b></article>').join('')}</section>
 <h2>Comparison at ${data.deadline}</h2><section>
 <article>Lowest cost<b id="cheapest"></b></article><article>Delivery first<b id="timely"></b></article></section>
