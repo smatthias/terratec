@@ -2,14 +2,15 @@ import {previewWorkshopSchedule,validateWorkshopSchedule} from '../shared/worksh
 
 const duration=s=>s.endMinute-s.startMinute;
 const compare=(a,b)=>a.date.localeCompare(b.date)||a.startMinute-b.startMinute;
-function incident(rows){
+function incident(rows,mode,minutes){
+  if(mode==='none')return null;
   const first=rows.flatMap(r=>r.segments.map(s=>({...s,material:r.batches[0].material}))).sort(compare)[0];
   if(!first)return null;
   const site=rows[0].site;
-  const kind=['Breakdown','Absence','Shortage'][(Number(site.slice(-2))-1)%3];
+  const kind=mode==='machine'?'Breakdown':['Breakdown','Absence','Shortage'][(Number(site.slice(-2))-1)%3];
   const target=kind==='Breakdown'?first.machineId:kind==='Absence'?first.operatorId:first.material;
   const startMinute=first.startMinute+Math.floor(duration(first)/2);
-  return {site,kind,target,date:first.date,startMinute,endMinute:Math.min(1440,startMinute+180)};
+  return {site,kind,target,date:first.date,startMinute,endMinute:Math.min(1440,startMinute+minutes)};
 }
 
 function affected(event,row,slot){
@@ -47,9 +48,10 @@ function recover(row,event,schedule,{days,fleet}){
   return best?.segments??[];
 }
 
-export function recoveryPlan({snapshot,schedule},jobs){
+export function recoveryPlan({snapshot,schedule},jobs,{mode='mixed',minutes=180}={}){
+  if(!['none','mixed','machine'].includes(mode)||![60,180,360].includes(minutes))throw Error('Invalid outage settings');
   const events=[...new Set(snapshot.rows.map(r=>r.site))].map(site=>
-    incident(snapshot.rows.filter(r=>r.site===site))).filter(Boolean);
+    incident(snapshot.rows.filter(r=>r.site===site),mode,minutes)).filter(Boolean);
   const prices=new Map(jobs.map(j=>[j.id,j.revisions.at(-1).quotes[0].costing.totalCents]));
   const next={resources:schedule.resources,reservations:[]};
   const book=(jobId,slots)=>{
