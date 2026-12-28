@@ -1,3 +1,4 @@
+import {businessReport} from './demo-business.mjs';
 import {recoveryPlan} from './demo-recovery.mjs';
 import {commercialSnapshot} from './demo-commercial.mjs';
 import {simulateLifecycle} from './demo-lifecycle.mjs';
@@ -31,7 +32,7 @@ export function options(args){
   for(let i=0;i<args.length;i+=2){
     const flag=args[i],value=args[i+1];
     if(!['--seed','--count','--scenario'].includes(flag)||!value||value.startsWith('--')||Object.hasOwn(values,flag.slice(2)))
-      throw Error('Use --seed NAME --count 1..50 --scenario basic|portfolio|fleet|lifecycle|commercial|recovery');
+      throw Error('Use --seed NAME --count 1..50 --scenario basic|portfolio|fleet|lifecycle|commercial|recovery|business');
     values[flag.slice(2)]=value;
   }
   if(values.count!==undefined){
@@ -42,13 +43,14 @@ export function options(args){
 }
 
 export async function generateDemo({seed='workshop-01',count=12,scenario='basic'}={}){
-  if(!['basic','portfolio','fleet','lifecycle','commercial','recovery'].includes(scenario))throw Error('Choose basic, portfolio, fleet, lifecycle, commercial or recovery');
+  if(!['basic','portfolio','fleet','lifecycle','commercial','recovery','business'].includes(scenario))throw Error('Choose basic, portfolio, fleet, lifecycle, commercial, recovery or business');
   if(typeof seed!=='string'||!/^[a-zA-Z0-9_-]{1,48}$/.test(seed))throw Error('Use a short alphanumeric seed with optional dash or underscore');
   if(!Number.isInteger(count)||count<1||count>50)throw Error('Choose 1 to 50 jobs');
   const files=new Map(),links=[],accounts=[];
   const put=(name,value)=>files.set(name,text(value));
+  const business=scenario==='business';
   const commercial=scenario==='commercial',salesJobs=[];
-  const fleet=['fleet','lifecycle','recovery'].includes(scenario),fleetJobs=[];
+  const fleet=['fleet','lifecycle','recovery','business'].includes(scenario),fleetJobs=[];
   const capacities=validateWorkshopCapacity(fleet?
     sites.map((name,i)=>({name,sheetsPerDay:4+i%5})):
     workshops.map((name,i)=>({name,sheetsPerDay:i?5:1})));
@@ -62,13 +64,14 @@ export async function generateDemo({seed='workshop-01',count=12,scenario='basic'
     };
     const dispatch=fleet?fleetCase(i):null;
     const profile=commercial||scenario==='portfolio'?portfolioCase(i,number):null;
-    const tag='DEMO '+String(i+1).padStart(3,'0'),state=dispatch?.state??profile?.state??states[i%states.length];
-    const when=profile?.when??(minute=>new Date(Date.UTC(2026,10,1+number('day',25),9,minute)).toISOString());
+    const tag='DEMO '+String(i+1).padStart(3,'0'),state=business&&i%7===4?'reviewed':business&&i%7===6?'cancelled':
+      dispatch?.state??profile?.state??states[i%states.length];
+    const when=profile?.when??(minute=>new Date(Date.UTC(2026,business?11:10,1+number('day',business?10:25),9,minute)).toISOString());
     if(profile&&profile.visit===0){
       const {segment,material}=profile;
       accounts.push({customer:portfolioCustomer(profile,id('account')),segment,material,projects:[]});
     }
-    const customer=profile?accounts[profile.account].customer:{id:id('customer'),version:1,updatedAt:when(0),...validateCustomer({
+    const customer=profile?accounts[profile.account].customer:{id:id('customer'),version:1,updatedAt:when(business?-3000:0),...validateCustomer({
       name:tag+' '+['Interiors','Studio','Joinery','Design'][number('client',4)],
       email:'demo-'+(i+1)+'@example.invalid',notes:marker})};
     put('customers/'+customer.id+'.json',customer);
@@ -81,7 +84,7 @@ export async function generateDemo({seed='workshop-01',count=12,scenario='basic'
       depth:.5,thickness:.018,shelves:1+number('shelves'+n,4)}));
     const project=validateProject({...base,room:{...base.room,furniture}});
     put('projects/'+id('project')+'.json',{id:id('project'),updatedAt:when(1),project});
-    if(profile)put('projects/'+id('project')+'.timeline.json',designHistory(base,project,when));
+    if(profile||business)put('projects/'+id('project')+'.timeline.json',designHistory(base,project,when));
     const manifest=await createJobManifest(project,when(2));
     if((manifest.validation.status==='blocked')!==(state==='blocked'))throw Error('Unexpected handoff status for '+tag);
     const revision={number:1,manifest,status:'planned',review:null};
@@ -108,28 +111,32 @@ export async function generateDemo({seed='workshop-01',count=12,scenario='basic'
     const job={id:id('job'),name:tag+' workshop job',createdAt:when(2),updatedAt:when(10),revisions:[revision]};
     await validateJobBackup(JSON.parse(await exportJobBackup(job)));
     put('jobs/'+job.id+'.json',job);
-    if(fleet)fleetJobs.push(job);
-    if(commercial)salesJobs.push(job);
+    if(fleet&&revision.quotes?.[0].lifecycle?.status==='accepted')fleetJobs.push(job);
+    if(commercial||business)salesJobs.push(job);
     const quote=revision.quotes?.[0];
     const link={customer:customer.id,project:id('project'),job:job.id,quote:quote?.id??null,state};
+    if(business)link.enquiry=customer.updatedAt;
     links.push(link);
     if(profile)accounts[profile.account].projects.push({...link,name:project.name,at:when(1),units,
       decision:quote?(quote.lifecycle?.status??'draft'):null,cents:quote?.costing.totalCents??null});
   }
   const plan=fleet?buildFleet(fleetJobs):null;
-  const recovery=scenario==='recovery'?recoveryPlan(plan,fleetJobs):null;
+  const recovery=business||scenario==='recovery'?recoveryPlan(plan,fleetJobs):null;
   if(plan)put('workshop-schedule.json',recovery?.schedule??plan.schedule);
-  const lifecycle=scenario==='lifecycle'?simulateLifecycle(plan.snapshot,fleetJobs):null;
+  const production=business?{...plan.snapshot,rows:recovery.report.rows.map(r=>({...r,
+    segments:[...r.kept,...r.rebooked],remainingMinutes:r.unfilled}))}:plan?.snapshot;
+  const lifecycle=business||scenario==='lifecycle'?simulateLifecycle(production,fleetJobs):null;
   if(lifecycle){
-    for(const [i,job] of fleetJobs.entries()){
+    for(const job of fleetJobs){
       await validateJobBackup(JSON.parse(await exportJobBackup(job)));
-      links[i].state=job.revisions.at(-1).fulfilment.status;
+      links.find(l=>l.job===job.id).state=job.revisions.at(-1).fulfilment.status;
       put('jobs/'+job.id+'.json',job);
     }
   }
-  const sales=commercial?commercialSnapshot(salesJobs,day):null;
+  const sales=business||commercial?commercialSnapshot(salesJobs,business?'2027-01-12':day):null;
   if(sales)put('sales-orders.json',{version:1,orders:sales.orders,checksum:hash(JSON.stringify(sales.orders))});
   const manifest={format:'terratec-synthetic',version:1,synthetic:true,seed,day,count,links,
+    ...(business?{business:businessReport(salesJobs,links,recovery.report,lifecycle,sales)}:{}),
     ...(recovery?{recovery:recovery.report}:{}),
     ...(sales?{commercial:sales.snapshot}:{}),
     ...(lifecycle?{lifecycle}:{}),

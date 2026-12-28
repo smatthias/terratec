@@ -1,3 +1,4 @@
+import {businessPage} from './demo-business.mjs';
 import {recoveryPage} from './demo-recovery.mjs';
 import {commercialPage} from './demo-commercial.mjs';
 import {lifecyclePage} from './demo-lifecycle.mjs';
@@ -36,12 +37,16 @@ export async function launchDemo(config,dist=fileURLToPath(new URL('../dist/',im
       navigation='<a style="pointer-events:auto;color:inherit" href="/recovery.html" target="_blank" rel="noopener">Workshop recovery ↗</a> · ';
     }
     if(manifest.commercial){
-      await writeFile(join(staticDir,'commercial.html'),commercialPage(manifest.commercial),{flag:'wx'});
+      await writeFile(join(staticDir,'commercial.html'),commercialPage(manifest.commercial,!!manifest.business),{flag:'wx'});
       navigation='<a style="pointer-events:auto;color:inherit" href="/commercial.html" target="_blank" rel="noopener">Orders and cash flow ↗</a> · ';
     }
     if(manifest.lifecycle){
       await writeFile(join(staticDir,'lifecycle.html'),lifecyclePage(manifest.lifecycle),{flag:'wx'});
       navigation='<a style="pointer-events:auto;color:inherit" href="/lifecycle.html" target="_blank" rel="noopener">Production replay ↗</a> · ';
+    }
+    if(manifest.business){
+      await writeFile(join(staticDir,'business.html'),businessPage(manifest),{flag:'wx'});
+      navigation='<a style="pointer-events:auto;color:inherit" href="/business.html" target="_blank" rel="noopener">Business scenarios ↗</a> · ';
     }
     const label='<aside style="position:fixed;bottom:0;right:0;z-index:2147483647;background:#ffda75;color:#171f28;padding:3px 8px;font:700 12px system-ui;pointer-events:none">'+navigation+'SYNTHETIC DEMO · Temporary data</aside>';
     await writeFile(index,page.replace('<title>','<title>DEMO · ').replace('<body>','<body>'+label));
@@ -57,6 +62,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const demo=await launchDemo(options(process.argv.slice(2)));
   console.log('SYNTHETIC DEMO · '+demo.manifest.count+' jobs · planning date '+demo.manifest.day);
   console.log(demo.url);
+  if(demo.manifest.business)console.log(demo.url+'/business.html');
   if(demo.manifest.recovery)console.log(demo.url+'/recovery.html');
   if(demo.manifest.commercial)console.log(demo.url+'/commercial.html');
   if(demo.manifest.lifecycle)console.log(demo.url+'/lifecycle.html');

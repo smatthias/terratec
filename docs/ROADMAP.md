@@ -10,6 +10,27 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase III · Batch 7 of 10
+
+**End-to-end business scenarios.** Run the connected simulation.
+
+    npm run demo -- --scenario business --seed workshop-01 --count 50
+
+Open **Business scenarios** and expand a customer to trace the enquiry,
+design review, quote decision and subsequent events. In each seven
+enquiries the fifth awaits a response and the
+seventh declines. Only accepted quotes receive orders and workspace
+reservations. The fleet view shows original bookings. Recovery applies
+before the production replay, inspections and delivery. A repair adds
+55 minutes of simulated labour including reinspection.
+
+The workshop planning date is 23 December 2026. Sales close on 12 January
+2027 to include the 30-day payment cycle. Orders collect a 30% deposit.
+Only delivered jobs can collect a balance, with every third order starting
+from the first left partially paid. The action filter includes unanswered
+quotes, capacity shortages and unpaid deliveries. Figures are synthetic,
+remain fixed after manual edits and do not constitute release evidence.
+
 ## Phase III · Batch 6 of 10
 
 **Failure injection and recovery.** Run the synthetic workshop drill.
@@ -174,7 +195,6 @@ the same initial records. Increasing the count preserves the previous cases.
 
 | Batch | Scope |
 |---|---|
-| 07 | End-to-end business scenarios |
 | 08 | Performance and scale tests |
 | 09 | Interactive demonstration controls |
 | 10 | Validation and evidence dashboard |

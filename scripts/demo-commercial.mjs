@@ -26,8 +26,9 @@ export function commercialSnapshot(jobs,day){
     pay(deposit,createdAt,'deposit');
     const completed=rev.fulfilment.status==='completed';
     if(completed){
+      const repairMinutes=rev.quality?.some(e=>e.action==='repair')?55:0;
       const values={materials:c.materialCents,hardware:c.hardwareCents,other:800,
-        labourMinutes:c.labourMinutes+(index%4)*15,labourRate:c.pricing.labourHourlyCents,
+        labourMinutes:c.labourMinutes+(index%4)*15+repairMinutes,labourRate:c.pricing.labourHourlyCents,
         machineMinutes:rev.manifest.summary.sheets*32,machineRate:1800,targetBps:1500};
       order.costHistory=[{values,note:'SYNTHETIC production cost',at:rev.fulfilment.events.at(-1).at}];
       if(index%3!==0&&due<=day)pay(order.total-deposit,due+'T12:00:00.000Z','balance');
@@ -60,7 +61,7 @@ export function forecast(items,day,stress){
   return weeks.map(w=>({...w,net:w.receipts-w.costs,cumulative:cumulative+=w.receipts-w.costs}));
 }
 
-export function commercialPage({day,summary:s,items,overdue,base,stress}){
+export function commercialPage({day,summary:s,items,overdue,base,stress},business=false){
   const money=n=>new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR'}).format(n/100);
   const escape=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
   const metrics=[
@@ -91,7 +92,7 @@ td,th{text-align:right;padding:8px;border-bottom:1px solid #dae5e2}th:first-chil
 .Overdue{background:#fff1df;color:#8f3011}input{accent-color:#147365}
 #stress:checked~#normal,#stress:not(:checked)~#delayed,#arrears:checked~.scroll tbody tr:not(.Overdue){display:none}
 </style><main><header><small>SYNTHETIC DEMO · ${day} UTC</small><h1>Orders and cash flow</h1>
-<a href="/">Sales workspace</a> · <a href="/portfolio.html">Customer portfolios</a></header>
+<a href="/">Sales workspace</a> · ${business?'<a href="/business.html">Business scenarios</a>':'<a href="/portfolio.html">Customer portfolios</a>'}</header>
 <section>${metrics.map(([k,v])=>'<article>'+k+'<b>'+v+'</b></article>').join('')}</section>
 <h2>Six-week cash movement</h2>
 <p>Base case collects overdue balances in week two and other balances on their due dates. Both cases pay estimated costs for unfinished orders in week one. Excludes opening cash, tax remittances and new orders.</p>
