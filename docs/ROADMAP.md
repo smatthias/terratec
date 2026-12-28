@@ -10,6 +10,30 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase IV · Batch 4 of 10
+
+**Inventory and supplier management.** Open **Inventory and suppliers**
+in the temporary simulation.
+
+    npm run demo -- --scenario inventory --count 50
+
+Compare no orders, lowest delivered cost and delivery-first purchasing.
+Use the day slider to replay receipts and issues. Apply up to three days
+of delay after selecting suppliers. Expand a stock row for pack prices,
+delivery fees, reserve quantity and the jobs requesting sheets.
+
+Each workshop orders separately on 21 December 2026. Opening balances
+and three supplier catalogs are synthetic. Each stock group has a
+two-sheet reserve. Demand uses original job sheets on the first booking
+date or the due date when no slot exists. The delivery-first strategy
+limits offers to those reaching the first shortage on time, or the
+earliest arrival if all are late. The existing procurement planner
+then compares pack quantities and consolidated supplier delivery fees.
+
+Daily receipts precede issues. Late arrivals fill the backlog while
+missed original dates remain visible. Inventory uses quoted sheet rates.
+Totals exclude tax. No supplier is contacted and no real stock changes.
+
 ## Phase IV · Batch 3 of 10
 
 **Simulated machine maintenance.** Open **Machine health** in the demo.

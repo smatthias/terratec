@@ -1,3 +1,4 @@
+import {inventoryPage} from './demo-inventory.mjs';
 import {maintenancePage} from './demo-maintenance.mjs';
 import {nestingPage} from './demo-nesting.mjs';
 import {optimizationPage} from './demo-optimization.mjs';
@@ -41,6 +42,10 @@ export async function launchDemo(config,dist=fileURLToPath(new URL('../dist/',im
       await writeFile(join(staticDir,'recovery.html'),recoveryPage(manifest.recovery),{flag:'wx'});
       navigation='<a style="pointer-events:auto;color:inherit" href="/recovery.html" target="_blank" rel="noopener">Workshop recovery ↗</a> · ';
     }
+    if(manifest.inventory){
+      await writeFile(join(staticDir,'inventory.html'),inventoryPage(manifest.inventory),{flag:'wx'});
+      navigation='<a style="pointer-events:auto;color:inherit" href="/inventory.html" target="_blank" rel="noopener">Inventory and suppliers ↗</a> · ';
+    }
     if(manifest.maintenance){
       await writeFile(join(staticDir,'maintenance.html'),maintenancePage(manifest.maintenance),{flag:'wx'});
       navigation='<a style="pointer-events:auto;color:inherit" href="/maintenance.html" target="_blank" rel="noopener">Machine health ↗</a> · ';
@@ -83,6 +88,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   console.log('SYNTHETIC DEMO · '+demo.manifest.count+' jobs · planning date '+demo.manifest.day);
   console.log(demo.url);
   if(demo.manifest.business)console.log(demo.url+'/business.html',demo.url+'/controls.html',demo.url+'/validation.html');
+  if(demo.manifest.inventory)console.log(demo.url+'/inventory.html');
   if(demo.manifest.maintenance)console.log(demo.url+'/maintenance.html');
   if(demo.manifest.nesting)console.log(demo.url+'/nesting.html');
   if(demo.manifest.optimization)console.log(demo.url+'/optimization.html');

@@ -1,3 +1,4 @@
+import {inventoryPage} from './demo-inventory.mjs';
 import {maintenancePage} from './demo-maintenance.mjs';
 import {nestingPage} from './demo-nesting.mjs';
 import {optimizationPage} from './demo-optimization.mjs';
@@ -134,6 +135,19 @@ try{
      await clock.locator('#filter').selectOption(filter);
      assert.equal(await clock.locator('#machines article:visible').count(),n);
    }
+   const inventoryDemo=await generateDemo({scenario:'inventory',count:50});
+   await clock.setContent(inventoryPage(inventoryDemo.manifest.inventory));
+   assert.equal(await clock.locator('#issued').textContent(),'283');
+   await clock.locator('#policy').selectOption('cheapest');
+   assert.equal(await clock.locator('#backlog').textContent(),'164');
+   await clock.locator('#short').check();
+   assert.equal(await clock.locator('#stockList details:not(.risk)').count(),0);
+   await clock.locator('#reset').click();
+   await clock.locator('#delay').selectOption('2');
+   assert.equal(await clock.locator('#backlog').textContent(),'189');
+   await clock.locator('#day').press('End');
+   assert.equal(await clock.locator('#backlog').textContent(),'0');
+   assert.equal(await clock.locator('#late').textContent(),'196');
    const validationDemo=await launchDemo({scenario:'business'});
    try{
      await clock.goto(validationDemo.url+'/validation.html');
