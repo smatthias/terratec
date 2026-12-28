@@ -1,3 +1,4 @@
+import {maintenancePage} from './demo-maintenance.mjs';
 import {nestingPage} from './demo-nesting.mjs';
 import {optimizationPage} from './demo-optimization.mjs';
 import {launchDemo} from './demo-server.mjs';
@@ -127,6 +128,12 @@ try{
    await clock.locator('#group').selectOption('1');
    assert.ok(await clock.locator('#chosen svg').count()>0);
    assert.equal(await clock.locator('#baseline rect').count(),await clock.locator('#chosen rect').count());
+   const maintenance=await generateDemo({scenario:'maintenance',count:50});
+   await clock.setContent(maintenancePage(maintenance.manifest.maintenance));
+   for(const [filter,n] of [['all',30],['visit',4],['missing',6],['open',7]]){
+     await clock.locator('#filter').selectOption(filter);
+     assert.equal(await clock.locator('#machines article:visible').count(),n);
+   }
    const validationDemo=await launchDemo({scenario:'business'});
    try{
      await clock.goto(validationDemo.url+'/validation.html');

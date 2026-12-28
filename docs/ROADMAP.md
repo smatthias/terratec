@@ -10,6 +10,29 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase IV · Batch 3 of 10
+
+**Simulated machine maintenance.** Open **Machine health** in the demo.
+
+    npm run demo -- --scenario maintenance --count 50
+
+The forecast counts all booked minutes as machine use. Seeded starting
+counters and a synthetic wear model estimate the chance of at least one
+failure over two days. The hourly hazard is 0.002 plus 0.07 times squared
+tool use and 0.02 times squared service use, expressed as fractions of
+20 and 100 hours respectively. The model integrates hazard over booked
+time and converts it to probability with one minus exp(−hazard).
+
+At 80% of either interval the demo flags a machine. In threshold order,
+it proposes the earliest open 45-minute slot before that point, allowing
+one technician per site from 07:00 to 20:00 UTC. At most one visit per
+machine resets both counters. The dashboard identifies unresolved and
+repeat crossings. It compares expected downtime costs for one four-hour
+interruption at €90/h, subtracting €45 per visit from estimated savings.
+
+These assumptions have no physical calibration. The dashboard uses no
+telemetry, issues no machine instructions and leaves bookings unchanged.
+
 ## Phase IV · Batch 2 of 10
 
 **Workshop material nesting.** Open **Material nesting** in this temporary demo.
