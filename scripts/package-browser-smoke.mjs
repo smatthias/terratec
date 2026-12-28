@@ -1,3 +1,4 @@
+import {optimizationPage} from './demo-optimization.mjs';
 import {launchDemo} from './demo-server.mjs';
 import {controlPlans,controlsPage} from './demo-controls.mjs';
 import {businessPage} from './demo-business.mjs';
@@ -110,6 +111,13 @@ try{
    await clock.waitForFunction(t=>document.getElementById('clock').textContent!==t,initialTime);
    await clock.locator('#restart').click();
    assert.equal(await value('clock'),initialTime);
+   const optimized=await generateDemo({scenario:'optimize',count:50});
+   await clock.setContent(optimizationPage(optimized.manifest.optimization));
+   assert.match(await clock.locator('article').last().textContent(),/32 \/ 50 fully booked/);
+   await clock.locator('#risk').check();
+   assert.equal(await clock.locator('details:visible').count(),4);
+   await clock.locator('details:visible summary').first().click();
+   assert.equal(await clock.locator('details[open] ul').count(),2);
    const validationDemo=await launchDemo({scenario:'business'});
    try{
      await clock.goto(validationDemo.url+'/validation.html');

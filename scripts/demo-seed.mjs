@@ -1,3 +1,4 @@
+import {optimizeProduction} from '../shared/production-optimizer.mjs';
 import {businessReport} from './demo-business.mjs';
 import {recoveryPlan} from './demo-recovery.mjs';
 import {commercialSnapshot} from './demo-commercial.mjs';
@@ -32,7 +33,7 @@ export function options(args){
   for(let i=0;i<args.length;i+=2){
     const flag=args[i],value=args[i+1];
     if(!['--seed','--count','--scenario'].includes(flag)||!value||value.startsWith('--')||Object.hasOwn(values,flag.slice(2)))
-      throw Error('Use --seed NAME --count 1..50 --scenario basic|portfolio|fleet|lifecycle|commercial|recovery|business');
+      throw Error('Use --seed NAME --count 1..50 --scenario basic|portfolio|fleet|lifecycle|commercial|recovery|business|optimize|fill');
     values[flag.slice(2)]=value;
   }
   if(values.count!==undefined){
@@ -43,14 +44,14 @@ export function options(args){
 }
 
 export async function generateDemo({seed='workshop-01',count=12,scenario='basic'}={}){
-  if(!['basic','portfolio','fleet','lifecycle','commercial','recovery','business'].includes(scenario))throw Error('Choose basic, portfolio, fleet, lifecycle, commercial, recovery or business');
+  if(!['basic','portfolio','fleet','lifecycle','commercial','recovery','business','optimize','fill'].includes(scenario))throw Error('Choose basic, portfolio, fleet, lifecycle, commercial, recovery, business, optimize or fill');
   if(typeof seed!=='string'||!/^[a-zA-Z0-9_-]{1,48}$/.test(seed))throw Error('Use a short alphanumeric seed with optional dash or underscore');
   if(!Number.isInteger(count)||count<1||count>50)throw Error('Choose 1 to 50 jobs');
   const files=new Map(),links=[],accounts=[];
   const put=(name,value)=>files.set(name,text(value));
   const business=scenario==='business';
   const commercial=scenario==='commercial',salesJobs=[];
-  const fleet=['fleet','lifecycle','recovery','business'].includes(scenario),fleetJobs=[];
+  const fleet=['fleet','lifecycle','recovery','business','optimize','fill'].includes(scenario),fleetJobs=[];
   const capacities=validateWorkshopCapacity(fleet?
     sites.map((name,i)=>({name,sheetsPerDay:4+i%5})):
     workshops.map((name,i)=>({name,sheetsPerDay:i?5:1})));
@@ -121,8 +122,10 @@ export async function generateDemo({seed='workshop-01',count=12,scenario='basic'
       decision:quote?(quote.lifecycle?.status??'draft'):null,cents:quote?.costing.totalCents??null});
   }
   const plan=fleet?buildFleet(fleetJobs):null;
-  const recovery=business||scenario==='recovery'?recoveryPlan(plan,fleetJobs):null;
-  if(plan)put('workshop-schedule.json',recovery?.schedule??plan.schedule);
+  const flexible=scenario==='optimize',optimize=flexible||scenario==='fill';
+  const recovery=business||optimize||scenario==='recovery'?recoveryPlan(plan,fleetJobs):null;
+  const optimized=optimize?optimizeProduction(plan.snapshot,recovery,{flexible}):null;
+  if(plan)put('workshop-schedule.json',optimized?.schedule??recovery?.schedule??plan.schedule);
   const production=business?{...plan.snapshot,rows:recovery.report.rows.map(r=>({...r,
     segments:[...r.kept,...r.rebooked],remainingMinutes:r.unfilled}))}:plan?.snapshot;
   const lifecycle=business||scenario==='lifecycle'?simulateLifecycle(production,fleetJobs):null;
@@ -136,6 +139,8 @@ export async function generateDemo({seed='workshop-01',count=12,scenario='basic'
   const sales=business||commercial?commercialSnapshot(salesJobs,business?'2027-01-12':day):null;
   if(sales)put('sales-orders.json',{version:1,orders:sales.orders,checksum:hash(JSON.stringify(sales.orders))});
   const manifest={format:'terratec-synthetic',version:1,synthetic:true,seed,day,count,links,
+    ...(optimized?{optimization:{flexible,rows:optimized.rows,sites:optimized.sites,totals:optimized.totals,
+      fixed:flexible?optimizeProduction(plan.snapshot,recovery).totals:optimized.totals}}:{}),
     ...(business?{business:businessReport(salesJobs,links,recovery.report,lifecycle,sales)}:{}),
     ...(recovery?{recovery:recovery.report}:{}),
     ...(sales?{commercial:sales.snapshot}:{}),

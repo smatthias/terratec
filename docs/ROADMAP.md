@@ -10,6 +10,27 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase IV · Batch 1 of 10
+
+**Automatic production optimization.** From a built checkout, run either
+scenario and open **Production optimizer** in the temporary workspace.
+
+    npm run demo -- --scenario fill --count 50
+    npm run demo -- --scenario optimize --count 50
+
+Both start with the same recovered fleet. Fill preserves all reservations.
+Optimize can reassign partially booked work within a workshop and leaves
+fully booked jobs intact. The original fleet and recovery reports remain
+available for comparison. The resource schedule holds the selected plan.
+
+Each site tries three due-date tie breakers (shortest remaining time,
+fewest qualified pairs and highest quote). The greedy planner ranks plans
+by fully booked jobs, then minutes used, then newly covered quote value.
+Flexible plans must match or exceed the minutes booked by gap filling.
+Review **Only jobs losing time** before interpreting the gain. This is
+offline planning with known incidents and no changeover overhead. It
+does not dispatch machines or certify completion or delivery.
+
 ## Phase III · Batch 10 of 10
 
 **Validation and evidence dashboard.** Phase III engineering is complete.
