@@ -1,3 +1,4 @@
+import {recoveryPlan} from './demo-recovery.mjs';
 import {commercialSnapshot} from './demo-commercial.mjs';
 import {simulateLifecycle} from './demo-lifecycle.mjs';
 import {sites,fleetCase,buildFleet} from './demo-fleet.mjs';
@@ -30,7 +31,7 @@ export function options(args){
   for(let i=0;i<args.length;i+=2){
     const flag=args[i],value=args[i+1];
     if(!['--seed','--count','--scenario'].includes(flag)||!value||value.startsWith('--')||Object.hasOwn(values,flag.slice(2)))
-      throw Error('Use --seed NAME --count 1..50 --scenario basic|portfolio|fleet|lifecycle|commercial');
+      throw Error('Use --seed NAME --count 1..50 --scenario basic|portfolio|fleet|lifecycle|commercial|recovery');
     values[flag.slice(2)]=value;
   }
   if(values.count!==undefined){
@@ -41,13 +42,13 @@ export function options(args){
 }
 
 export async function generateDemo({seed='workshop-01',count=12,scenario='basic'}={}){
-  if(!['basic','portfolio','fleet','lifecycle','commercial'].includes(scenario))throw Error('Choose basic, portfolio, fleet, lifecycle or commercial');
+  if(!['basic','portfolio','fleet','lifecycle','commercial','recovery'].includes(scenario))throw Error('Choose basic, portfolio, fleet, lifecycle, commercial or recovery');
   if(typeof seed!=='string'||!/^[a-zA-Z0-9_-]{1,48}$/.test(seed))throw Error('Use a short alphanumeric seed with optional dash or underscore');
   if(!Number.isInteger(count)||count<1||count>50)throw Error('Choose 1 to 50 jobs');
   const files=new Map(),links=[],accounts=[];
   const put=(name,value)=>files.set(name,text(value));
   const commercial=scenario==='commercial',salesJobs=[];
-  const fleet=['fleet','lifecycle'].includes(scenario),fleetJobs=[];
+  const fleet=['fleet','lifecycle','recovery'].includes(scenario),fleetJobs=[];
   const capacities=validateWorkshopCapacity(fleet?
     sites.map((name,i)=>({name,sheetsPerDay:4+i%5})):
     workshops.map((name,i)=>({name,sheetsPerDay:i?5:1})));
@@ -116,7 +117,8 @@ export async function generateDemo({seed='workshop-01',count=12,scenario='basic'
       decision:quote?(quote.lifecycle?.status??'draft'):null,cents:quote?.costing.totalCents??null});
   }
   const plan=fleet?buildFleet(fleetJobs):null;
-  if(plan)put('workshop-schedule.json',plan.schedule);
+  const recovery=scenario==='recovery'?recoveryPlan(plan,fleetJobs):null;
+  if(plan)put('workshop-schedule.json',recovery?.schedule??plan.schedule);
   const lifecycle=scenario==='lifecycle'?simulateLifecycle(plan.snapshot,fleetJobs):null;
   if(lifecycle){
     for(const [i,job] of fleetJobs.entries()){
@@ -128,6 +130,7 @@ export async function generateDemo({seed='workshop-01',count=12,scenario='basic'
   const sales=commercial?commercialSnapshot(salesJobs,day):null;
   if(sales)put('sales-orders.json',{version:1,orders:sales.orders,checksum:hash(JSON.stringify(sales.orders))});
   const manifest={format:'terratec-synthetic',version:1,synthetic:true,seed,day,count,links,
+    ...(recovery?{recovery:recovery.report}:{}),
     ...(sales?{commercial:sales.snapshot}:{}),
     ...(lifecycle?{lifecycle}:{}),
     ...(plan?{scenario,fleet:plan.snapshot}:{}),

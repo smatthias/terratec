@@ -1,3 +1,4 @@
+import {recoveryPage} from './demo-recovery.mjs';
 import {commercialPage} from './demo-commercial.mjs';
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,readFile,writeFile,rm,stat} from 'node:fs/promises';
@@ -66,6 +67,13 @@ try{
    assert.equal(await clock.locator('#delayed').isVisible(),true);
    await clock.locator('#arrears').check();
    assert.equal(await clock.locator('#arrears ~ .scroll tbody tr:visible').count(),2);
+   const drill=await generateDemo({scenario:'recovery'});
+   await clock.setContent(recoveryPage(drill.manifest.recovery));
+   assert.equal(await clock.locator('progress:visible').count(),9);
+   await clock.locator('summary').click();
+   assert.equal(await clock.locator('details p:visible').count(),9);
+   await clock.locator('#open').check();
+   assert.equal(await clock.locator('progress:visible').count(),1);
  }finally{await clock.close();}
  await newPage();const calculate=()=>clickResponse(page.getByRole('button',{name:/^Calculate geometry/}),'/api/geometry','POST');assert.equal((await calculate()).area,24);await page.getByText('24.00 m²',{exact:true}).waitFor();await page.getByLabel('Project name',{exact:true}).fill('Packaged browser studio');
  const record=await clickResponse(page.getByRole('button',{name:'Save project',exact:true}),'/api/projects','POST');await page.getByText('Project saved',{exact:true}).waitFor();assert.equal(record.project.name,'Packaged browser studio');

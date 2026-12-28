@@ -10,6 +10,29 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase III · Batch 6 of 10
+
+**Failure injection and recovery.** Run the synthetic workshop drill.
+
+    npm run demo -- --scenario recovery --seed workshop-01 --count 50
+
+Open **Workshop recovery** and expand the incident log. Each busy site
+loses its first booked machine, operator or stock material for three hours
+starting midway through the first booking. The site number selects the
+incident type. Work outside each outage stays booked. The scheduler tries
+to replace only interrupted minutes, in due-date order, after the last
+retained segment for that job. It picks one compatible local pair with
+the most free minutes before the deadline. This greedy policy assumes
+immediate handover and no extra setup or scrap.
+
+The fleet view preserves the original schedule. The workspace contains
+the replacement reservations. Outages apply only during generation.
+The report stays fixed after manual changes. Exposure is the full pre-tax
+quote value of previously fully scheduled jobs that lose time. A quote
+leaves exposure only when all its lost minutes are restored. No lost
+revenue, downtime expense or payment is posted. This drill provides no
+physical release evidence.
+
 ## Phase III · Batch 5 of 10
 
 **Commercial and financial simulation.** From a built source checkout run
@@ -151,7 +174,6 @@ the same initial records. Increasing the count preserves the previous cases.
 
 | Batch | Scope |
 |---|---|
-| 06 | Failure injection and recovery |
 | 07 | End-to-end business scenarios |
 | 08 | Performance and scale tests |
 | 09 | Interactive demonstration controls |
