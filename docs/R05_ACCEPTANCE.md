@@ -3,7 +3,7 @@
 Status: **Accepted for the scoped planar reference exchange.**
 Tested source: `1faf0926895534122b13d5ffd625657e2a9c57c0`, `feature/toolset`.
 The engineering target is R2000/AC1015 DXF in millimetres, north-up,
-LibreCAD 2.2.1.5 Linux x86_64. This does not close R01 product target confirmation.
+LibreCAD 2.2.1.5 Linux x86_64. The user confirmed this R01 product target on 22 December 2026.
 
 ## Evidence
 

@@ -1,3 +1,6 @@
+import {businessPage} from './demo-business.mjs';
+import {recoveryPage} from './demo-recovery.mjs';
+import {commercialPage} from './demo-commercial.mjs';
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,readFile,writeFile,rm,stat} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
@@ -13,6 +16,8 @@ import {buildingDxfBrowser} from './building-dxf-browser.mjs';
 import {buildingAcceptanceBrowser} from './building-acceptance-browser.mjs';
 import {geometryBoundariesBrowser} from './geometry-boundaries-browser.mjs';
 import {furnitureLifecycle} from './furniture-lifecycle-browser.mjs';
+import {generateDemo} from './demo-seed.mjs';
+import {lifecyclePage} from './demo-lifecycle.mjs';
 import {launchChromium} from './launch-browser.mjs';
 
 const temporary=await mkdtemp(join(tmpdir(),'terratec-package-browser-')),name=`terratec-${process.platform}-${process.arch}`,archive=resolve('release',name+'.tar.gz'),installation=join(temporary,name),dataDir=join(temporary,'external-data');
@@ -38,6 +43,46 @@ try{
  const probe=createServer();await new Promise(r=>probe.listen(0,'127.0.0.1',r));port=probe.address().port;await new Promise(r=>probe.close(r));base='http://127.0.0.1:'+port;evidence.origin=base;await start();
  try{browser=await launchChromium(['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']);}catch(error){error.code='BROWSER_UNAVAILABLE';throw error;}
  evidence.runtime.chromium=browser.version();
+ const clock=await browser.newPage();
+ try{
+   const {manifest}=await generateDemo({scenario:'lifecycle'});
+   await clock.setContent(lifecyclePage(manifest.lifecycle));
+   assert.equal(await clock.locator('#delivered').textContent(),'0');
+   await clock.locator('#finish').click();
+   assert.equal(await clock.locator('#delivered').textContent(),'10');
+   assert.equal(await clock.locator('#backlog').textContent(),'2');
+   assert.equal(await clock.locator('#repaired').textContent(),'3');
+   assert.equal(await clock.locator('#jobs article').count(),12);
+   await clock.locator('#attention').check();
+   assert.equal(await clock.locator('#jobs article').count(),3);
+   await clock.locator('#attention').uncheck();
+   await clock.locator('#reset').click();
+   assert.equal(await clock.locator('#sheets').textContent(),'0');
+   await clock.locator('#next').click();
+   assert.match(await clock.locator('#jobs').textContent(),/Machining/);
+   const salesDemo=await generateDemo({scenario:'commercial'});
+   await clock.setContent(commercialPage(salesDemo.manifest.commercial));
+   assert.equal(await clock.locator('#normal').isVisible(),true);
+   await clock.locator('#stress').check();
+   assert.equal(await clock.locator('#normal').isVisible(),false);
+   assert.equal(await clock.locator('#delayed').isVisible(),true);
+   await clock.locator('#arrears').check();
+   assert.equal(await clock.locator('#arrears ~ .scroll tbody tr:visible').count(),2);
+   const drill=await generateDemo({scenario:'recovery'});
+   await clock.setContent(recoveryPage(drill.manifest.recovery));
+   assert.equal(await clock.locator('progress:visible').count(),9);
+   await clock.locator('summary').click();
+   assert.equal(await clock.locator('details p:visible').count(),9);
+   await clock.locator('#open').check();
+   assert.equal(await clock.locator('progress:visible').count(),1);
+   const businessDemo=await generateDemo({scenario:'business'});
+   await clock.setContent(businessPage(businessDemo.manifest));
+   assert.equal(await clock.locator('details:visible').count(),12);
+   await clock.locator('details summary').first().click();
+   assert.match(await clock.locator('details[open] ol').textContent(),/Customer enquiry/);
+   await clock.locator('#pending').check();
+   assert.equal(await clock.locator('details:visible').count(),7);
+ }finally{await clock.close();}
  await newPage();const calculate=()=>clickResponse(page.getByRole('button',{name:/^Calculate geometry/}),'/api/geometry','POST');assert.equal((await calculate()).area,24);await page.getByText('24.00 m²',{exact:true}).waitFor();await page.getByLabel('Project name',{exact:true}).fill('Packaged browser studio');
  const record=await clickResponse(page.getByRole('button',{name:'Save project',exact:true}),'/api/projects','POST');await page.getByText('Project saved',{exact:true}).waitFor();assert.equal(record.project.name,'Packaged browser studio');
  await page.getByLabel('width',{exact:true}).fill('8');await clickResponse(page.getByRole('button',{name:'Open saved',exact:true}),'/api/projects/'+record.id,'GET');await page.getByText('Saved project opened',{exact:true}).waitFor();assert.equal(await page.getByLabel('width',{exact:true}).inputValue(),'6');

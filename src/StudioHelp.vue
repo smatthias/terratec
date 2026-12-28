@@ -15,7 +15,9 @@ const tasks=computed(()=>[
  ['present','Try presentation mode']
 ].map(([id,title])=>({id,title,done:id==='cabinet'?props.items>0:visited.value.has(id)})))
 const completed=computed(()=>tasks.value.filter(t=>t.done).length)
+const emit=defineEmits(['show'])
 function present(active){
+ emit('show',active)
  presenting.value=active
  if(active){stop();hide();visited.value.add('present')}
 }
@@ -26,7 +28,7 @@ const topics=ref([]), section=ref(''), current=ref(''), notice=ref('')
 const sections=computed(()=>[...new Set(topics.value.map(t=>t.group))])
 const article=computed(()=>topics.value.find(t=>t.id===current.value))
 const tips=new Map()
-Object.entries({'Fit room':'Centre the entire room in the current view','Place cabinet':'Click the floor to choose a position','New box carcass':'Start with a basic cabinet shell','Fit design':'Bring the complete design back into view','Room':'Return to the building and furniture layout','Plan':'Look straight down to place furniture and edit walls','3D':'Inspect heights and spacing from different angles','Furniture designer':'Build and edit individual furniture parts','Save project':'Store the current project on the server','History':'Browse earlier project versions','Open saved':'Load the project selected in the list'}).forEach(([key,value])=>tips.set(key,value))
+Object.entries({'Fit room':'Centre the room','Place cabinet':'Click the floor to choose a position','New box carcass':'Start with a basic cabinet shell','Fit design':'Centre the design','Room':'Return to the building and furniture layout','Plan':'Look straight down to place furniture and edit walls','3D':'Inspect heights and spacing from different angles','Furniture designer':'Build and edit individual furniture parts','Save project':'Store the current project on the server','History':'Browse earlier project versions','Open saved':'Load the selected project'}).forEach(([key,value])=>tips.set(key,value))
 const dialog=ref(),search=ref(),query=ref(''),step=ref(-1),box=ref(),tip=ref(null)
 const tour=computed(()=>(props.perspective==='room'
  ? ['room','plan','openings','cabinet','clearance','design','save']
@@ -145,7 +147,10 @@ function keys(e){
  else stop()
  }else if(dialog.value.open && e.key!=='Tab')e.stopPropagation()
 }
-onMounted(load)
+onMounted(()=>{
+ load()
+ if(props.demo&&new URLSearchParams(location.search).get('tour')==='1')present(true)
+})
 const events={hashchange:readLink,keydown:keys,pointerover:explain,focusin:explain,focusout:hide,pointerout:hide,pointerdown:hide,scroll:hide}
 onMounted(()=>Object.entries(events).forEach(([k,f])=>window.addEventListener(k,f,true)))
 onUnmounted(()=>{clear();hide();Object.entries(events).forEach(([k,f])=>window.removeEventListener(k,f,true))})

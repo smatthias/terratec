@@ -9,8 +9,8 @@ export function constraintRows(room) {
   return (room.constraints??[]).map((c,index)=>{
     const id='C'+(index+1),key=constraintKey(c);
     if(c.type==='point') return {id,key,label:cornerLabel(c.corner)+' locked at '+c.x.toFixed(3)+', '+c.z.toFixed(3)+' m',symbol:'lock',wall:cornerWalls(room,c.corner).outgoing,anchors:[{key:c.corner,...cornerPoint(room,c.corner),point:true}]};
-    const walls=c.other?[c.wall,c.other]:[c.wall],symbol=c.type==='length'?'='+c.length.toFixed(2)+' m':c.type==='parallel'?'∥':'⊥';
-    const label=c.type==='length'?wallLabel(c.wall)+' fixed at '+c.length.toFixed(3)+' m':walls.map(wallLabel).join(c.type==='parallel'?' parallel to ':' perpendicular to ');
+    const walls=c.other?[c.wall,c.other]:[c.wall],symbol=c.type==='equal'?'≡':c.type==='angle'?c.degrees+'°':c.type==='length'?'='+c.length.toFixed(2)+' m':c.type==='parallel'?'∥':'⊥';
+    const label=c.type==='length'?wallLabel(c.wall)+' fixed at '+c.length.toFixed(3)+' m':walls.map(wallLabel).join(c.type==='equal'?' equal in length to ':c.type==='angle'?' at '+c.degrees+'° to ':c.type==='parallel'?' parallel to ':' perpendicular to ');
     return {id,key,label,symbol,wall:c.wall,anchors:walls.map(wall=>{const {a,b}=wallSegment(room,wall);return {key:wall,x:(a.x+b.x)/2,z:(a.z+b.z)/2};})};
   });
 }

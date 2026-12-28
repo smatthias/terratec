@@ -21,6 +21,9 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run check:bundle
+      - name: Benchmark synthetic business workloads
+        shell: bash
+        run: npm run --silent bench:business | tee test-results/business-scale.json
       - run: npm run package:release
       - run: npm run test:package
       - uses: actions/upload-artifact@v4

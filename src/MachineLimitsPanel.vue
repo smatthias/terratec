@@ -1,5 +1,7 @@
 <script setup>
-import {defineAsyncComponent} from 'vue';
+import {defineAsyncComponent,ref} from 'vue';
+const review=ref(false);
+const RouterReview=defineAsyncComponent(()=>import('./RouterReview.vue'));
 const MachineFixturePreview=defineAsyncComponent(()=>import('./MachineFixturePreview.vue'));
 import {MACHINE_LIMIT_DEFAULTS} from '../shared/machine-limits.mjs';
 const props=defineProps({settings:{type:Object,required:true},panels:{type:Array,default:()=>[]},programs:{type:Array,default:()=>[]},issues:{type:Array,default:()=>[]}});
@@ -12,6 +14,10 @@ function removeFixture(index){set('machine',{...props.settings.machine,fixtures:
 
 </script>
 <template>
+      <details v-if="programs.length" class="cam-settings" @toggle="review=$event.target.open">
+        <summary>Simulate Genmitsu 4040-PRO</summary>
+        <RouterReview v-if="review" :programs="programs" :settings="settings" :issues="issues"/>
+      </details>
       <details class="cam-settings"><summary>Machine limits</summary>
         <label><input type="checkbox" aria-label="Enforce machine limits" :checked="!!settings.machine" @change="set('machine',$event.target.checked?{...MACHINE_LIMIT_DEFAULTS}:null)">Enforce machine limits</label>
         <div v-if="settings.machine" class="mm-grid"><label v-for="[key,label] in [['travelX','X travel mm'],['travelY','Y travel mm'],['offsetX','Work offset X mm'],['offsetY','Work offset Y mm'],['maxDepth','Depth below work zero mm'],['maxSafeZ','Height above work zero mm'],['maxFeed','Maximum feed mm/min'],['maxRpm','Maximum spindle rpm'],['maxToolDiameter','Maximum tool diameter mm']]" :key="key">{{ label }}<input type="number" :aria-label="'Machine '+label" :value="settings.machine[key]" @change="set('machine',{...settings.machine,[key]:value($event)})"></label></div>

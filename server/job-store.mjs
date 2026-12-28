@@ -1,3 +1,7 @@
+import {managementReport} from './management.mjs';
+import {qualityState} from '../shared/workshop-quality.mjs';
+import {productionParts} from '../shared/production-board.mjs';
+import {salesRegister} from './sales-store.mjs';
 import {quoteRegister} from '../shared/quote-register.mjs';
 import {nextQuoteLifecycle} from '../shared/quote-lifecycle.mjs';
 import {readFile,writeFile,mkdir,rename,rm,readdir} from 'node:fs/promises';
@@ -17,11 +21,12 @@ export function jobStore(dataDir){
     try{return JSON.parse(await readFile(join(directory,id+'.json'),'utf8'));}
     catch(e){if(e.code==='ENOENT')fail('Workshop job not found',404);throw e;}
   };
-  const list=async()=>{
+  const records=async()=>{
     let files;try{files=await readdir(directory);}catch(e){if(e.code==='ENOENT')return [];throw e;}
     const records=await Promise.all(files.filter(f=>f.endsWith('.json')&&validProjectId(f.slice(0,-5))).map(f=>read(f.slice(0,-5))));
-    return records.map(jobSummary).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)||a.id.localeCompare(b.id));
+    return records;
   };
+  const list=async()=>(await records()).map(jobSummary).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)||a.id.localeCompare(b.id));
   const write=async record=>{
     await mkdir(directory,{recursive:true});const temporary=join(directory,randomUUID()+'.tmp');
     try{await writeFile(temporary,JSON.stringify(record)+'\n');await rename(temporary,join(directory,record.id+'.json'));}finally{await rm(temporary,{force:true});}
@@ -29,7 +34,15 @@ export function jobStore(dataDir){
   };
   const manifest=async project=>{try{return await createJobManifest(project);}catch(e){fail(e.message);}};
   const expected=(record,value)=>{if(!Number.isInteger(value)||value!==record.revisions.length)fail('Job changed; reload before editing',409);};
-  return {read,list,quotes:async()=>quoteRegister(await Promise.all((await list()).map(j=>read(j.id)))),
+  return {read,list,quotes:async()=>quoteRegister(await records()),
+    management:(day,settings)=>serial(async()=>{
+      const snapshot=await records();
+      let sales;
+      try{sales=await salesRegister(dataDir,snapshot);}
+      catch(error){if(error.status!==422)throw error;sales=null;}
+      return managementReport(snapshot,day,settings,sales);
+    }),
+    sales:input=>serial(async()=>salesRegister(dataDir,await records(),input)),
     restore:input=>serial(async()=>{
       let imported;try{imported=await validateJobBackup(input);}catch(e){fail(e.message);}
       const existing=await list();if(existing.length>=50)fail('Maximum 50 local workshop jobs');
@@ -69,10 +82,34 @@ export function jobStore(dataDir){
       let costing,details;try{costing=quoteCosting(revision.manifest,revision.number,input.pricing);details=validateQuoteDetails(input.details);}catch(e){fail(e.message);}
       const now=new Date().toISOString();revision.quotes=[...quotes,{id:randomUUID(),createdAt:now,costing,details}];record.updatedAt=now;return write(record);
     }),
+    quality:(id,input)=>serial(async()=>{
+      const record=await read(id);expected(record,input?.expectedRevision);
+      const revision=record.revisions.at(-1);
+      if(revision.number!==input.revision||revision.status!=='reviewed'||revision.manifest.validation.status==='blocked'||
+        ['completed','cancelled'].includes(revision.fulfilment?.status))fail('Choose a current open reviewed revision',409);
+      const events=revision.quality===undefined?[]:revision.quality;
+      if(!Array.isArray(events))fail('Invalid quality history',422);
+      if(input.expectedCount!==events.length||input.manifestSha256!==revision.manifest.manifestSha256)
+        fail('Quality record changed. Reopen the job before saving.',409);
+      if(events.length>=5000)fail('Quality history is full');
+      const now=new Date().toISOString();
+      const {index,action,actor,lot,note,checked,severity,category,owner}=input;
+      revision.quality=[...events,{number:events.length+1,at:now,index,action,actor,lot,note,checked,severity,category,owner}];
+      const parts=productionParts(revision.manifest);
+      let state;
+      try{state=qualityState(revision,parts);}catch(e){fail(e.message);}
+      const needed=parts.length-state.passed+state.components.filter(p=>p.status==='Rework').length;
+      if(revision.quality.length+needed>5000)fail('Insufficient quality history space for mandatory checks');
+      record.updatedAt=now;return write(record);
+    }),
     fulfil:(id,input)=>serial(async()=>{
       const record=await read(id);expected(record,input?.expectedRevision);
       const revision=record.revisions.find(r=>r.number===input.revision);
       if(!revision||revision.number!==record.revisions.length||revision.status!=='reviewed')fail('Only the latest reviewed revision can be assigned or tracked',409);
+      if(input.status==='completed'&&revision.quality!==undefined){
+        const state=qualityState(revision,productionParts(revision.manifest));
+        if(!state.complete)fail('Quality checks incomplete. Resolve defects and pass every component first.',409);
+      }
       const events=revision.fulfilment?.events??[];
       if(!Number.isInteger(input.expectedEvent)||input.expectedEvent!==events.length)fail('Workshop tracking changed; reload before editing',409);
       if(typeof input.actor!=='string'||!input.actor.trim()||input.actor.trim().length>80||typeof input.note!=='string'||!input.note.trim()||input.note.trim().length>1000)fail('Tracking needs an actor (1–80) and notes (1–1000 characters)');

@@ -1,6 +1,7 @@
 <script setup>
 import {computed, defineAsyncComponent, onMounted, ref} from 'vue';
 
+const Dispatch=defineAsyncComponent(()=>import('./WorkshopDispatch.vue'));
 const ScheduleEditor = defineAsyncComponent(() => import('./WorkshopScheduleEditor.vue'));
 
 const props = defineProps({jobs: {type: Array, required: true}});
@@ -102,7 +103,7 @@ onMounted(load);
 <template>
   <section aria-label="Resource schedule preview">
     <h5>Resource schedule preview</h5>
-    <p>Enter UTC work windows and the additional minutes each job needs. Jobs are planned in the order listed and may use several time slots.</p>
+    <p>Enter UTC windows and additional minutes. Jobs run in listed order across available slots.</p>
     <button v-if="!source" type="button" :disabled="busy" @click="load">Reload resource calendars</button>
     <button v-if="source" type="button" :aria-expanded="editorOpen" @click="editorMounted = true; editorOpen = !editorOpen">Edit calendars and reservations</button>
     <ScheduleEditor v-if="source && editorMounted" v-show="editorOpen" :source="source" :jobs="jobs" :busy="busy" @save="save" @reload="load"/>
@@ -162,6 +163,7 @@ onMounted(load);
           </tr>
         </tbody>
       </table>
+      <Dispatch :jobs="jobs" :input="payload" :revision="visibleResult.revision"/>
     </section>
   </section>
 </template>

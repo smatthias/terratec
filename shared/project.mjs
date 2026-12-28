@@ -32,7 +32,7 @@ function validateSingleProject(value) {
   // Schema 7 stores wall IDs; rooms with the original four walls are written as schema 6.
   const walls=validateWalls(value.schemaVersion>=7?value.room.walls:undefined,outline.length);
   if(value.schemaVersion<8 && value.room.constraints!==undefined) throw Error('Room constraints require schemaVersion 8');
-  if(value.schemaVersion<9 && value.room.constraints?.some?.(c=>c?.type==='parallel'||c?.type==='perpendicular')) throw Error('Wall relationships require schemaVersion 9');
+  if(value.schemaVersion<9 && value.room.constraints?.some?.(c=>c?.type==='parallel'||c?.type==='perpendicular'||c?.type==='angle'||c?.type==='equal')) throw Error('Wall relationships require schemaVersion 9');
   const constraints=validateConstraints(value.room.constraints,{outline,walls});
   const {width,depth}=bounds(outline);
   const openings=validateOpenings(value.schemaVersion>=3?value.room.openings:[],{outline,walls},value.room.height);

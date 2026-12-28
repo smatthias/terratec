@@ -146,10 +146,39 @@ try {
     const workflowDir=join(dataDir,'producer-workflow');await mkdir(workflowDir,{recursive:true});const workflowPaths={source:join(workflowDir,'source.json'),commands:join(workflowDir,'commands.json'),review:join(workflowDir,'review.json'),capabilities:join(workflowDir,'capabilities.json'),adapter:join(workflowDir,'adapter.json'),result:join(workflowDir,'result.json'),receipt:join(workflowDir,'receipt.json')};
     const workflowSource=JSON.stringify(before);await writeFile(workflowPaths.source,workflowSource);await writeFile(workflowPaths.commands,JSON.stringify(JSON.parse(proposalText).request));await writeFile(workflowPaths.review,JSON.stringify({title:'Reviewed extension',producer:'Browser fixture',reasons:['Extend the south wall for more floor space.']}));await writeFile(workflowPaths.capabilities,execFileSync(process.execPath,['scripts/design-capabilities.mjs'],{encoding:'utf8'}));const workflowProduction=JSON.parse(execFileSync(process.execPath,['scripts/produce-design-adapter.mjs',workflowPaths.source,workflowPaths.commands,workflowPaths.review,'--capabilities',workflowPaths.capabilities,'--output',workflowPaths.adapter],{encoding:'utf8'}));assert.equal(workflowProduction.status,'created');const adapterText=await readFile(workflowPaths.adapter,'utf8');assert.equal(workflowProduction.adapterSha256,JSON.parse(adapterText).adapterSha256);const adapterFile={name:'adapter.json',mimeType:'application/json',buffer:Buffer.from(adapterText)},draftBeforeAdapter=await region.getByLabel('Design command JSON',{exact:true}).inputValue();await proposalRegion.getByLabel('Import design proposal',{exact:true}).setInputFiles(adapterFile);const adapterReview=proposalRegion.getByRole('region',{name:'Imported proposal review',exact:true});await adapterReview.getByText('Reviewed extension',{exact:true}).waitFor();await adapterReview.getByText('Producer (unverified): Browser fixture',{exact:true}).waitFor();await adapterReview.getByText('Command 1 · move-wall · south',{exact:true}).click();await adapterReview.getByText('Adapter reason (unverified): Extend the south wall for more floor space.',{exact:true}).waitFor();assert.equal(await region.getByLabel('Design command JSON',{exact:true}).inputValue(),draftBeforeAdapter);assert.deepEqual(await snapshot(),before);await adapterReview.getByRole('button',{name:'Discard proposal review',exact:true}).click();assert.equal(await adapterReview.count(),0);assert.equal(await region.getByLabel('Design command JSON',{exact:true}).inputValue(),draftBeforeAdapter);
     await proposalRegion.getByLabel('Import design proposal',{exact:true}).setInputFiles(adapterFile);await adapterReview.waitFor();await region.getByLabel('Design command JSON',{exact:true}).fill('{}');assert.equal(await adapterReview.count(),0);assert.deepEqual(await snapshot(),before);
+    async function exerciseReviewedArchive(workflowPaths,adapterText,producer,evidencePath){
     // Full CLI producer -> browser review/load/preview/apply -> exported receipt -> CLI/UI verification.
-    await proposalRegion.getByLabel('Import design proposal',{exact:true}).setInputFiles(workflowPaths.adapter);await adapterReview.waitFor();assert.deepEqual(await snapshot(),before);await adapterReview.getByRole('button',{name:'Load reviewed commands',exact:true}).click();await proposalRegion.getByTestId('proposal-message').filter({hasText:'loaded into the draft only'}).waitFor();assert.equal(await region.getByRole('button',{name:'Apply command batch',exact:true}).count(),0);assert.deepEqual(await snapshot(),before);await region.getByRole('button',{name:'Preview design commands',exact:true}).click();await region.getByTestId('command-preview').waitFor();assert.deepEqual(await snapshot(),before);await region.getByRole('button',{name:'Apply command batch',exact:true}).click();const workflowResult=await snapshot();assert.equal(workflowResult.room.depth,4.25);await region.getByTestId('receipt-message').filter({hasText:'Application receipt ready'}).waitFor();const workflowDownload=page.waitForEvent('download');await region.getByRole('button',{name:'Export application receipt',exact:true}).click();const workflowStream=await (await workflowDownload).createReadStream();let workflowReceiptText='';for await(const chunk of workflowStream)workflowReceiptText+=chunk.toString();const workflowReceipt=JSON.parse(workflowReceiptText),workflowAdapter=JSON.parse(adapterText);assert.equal(workflowReceipt.origin,'reviewed-proposal');assert.equal(workflowReceipt.adapterSha256,workflowAdapter.adapterSha256);assert.equal(workflowReceipt.proposalSha256,workflowAdapter.proposal.proposalSha256);assert.equal(workflowReceipt.resultSha256,workflowAdapter.proposal.resultSha256);await writeFile(workflowPaths.result,JSON.stringify(workflowResult));await writeFile(workflowPaths.receipt,workflowReceiptText);
+    await proposalRegion.getByLabel('Import design proposal',{exact:true}).setInputFiles(workflowPaths.adapter);await adapterReview.waitFor();
+    if(producer==='openai-fixture'){
+      await adapterReview.getByText('Producer (unverified): OpenAI browser-fixture',{exact:true}).waitFor();
+    }
+    assert.deepEqual(await snapshot(),before);await adapterReview.getByRole('button',{name:'Load reviewed commands',exact:true}).click();await proposalRegion.getByTestId('proposal-message').filter({hasText:'loaded into the draft only'}).waitFor();assert.equal(await region.getByRole('button',{name:'Apply command batch',exact:true}).count(),0);assert.deepEqual(await snapshot(),before);await region.getByRole('button',{name:'Preview design commands',exact:true}).click();await region.getByTestId('command-preview').waitFor();assert.deepEqual(await snapshot(),before);await region.getByRole('button',{name:'Apply command batch',exact:true}).click();const workflowResult=await snapshot();assert.equal(workflowResult.room.depth,4.25);await region.getByTestId('receipt-message').filter({hasText:'Application receipt ready'}).waitFor();const workflowDownload=page.waitForEvent('download');await region.getByRole('button',{name:'Export application receipt',exact:true}).click();const workflowStream=await (await workflowDownload).createReadStream();let workflowReceiptText='';for await(const chunk of workflowStream)workflowReceiptText+=chunk.toString();const workflowReceipt=JSON.parse(workflowReceiptText),workflowAdapter=JSON.parse(adapterText);assert.equal(workflowReceipt.origin,'reviewed-proposal');assert.equal(workflowReceipt.adapterSha256,workflowAdapter.adapterSha256);assert.equal(workflowReceipt.proposalSha256,workflowAdapter.proposal.proposalSha256);assert.equal(workflowReceipt.resultSha256,workflowAdapter.proposal.resultSha256);await writeFile(workflowPaths.result,JSON.stringify(workflowResult));await writeFile(workflowPaths.receipt,workflowReceiptText);
     const workflowVerification=JSON.parse(execFileSync(process.execPath,['scripts/check-design-receipt.mjs',workflowPaths.source,workflowPaths.result,workflowPaths.receipt,'--archive',workflowPaths.adapter,'--require-archive'],{encoding:'utf8'}));assert.equal(workflowVerification.status,'consistent');assert.equal(workflowVerification.archiveStatus,'verified');assert.equal(workflowVerification.receiptSha256,workflowReceipt.receiptSha256);assert.equal(await readFile(workflowPaths.source,'utf8'),workflowSource);assert.equal(await readFile(workflowPaths.adapter,'utf8'),adapterText);await page.getByRole('button',{name:'Undo',exact:true}).click();assert.deepEqual(await snapshot(),before);
-    await receiptVerifier.getByLabel('Receipt source project',{exact:true}).setInputFiles(workflowPaths.source);await receiptVerifier.getByLabel('Receipt result project',{exact:true}).setInputFiles(workflowPaths.result);await receiptVerifier.getByLabel('Archived application receipt',{exact:true}).setInputFiles(workflowPaths.receipt);await receiptVerifier.getByLabel('Reviewed proposal archive (optional)',{exact:true}).setInputFiles(workflowPaths.adapter);await receiptVerifier.getByRole('button',{name:'Verify archived receipt',exact:true}).click();await receiptVerifier.getByTestId('receipt-verification-report').filter({hasText:'Reviewed archive: verified'}).waitFor();assert.deepEqual(await snapshot(),before);await mkdir('test-results',{recursive:true});await writeFile('test-results/design-producer-workflow.json',JSON.stringify({producer:'source-checkout-cli',browserReview:true,previewBeforeApply:true,undoRestoredSource:true,adapterSha256:workflowAdapter.adapterSha256,...workflowVerification,status:'passed'},null,2)+'\n');await receiptVerifier.getByRole('button',{name:'Clear receipt verification',exact:true}).click();
+    await receiptVerifier.getByLabel('Receipt source project',{exact:true}).setInputFiles(workflowPaths.source);await receiptVerifier.getByLabel('Receipt result project',{exact:true}).setInputFiles(workflowPaths.result);await receiptVerifier.getByLabel('Archived application receipt',{exact:true}).setInputFiles(workflowPaths.receipt);await receiptVerifier.getByLabel('Reviewed proposal archive (optional)',{exact:true}).setInputFiles(workflowPaths.adapter);await receiptVerifier.getByRole('button',{name:'Verify archived receipt',exact:true}).click();await receiptVerifier.getByTestId('receipt-verification-report').filter({hasText:'Reviewed archive: verified'}).waitFor();assert.deepEqual(await snapshot(),before);await mkdir('test-results',{recursive:true});await writeFile(evidencePath,JSON.stringify({producer,browserReview:true,previewBeforeApply:true,undoRestoredSource:true,adapterSha256:workflowAdapter.adapterSha256,...workflowVerification,status:'passed'},null,2)+'\n');await receiptVerifier.getByRole('button',{name:'Clear receipt verification',exact:true}).click();
+    }
+    await exerciseReviewedArchive(workflowPaths,adapterText,'source-checkout-cli','test-results/design-producer-workflow.json');
+
+    // Keep credentials and network access out of the browser test.
+    const {prepareOpenAIRun}=await import('../server/provider-acceptance.mjs');
+    const run=await prepareOpenAIRun(before,'Extend the south wall by 25 cm',{
+      apiKey:'fixture',model:'browser-fixture',
+      fetchImpl:async()=>Response.json({status:'completed',output:[{
+        type:'message',role:'assistant',content:[{type:'output_text',
+          text:JSON.stringify({wall:'south',distance:0.25,reason:'Extend the room.'})}]
+      }]})
+    });
+    const runDir=join(workflowDir,'openai');
+    await mkdir(runDir);
+    const paths={source:workflowPaths.source,adapter:join(runDir,'proposal.json'),
+      result:join(runDir,'result.json'),receipt:join(runDir,'receipt.json')};
+    await writeFile(paths.adapter,run.adapter);
+    await writeFile(join(runDir,'check.json'),JSON.stringify(run.report));
+    await exerciseReviewedArchive(paths,run.adapter,'openai-fixture','test-results/openai-fixture-workflow.json');
+    const evidence=JSON.parse(execFileSync(process.execPath,['scripts/check-provider-workflow.mjs',
+      'openai-receipt',paths.source,paths.result,paths.receipt,runDir],{encoding:'utf8'}));
+    assert.equal(evidence.status,'consistent');
+    assert.equal(evidence.adapterSha256,run.report.adapterSha256);
+    assert.equal(evidence.acceptanceComplete,false);
     await page.getByRole('button',{name:'Assisted design commands',exact:true}).click();
   }
   // TerraFlux exchange verification is read-only and rejects altered geometry.
@@ -782,6 +811,36 @@ assert.deepEqual(await snapshot(),before);
   assert.match(await page.getByTestId('batch-summary').textContent(),/2 batches/);
   await page.getByRole('button',{name:'Redo',exact:true}).click();
   assert.match(await page.getByTestId('batch-summary').textContent(),/1 batches/);
+  {
+    const toggle=page.getByRole('button',{name:'Material optimizer',exact:true});
+    await toggle.click();
+    const optimizer=page.getByRole('region',{name:'Cutting comparison'});
+    const compare=optimizer.getByRole('button',{name:'Compare cutting plans'});
+    await compare.click();
+    await optimizer.getByTestId('cut-totals').waitFor();
+    await optimizer.getByLabel('Lock grain along sheet length for all blanks').check();
+    await optimizer.getByTestId('cut-totals').waitFor({state:'hidden'});
+    await compare.click();
+    const report=JSON.parse(await downloadText(optimizer,'Export comparison JSON'));
+    assert.equal(report.results.length,1);
+    assert.equal(report.results[0].stock.stockAllowRotation,false);
+    assert.equal(report.results[0].stock.stockTrimMm,5);
+    assert.equal(report.results[0].stock.stockKerfMm,4);
+    await optimizer.getByLabel('Lock grain along sheet length for all blanks').uncheck();
+    await compare.click();
+    await optimizer.getByText('Production time, scrap and cost',{exact:true}).click();
+    await optimizer.getByRole('button',{name:'Compare production priorities'}).click();
+    await optimizer.getByRole('button',{name:'View layout · Time'}).click();
+    const forecast=JSON.parse(await downloadText(optimizer,'Export production forecasts'));
+    assert.equal(forecast.selected,'Time');
+    assert.equal(forecast.variants.length,3);
+    const selected=forecast.variants.find(row=>row.label==='Time');
+    assert.ok(selected.estimate.minutes>0);
+    assert.deepEqual(JSON.parse(await downloadText(optimizer,'Export comparison JSON')),selected.plan);
+    const labels=await downloadText(optimizer,'Export printable cutting labels');
+    assert.ok(labels.includes('<svg')&&labels.includes('<article>'));
+    await toggle.click();
+  }
   const projectCsvPromise=page.waitForEvent('download');
   await page.getByRole('button',{name:'Export project manufacturing CSV',exact:true}).click();
   const projectCsvDownload=await projectCsvPromise,projectCsvStream=await projectCsvDownload.createReadStream();let projectCsv='';
@@ -891,6 +950,73 @@ assert.deepEqual(await snapshot(),before);
   await page.getByRole('button',{name:'Open quote snapshot',exact:true}).click();
   await page.getByTestId('job-record-message').filter({hasText:'Quote snapshot opened from register'}).waitFor();
   assert.equal(await page.getByLabel('Saved quote',{exact:true}).inputValue(),quote.id);
+  {
+    const toggle=page.getByRole('button',{name:'Customer sales',exact:true});
+    await toggle.click();
+    const sales=page.getByRole('region',{name:'Customer sales',exact:true});
+    const history=sales.getByLabel('Quote history',{exact:true});
+    const option=history.locator('option').filter({hasText:'Q-TEST-01'}).first();
+    await option.waitFor({state:'attached'});
+    await history.selectOption(await option.getAttribute('value'));
+    await sales.getByLabel('Discount %').fill('5');
+    await sales.getByLabel('Tax % after discount').fill('19');
+    const customerHtml=await downloadText(sales,'Export customer quotation');
+    assert.match(customerHtml,/Example customer/);
+    assert.match(customerHtml,/Discount \(5%\)/);
+    assert.doesNotMatch(customerHtml,/Unsaved customer|Estimated profit/);
+    const convert=sales.getByRole('button',{name:'Convert to local order'});
+    assert.ok(await convert.isDisabled());
+    await sales.getByRole('checkbox').check();
+    await convert.click();
+    await sales.getByText('Order created locally.',{exact:true}).waitFor();
+    await sales.getByLabel('Received amount').fill('1.25');
+    await sales.getByLabel('Payment reference').fill('Fixture-1');
+    await sales.getByRole('button',{name:'Record received payment'}).click();
+    await sales.getByText('Payment recorded locally.',{exact:true}).waitFor();
+    await toggle.click();
+    await toggle.click();
+    await option.waitFor({state:'attached'});
+    await history.selectOption(await option.getAttribute('value'));
+    await sales.getByText(/Fixture-1/).waitFor();
+    // Phase II handoff from sales to management and back to the saved job.
+    const boardToggle=page.getByRole('button',{name:'Production dashboard',exact:true});
+    await boardToggle.click();
+    await page.getByRole('button',{name:'Management dashboard',exact:true}).click();
+    const overview=page.getByRole('region',{name:'Management dashboard',exact:true});
+    await overview.getByText(/0\/1 costed/).waitFor();
+    await sales.getByText('Profitability and actual costs',{exact:true}).click();
+    for(const [label,value] of [['Materials and edging','50'],['Hardware','4.50'],['Other costs','0.50'],
+      ['Labour minutes','90'],['Labour per hour','40'],['Machine minutes','30'],['Machine per hour','50'],
+      ['Cost reference','Internal log']])await sales.getByLabel(label,{exact:true}).fill(value);
+    await sales.getByRole('button',{name:'Save actual costs'}).click();
+    await sales.getByText('Actual costs saved.',{exact:true}).waitFor();
+    const financial=JSON.parse(await downloadText(sales,'Export profitability JSON'));
+    const record=financial.orders.find(o=>o.quoteId===quote.id);
+    assert.equal(record.cost,14000);
+    assert.equal(record.paid,125);
+    assert.equal(record.target,17500);
+    await overview.getByText(/1\/1 costed/).waitFor();
+    const search=overview.getByLabel('Search overview',{exact:true});
+    await search.fill('no-matching-workshop-xyz');
+    await overview.getByText(/0 of 1 jobs/).waitFor();
+    const snapshot=JSON.parse(await downloadText(overview,'Export overview JSON'));
+    assert.equal(snapshot.rows.length,1);
+    assert.equal(snapshot.rows[0].id,record.jobId);
+    assert.equal(snapshot.finance[0].actualProfit,record.net-record.cost);
+    assert.equal(snapshot.finance[0].paid,record.paid);
+    assert.doesNotMatch(JSON.stringify(snapshot),/Internal log|customer@example/);
+    await overview.getByRole('button',{name:'Clear overview filters'}).click();
+    await overview.getByLabel('Job focus',{exact:true}).selectOption({label:'Approvals'});
+    await search.fill('WORKSHOP TEST');
+    await overview.getByRole('button',{name:/Workshop test.*planned/i}).click();
+    await page.getByTestId('job-record-message').filter({hasText:'Workshop job opened'}).waitFor();
+    assert.equal(await page.getByLabel('Workshop job',{exact:true}).inputValue(),record.jobId);
+    await boardToggle.click();
+    await overview.waitFor({state:'hidden'});
+    assert.match(await downloadText(sales,'Export order costs CSV'),/machineRateCentsPerHour/);
+    assert.doesNotMatch(await downloadText(sales,'Export customer quotation'),/Internal log|machineRate/);
+    await toggle.click();
+  }
   await page.getByLabel('Search all quotes',{exact:true}).fill('');
   await page.getByLabel('Quote register status',{exact:true}).selectOption('all');
 
@@ -1513,16 +1639,54 @@ assert.deepEqual(await snapshot(),before);
   await page.getByRole('button',{name:'Undo',exact:true}).click();
   // ---- Furniture designer: the lazy designer and CAM export chunks load; a Fanuc program downloads.
   await page.getByRole('button',{name:'Furniture designer',exact:true}).click();
+  {
+    const toggle=page.getByRole('button',{name:'Parametric cabinet',exact:true});
+    await toggle.click();
+    const generator=page.getByRole('region',{name:'Parametric cabinet',exact:true});
+    const preview=generator.getByTestId('cabinet-preview');
+    await preview.filter({hasText:'24 panels · 16 holes · €305.40'}).waitFor();
+    const plan=await downloadText(generator,'Export cabinet plan');
+    assert.equal(JSON.parse(plan).estimate.totalCents,30540);
+    await generator.getByLabel('Pull spacing').selectOption({label:'Single knob'});
+    await preview.filter({hasText:'12 holes'}).waitFor();
+    await generator.getByLabel('Sheet length (mm)',{exact:true}).fill('120');
+    await generator.getByRole('alert').filter({hasText:'exceeds sheet stock'}).waitFor();
+    assert.equal(await generator.getByRole('button',{name:'Create editable cabinet'}).count(),0);
+    await generator.getByLabel('Load cabinet plan').setInputFiles({
+      name:'plan.json',mimeType:'application/json',buffer:Buffer.from(plan)
+    });
+    await preview.filter({hasText:'24 panels · 16 holes'}).waitFor();
+    await toggle.click();
+  }
   await page.getByRole('button',{name:'New box carcass',exact:true}).click();await page.locator('footer').getByText('Box carcass design created',{exact:false}).waitFor();
   await page.getByText('Machine limits',{exact:true}).click();
   await page.getByLabel('Enforce machine limits',{exact:true}).check();await page.locator('footer').getByText('CAM settings updated',{exact:true}).waitFor();
   await page.getByLabel('Machine Maximum feed mm/min',{exact:true}).fill('100');await page.getByLabel('Machine Maximum feed mm/min',{exact:true}).dispatchEvent('change');
   await page.getByTestId('cnc-issues').filter({hasText:'machine limit'}).waitFor();assert.equal(await page.getByRole('button',{name:'Export NC program (all panels)',exact:true}).isDisabled(),true);
+  const routerToggle=page.getByText('Simulate Genmitsu 4040-PRO',{exact:true});
+  await routerToggle.click();
+  const routerPanel=page.getByRole('region',{name:'4040-PRO simulation'});
+  await routerPanel.locator('canvas').waitFor();
+  await routerPanel.getByRole('button',{name:'Next move',exact:true}).click();
+  await routerPanel.getByText(/^Move 2\//).waitFor();
+  await routerPanel.getByRole('button',{name:'Reset',exact:true}).click();
+  await routerPanel.getByRole('button',{name:'Play',exact:true}).click();
+  await routerPanel.getByRole('button',{name:'Pause',exact:true}).click();
+  assert.ok(await page.getByRole('button',{name:'Export NC program (all panels)',exact:true}).isDisabled());
+  await routerToggle.click();
+  await routerPanel.waitFor({state:'hidden'});
   await page.getByLabel('Machine Maximum feed mm/min',{exact:true}).fill('6000');await page.getByLabel('Machine Maximum feed mm/min',{exact:true}).dispatchEvent('change');
   await page.getByRole('button',{name:'Add machine fixture',exact:true}).click();await page.getByLabel('Fixture fixture-1 X mm',{exact:true}).waitFor();await page.getByTestId('cnc-issues').filter({hasText:'fixture fixture-1'}).waitFor();assert.equal(await page.getByRole('button',{name:'Export NC program (all panels)',exact:true}).isDisabled(),true);
   const setupReportPanel=page.getByRole('region',{name:'Machine setup report',exact:true});await setupReportPanel.getByRole('button',{name:'Check machine setup',exact:true}).click();await setupReportPanel.getByTestId('machine-setup-report').filter({hasText:'blocked'}).waitFor();const savedSetupReport=JSON.parse(await downloadText(setupReportPanel,'Export machine setup report'));assert.equal(savedSetupReport.status,'blocked');assert.equal(savedSetupReport.machine.fixtures[0].x,0);assert.match(savedSetupReport.designSha256,/^[a-f0-9]{64}$/);assert.equal(await page.getByLabel('Fixture fixture-1 X mm',{exact:true}).inputValue(),'0');
   const printableSetupHtml=await downloadText(setupReportPanel,'Export printable machine setup sheets');assert.ok(printableSetupHtml.includes(savedSetupReport.designSha256));assert.ok(printableSetupHtml.includes('not to physical scale'));const setupPrintPage=await browser.newPage({viewport:{width:794,height:1123}});await setupPrintPage.setContent(printableSetupHtml);await setupPrintPage.emulateMedia({media:'print'});assert.equal(await setupPrintPage.locator('.sheet').count(),savedSetupReport.programCount);await setupPrintPage.pdf({path:'test-results/machine-setup-sheets.pdf',preferCSSPageSize:true,printBackground:true});await setupPrintPage.close();
-  await page.getByLabel('Fixture fixture-1 X mm',{exact:true}).fill('2300');await page.getByLabel('Fixture fixture-1 X mm',{exact:true}).dispatchEvent('change');await page.getByRole('button',{name:'Export NC program (all panels)',exact:true}).waitFor({state:'visible'});assert.equal(await page.getByRole('button',{name:'Export NC program (all panels)',exact:true}).isEnabled(),true);
+  // The blocked button is already visible. Wait for the new CAM result after closing the PDF tab.
+  await page.bringToFront();
+  const fixtureX=page.getByLabel('Fixture fixture-1 X mm',{exact:true});
+  await fixtureX.fill('2300');
+  await fixtureX.dispatchEvent('change');
+  await page.getByTestId('cnc-status').filter({hasText:'Ready for CAM'}).waitFor();
+  assert.equal(await fixtureX.inputValue(),'2300');
+  assert.equal(await page.getByRole('button',{name:'Export NC program (all panels)',exact:true}).isEnabled(),true);
   assert.equal(await setupReportPanel.getByTestId('machine-setup-report').count(),0);assert.equal(await setupReportPanel.getByRole('button',{name:'Export machine setup report',exact:true}).isDisabled(),true);await setupReportPanel.getByRole('button',{name:'Check machine setup',exact:true}).click();await setupReportPanel.getByTestId('machine-setup-report').filter({hasText:'clear'}).waitFor();assert.equal(JSON.parse(await downloadText(setupReportPanel,'Export machine setup report')).status,'clear');
   await page.getByLabel('Fixture fixture-1 panel face',{exact:true}).selectOption('B');await page.getByLabel('Fixture fixture-1 X mm',{exact:true}).fill('0');await page.getByLabel('Fixture fixture-1 X mm',{exact:true}).dispatchEvent('change');
   const fixturePreview=page.getByRole('region',{name:'CAM fixture preview',exact:true});await fixturePreview.getByTestId('fixture-preview-summary').filter({hasText:'Face A · 0 applicable fixtures'}).waitFor();assert.equal(await page.getByRole('button',{name:'NC program for Left side face A',exact:true}).isEnabled(),true);assert.equal(await page.getByRole('button',{name:'Export NC program (all panels)',exact:true}).isDisabled(),true);

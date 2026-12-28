@@ -24,7 +24,11 @@ export async function furnitureLifecycle({page,fixture,exportProject,clickRespon
  // The narrow desk must expose the same selection and rename controls through
  // its taskbar, with keyboard text editing and commit on Tab.
  await page.setViewportSize({width:390,height:844});const task=page.getByRole('button',{name:'Window Designs and parts',exact:true});if(!(await task.getAttribute('title'))?.startsWith('Minimise '))await task.click();await page.getByLabel('Furniture design',{exact:true}).selectOption(copy.id);
- const name=page.getByLabel('Design name',{exact:true});await name.focus();await name.press('Control+A');await name.pressSequentially('Independent saved cabinet');await name.press('Tab');await status('Design renamed');const rect=await name.boundingBox();assert.ok(rect&&rect.x>=0&&rect.x+rect.width<=391,'Narrow design control stays within viewport');
+ const name=page.getByLabel('Design name',{exact:true});await name.focus();await name.press('Control+A');await name.pressSequentially('Independent');
+ await page.setViewportSize({width:388,height:844});
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+ assert.equal(await name.inputValue(),'Independent');
+ await name.pressSequentially(' saved cabinet');await name.press('Tab');await status('Design renamed');const rect=await name.boundingBox();assert.ok(rect&&rect.x>=0&&rect.x+rect.width<=391,'Narrow design control stays within viewport');
  const expected=await exportProject();assert.equal(expected.furnitureDesigns.find(d=>d.id===copy.id).name,'Independent saved cabinet');assert.deepEqual(expected.furnitureDesigns.find(d=>d.id===existingCopy.id),existingCopy);
  await page.setViewportSize({width:1920,height:1080});const saved=await clickResponse(page.getByRole('button',{name:'Save project',exact:true}),'/api/projects','POST');await status('Project saved');assert.deepEqual(saved.project,expected);
  return {saved,copyId:copy.id,existingCopyId:existingCopy.id,placementId:newPlacement.id,checks:{uiDuplication:true,privateIds:true,editIsolation:true,allRoomDeletionGuard:true,inactiveRoomGuard:true,confirmationReset:true,safeDeletion:true,narrowKeyboardEditing:true}};

@@ -132,12 +132,12 @@ test('Stripe sandbox CLI recovers lost draft and item responses across processes
   await assert.rejects(() => readdir(dataDir), {code: 'ENOENT'});
 
   await writeFile(stateFile, JSON.stringify({invoice: null, items: [], posts: 0}));
-  await assert.rejects(() => run(['--submit', '0'], true), /response lost after write/);
+  await assert.rejects(() => run(['--submit', '0'], true), error => /Stripe sandbox request failed/.test(error.message) && !error.message.includes('response lost after write'));
   const afterInvoice = JSON.parse((await run([])).stdout);
   assert.equal(afterInvoice.record.pendingOperation, 'invoice');
   assert.equal(afterInvoice.record.invoiceId, null);
   await assert.rejects(() => run(['--submit', '0'], true), /Reload before retrying/);
-  await assert.rejects(() => run(['--submit', String(afterInvoice.record.revision)], true), /response lost after write/);
+  await assert.rejects(() => run(['--submit', String(afterInvoice.record.revision)], true), error => /Stripe sandbox request failed/.test(error.message) && !error.message.includes('response lost after write'));
   const afterItem = JSON.parse((await run([])).stdout);
   assert.equal(afterItem.record.pendingOperation, 'item:1');
   assert.equal(afterItem.record.invoiceId, 'in_Fixture');
