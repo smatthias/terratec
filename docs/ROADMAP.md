@@ -10,6 +10,32 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase III · Batch 8 of 10
+
+**Performance and scale tests.** After building the native core and running
+`npm run build`, use `npm run --silent bench:business` to print the JSON
+report. Foundation checks retain it as `test-results/business-scale.json`.
+Run on an otherwise idle machine for comparisons.
+
+| Profile | Workspaces × jobs | Clients | Route p95 | Planning / recovery p95 | Peak RSS |
+|---|---:|---:|---:|---:|---:|
+| Small | 1 × 12 | 1 | 150 ms | 60 / 40 ms | 256 MiB |
+| Full | 1 × 50 | 4 | 400 ms | 150 / 80 ms | 384 MiB |
+| Parallel | 4 × 50 | 8 | 600 ms | 150 / 80 ms | 512 MiB |
+
+Each profile runs in a fresh Node process with temporary seeded workspaces.
+Peak resident memory includes setup, the API servers and their local clients.
+After warmup, clients cycle through customers, projects, jobs, sales and
+management, checking identities and sales totals. Each route has at least
+20 samples. Latency includes response parsing. Throughput includes checks.
+The scheduler separately replays the first workspace's accepted orders 20
+times after warmup and verifies backlog and recovery totals.
+
+The full run exits unsuccessfully on incorrect responses or exceeded
+ceilings. These broad limits detect large regressions on shared runners.
+They describe synthetic loopback reads and exclude external network
+latency, concurrent writes and physical workshop operations.
+
 ## Phase III · Batch 7 of 10
 
 **End-to-end business scenarios.** Run the connected simulation.
@@ -195,7 +221,6 @@ the same initial records. Increasing the count preserves the previous cases.
 
 | Batch | Scope |
 |---|---|
-| 08 | Performance and scale tests |
 | 09 | Interactive demonstration controls |
 | 10 | Validation and evidence dashboard |
 

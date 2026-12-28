@@ -6,6 +6,7 @@
     "node": ">=22.12.0"
   },
   "scripts": {
+    "bench:business": "node scripts/benchmark-business.mjs",
     "demo:seed": "node scripts/demo-seed.mjs",
     "predemo": "npm run build",
     "demo": "node scripts/demo-server.mjs",
