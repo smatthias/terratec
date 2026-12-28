@@ -1,3 +1,4 @@
+import {controlPlans,controlsPage} from './demo-controls.mjs';
 import {businessPage} from './demo-business.mjs';
 import {recoveryPage} from './demo-recovery.mjs';
 import {commercialPage} from './demo-commercial.mjs';
@@ -82,6 +83,32 @@ try{
    assert.match(await clock.locator('details[open] ol').textContent(),/Customer enquiry/);
    await clock.locator('#pending').check();
    assert.equal(await clock.locator('details:visible').count(),7);
+   await clock.setContent(controlsPage(await controlPlans(businessDemo.manifest)));
+   const value=id=>clock.locator('#'+id).textContent();
+   assert.equal(await value('orders'),'9');
+   await clock.locator('#load').selectOption('50');
+   await clock.locator('#mode').selectOption('machine');
+   await clock.locator('#minutes').selectOption('360');
+   await clock.locator('#finish').click();
+   assert.equal(await value('delivered'),'18');
+   const collected=await value('received');
+   await clock.locator('#delay').selectOption('30');
+   assert.notEqual(await value('received'),collected);
+   await clock.locator('#deposit').selectOption('75');
+   await clock.locator('#mode').selectOption('none');
+   assert.ok(await clock.locator('#minutes').isDisabled());
+   await clock.locator('#production').click();
+   assert.equal(await value('delivered'),'27');
+   await clock.locator('#reset').click();
+   assert.equal(await value('orders'),'9');
+   assert.equal(await value('delivered'),'0');
+   assert.equal(await clock.locator('#deposit').inputValue(),'30');
+   await clock.locator('#speed').selectOption('360');
+   const initialTime=await value('clock');
+   await clock.locator('#play').click();
+   await clock.waitForFunction(t=>document.getElementById('clock').textContent!==t,initialTime);
+   await clock.locator('#restart').click();
+   assert.equal(await value('clock'),initialTime);
  }finally{await clock.close();}
  await newPage();const calculate=()=>clickResponse(page.getByRole('button',{name:/^Calculate geometry/}),'/api/geometry','POST');assert.equal((await calculate()).area,24);await page.getByText('24.00 m²',{exact:true}).waitFor();await page.getByLabel('Project name',{exact:true}).fill('Packaged browser studio');
  const record=await clickResponse(page.getByRole('button',{name:'Save project',exact:true}),'/api/projects','POST');await page.getByText('Project saved',{exact:true}).waitFor();assert.equal(record.project.name,'Packaged browser studio');

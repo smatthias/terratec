@@ -69,7 +69,7 @@ b{display:block;font-size:1.35rem}summary{cursor:pointer;justify-content:space-b
 details{margin:10px 0}details[open]{border-left:4px solid #14846e}time{font-variant-numeric:tabular-nums;color:#42646c}
 #pending:checked~details.closed{display:none}input{accent-color:#147365}
 </style><main><header>SYNTHETIC DEMO · ${day} UTC<h1>Enquiry to payment</h1>
-<nav><a href="/">Workspace</a><a href="/fleet.html">Original fleet</a><a href="/recovery.html">Recovery</a>
+<nav><a href="/controls.html">Scenario controls</a><a href="/">Workspace</a><a href="/fleet.html">Original fleet</a><a href="/recovery.html">Recovery</a>
 <a href="/lifecycle.html">Production replay</a><a href="/commercial.html">Cash flow</a></nav></header>
 <section>${metrics.map(([k,v])=>'<article>'+k+'<b>'+v+'</b></article>').join('')}</section>
 <p>Expand a case to trace its history. Figures reflect the initial simulation. Completed profit excludes unfinished work.</p>

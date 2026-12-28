@@ -10,6 +10,31 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase III · Batch 9 of 10
+
+**Interactive demonstration controls.** Run the business demo and open
+**Business scenarios → Scenario controls** or the printed controls URL.
+
+    npm run demo -- --scenario business --seed workshop-01 --count 12
+
+Choose 12, 25, 50 or your launch count. Compare the original fleet with
+no additional outages, mixed incidents or machine failures at every busy
+site. Outages last one, three or six hours. Existing calendar closures
+remain in force. Each change of demand or outage restarts production.
+
+Play at one hour, four hours or a day per second, drag the time slider,
+or jump to production end and financial close. Rewind keeps the settings.
+Reset all restores the launch count, mixed three-hour incidents, 30%
+deposit and no delay. The full-schedule recovery figure stays fixed while
+the clock updates production, delivery, cash and profit.
+
+Deposits apply to all accepted orders before production. A collection
+delay shifts only scheduled balance receipts. Amounts still unpaid at
+close remain outstanding. Production profit includes reinspection labour.
+Alternatives are precomputed from the same seed in temporary demo storage.
+Controls operate entirely in the browser and leave saved jobs, invoices
+and the original views unchanged. These are synthetic scenarios.
+
 ## Phase III · Batch 8 of 10
 
 **Performance and scale tests.** After building the native core and running
@@ -221,7 +246,6 @@ the same initial records. Increasing the count preserves the previous cases.
 
 | Batch | Scope |
 |---|---|
-| 09 | Interactive demonstration controls |
 | 10 | Validation and evidence dashboard |
 
 ## Phase II · Batch 15
