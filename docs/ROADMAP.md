@@ -10,6 +10,27 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase IV · Batch 2 of 10
+
+**Workshop material nesting.** Open **Material nesting** in this temporary demo.
+
+    npm run demo -- --scenario nesting --count 50
+
+Compare separate jobs, sequential reuse of rectangular offcuts and joint
+nesting across compatible jobs. The preview groups by workshop, material,
+thickness, sheet size, trim, kerf, rotation permission and quoted unit
+price. It chooses the fewest new sheets per group, preferring sequential
+reuse on ties. The grain switch disables rotation on both sides.
+
+Sequential reuse follows input order and considers up to 100 of the
+largest remaining rectangles with both dimensions at least 100 mm.
+Each used rectangle is retired before its child rectangles are considered.
+The drawing maps those cuts back onto the original sheet. Reuse counts
+include only the selected layout. Unused area includes reusable stock,
+trim and kerf. Savings exclude labour, handling and schedule changes.
+This is a synthetic planning comparison. It does not reserve physical
+stock, alter orders or generate machine instructions.
+
 ## Phase IV · Batch 1 of 10
 
 **Automatic production optimization.** From a built checkout, run either

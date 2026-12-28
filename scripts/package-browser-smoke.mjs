@@ -1,3 +1,4 @@
+import {nestingPage} from './demo-nesting.mjs';
 import {optimizationPage} from './demo-optimization.mjs';
 import {launchDemo} from './demo-server.mjs';
 import {controlPlans,controlsPage} from './demo-controls.mjs';
@@ -118,6 +119,14 @@ try{
    assert.equal(await clock.locator('details:visible').count(),4);
    await clock.locator('details:visible summary').first().click();
    assert.equal(await clock.locator('details[open] ul').count(),2);
+   const nestingDemo=await generateDemo({scenario:'nesting',count:50});
+   await clock.setContent(nestingPage(nestingDemo.manifest.nesting));
+   assert.equal(await clock.locator('#sheets').textContent(),'283 → 234');
+   await clock.locator('#grain').check();
+   assert.equal(await clock.locator('#sheets').textContent(),'284 → 243');
+   await clock.locator('#group').selectOption('1');
+   assert.ok(await clock.locator('#chosen svg').count()>0);
+   assert.equal(await clock.locator('#baseline rect').count(),await clock.locator('#chosen rect').count());
    const validationDemo=await launchDemo({scenario:'business'});
    try{
      await clock.goto(validationDemo.url+'/validation.html');
