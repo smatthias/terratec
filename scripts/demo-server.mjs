@@ -1,3 +1,4 @@
+import {comparisonPage} from './demo-comparison.mjs';
 import {pricingPage} from './demo-pricing.mjs';
 import {marginsPage} from './demo-margins.mjs';
 import {deliveryPage} from './demo-delivery.mjs';
@@ -88,6 +89,10 @@ export async function launchDemo(config,dist=fileURLToPath(new URL('../dist/',im
       await writeFile(join(staticDir,'pricing.html'),pricingPage(manifest.margins),{flag:'wx'});
       navigation='<a style="pointer-events:auto;color:inherit" href="/pricing.html" target="_blank" rel="noopener">Pricing sensitivity ↗</a> · ';
     }
+    if(manifest.scenario==='comparison'){
+      await writeFile(join(staticDir,'comparison.html'),comparisonPage(manifest.margins),{flag:'wx'});
+      navigation='<a style="pointer-events:auto;color:inherit" href="/comparison.html" target="_blank" rel="noopener">Scenario comparison ↗</a> · ';
+    }
     const label='<aside style="position:fixed;bottom:0;right:0;z-index:2147483647;background:#ffda75;color:#171f28;padding:3px 8px;font:700 12px system-ui;pointer-events:none">'+navigation+'SYNTHETIC DEMO · Temporary data</aside>';
     await writeFile(index,page.replace('<title>','<title>DEMO · ').replace('<body>','<body>'+label));
     server=makeServer({dataDir,staticDir,reviewers:''});
@@ -103,6 +108,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   console.log('SYNTHETIC DEMO · '+demo.manifest.count+' jobs · planning date '+demo.manifest.day);
   console.log(demo.url);
   if(demo.manifest.business)console.log(demo.url+'/business.html',demo.url+'/controls.html',demo.url+'/validation.html');
+  if(demo.manifest.scenario==='comparison')console.log(demo.url+'/comparison.html');
   if(demo.manifest.scenario==='pricing')console.log(demo.url+'/pricing.html');
   if(demo.manifest.margins)console.log(demo.url+'/margins.html');
   if(demo.manifest.delivery)console.log(demo.url+'/delivery.html');

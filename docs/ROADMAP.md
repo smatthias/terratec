@@ -10,6 +10,30 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase IV · Batch 8 of 10
+
+**Like-for-like scenario comparison.** Open **Scenario comparison** in the
+temporary simulation.
+
+    npm run demo -- --scenario comparison --count 50
+
+Compare eight- and sixteen-unit vehicles with 0% and 10% discounts against
+the same margin target. Every money total covers only the intersection of
+jobs with freight costs in both vehicle plans. Full-plan costed and pending
+counts remain visible. Coverage lists distinguish common jobs, jobs costed
+only in either vehicle plan, and jobs pending in both. The selected-scenario
+table exposes every common job's freight, revenue and contribution.
+
+Quote identities and production costs must match across vehicle plans.
+Freight retains the original full-plan allocation: excluding jobs from the
+report does not remove trips or replan delivery. No common jobs produces
+an explicit warning rather than a claimed advantage. Suggested prices use
+batch 7's target and rounding rules, not a forecast of customer acceptance.
+The comparison does not select an automatic winner. Controls and reset
+operate entirely in the page. Saved fleet jobs, quotes and bookings remain
+identical. All existing cost exclusions and synthetic delivery assumptions
+apply. Formal acceptance remains **12/18 (66.7%)**.
+
 ## Phase IV · Batch 7 of 10
 
 **Pricing sensitivity and margin targets.** Open **Pricing sensitivity**
