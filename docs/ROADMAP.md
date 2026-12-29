@@ -10,6 +10,32 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Release preparation · Batch 3
+
+**Phase IV Chromium interaction coverage and retained CI validation.**
+
+    npm run test:browser:phase4
+
+The focused browser suite exercises delivery capacity and risk filtering,
+allocated margin coverage, price targets and discounts, common-job comparisons,
+empty-cohort warnings, stress cost bridges, native form reset and the validation
+report's actual JSON download. It records six workflow outcomes, the source
+revision, Chromium version, script errors, external requests and synthetic
+screenshots. Mobile validation rendering is retained as a screenshot.
+
+Foundation CI now runs the focused suite after Chromium installation and retains
+its output under workspace-screenshots. A separate 50-job-per-scenario Phase IV
+consistency report is generated on that same CI revision. These checks cover
+source-generated synthetic dashboards; the existing extracted-package and full
+production-browser suites remain separate.
+
+The prior 71fc83c revision passed Foundation 52521433831 and Container 52521433715,
+including the existing browser suites. Local Chromium unavailability did not
+mean those CI suites were absent. This increment adds the previously missing
+Phase IV dashboard coverage. R17 remains open because the provider, physical
+trial and pilot prerequisites still need evidence. Acceptance remains
+**12/18 (66.7%)**.
+
 ## Release preparation · Batch 2
 
 **Offline provider-kit preflight.** Check a prepared directory before provider

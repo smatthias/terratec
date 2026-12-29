@@ -22,6 +22,9 @@ jobs:
       - run: npm run build
       - run: npm run check:bundle
       - run: node scripts/demo-evidence.mjs
+      - name: Validate Phase IV simulation snapshots
+        shell: bash
+        run: node scripts/phase4-validation.mjs --count 50 | tee test-results/phase4-validation.json
       - name: Benchmark synthetic business workloads
         shell: bash
         run: npm run --silent bench:business | tee test-results/business-scale.json
@@ -42,6 +45,8 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-ubuntu-22.04-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
       - run: npm run test:browser:install
+      - name: Verify Phase IV dashboard interactions in Chromium
+        run: npm run test:browser:phase4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
