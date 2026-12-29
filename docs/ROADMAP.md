@@ -10,6 +10,27 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase IV · Batch 6 of 10
+
+**Delivery costs and estimated job margins.** Open **Delivery costs and margins**
+in the temporary simulation.
+
+    npm run demo -- --scenario margins --count 50
+
+Compare eight and sixteen sheet-equivalent vehicles. Each trip's €120 pre-tax
+cost is allocated to its jobs in proportion to source sheets. Largest remainders
+assign whole cents exactly, with job IDs breaking ties. The table shows quoted
+revenue, quoted production cost, contribution before and after freight, and
+jobs below the 15% revenue target. Unscheduled jobs keep freight and contribution
+pending and remain outside covered totals. Vehicle choices can change the
+covered cohort, so total contributions are not a like-for-like comparison.
+
+This extends batch 5's synthetic dispatch assumptions and quality release.
+Quoted production cost excludes additional rework, overhead, late penalties,
+tax and collection risk. Figures are estimates, not actual profit or receipts.
+Saved jobs, quotes and fleet bookings remain identical. Formal acceptance
+remains **12/18 (66.7%)**; no external release evidence is generated.
+
 ## Phase IV · Batch 5 of 10
 
 **Delivery planning simulation.** Open **Delivery planning** in the temporary demo.
