@@ -10,6 +10,31 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase IV · Batch 9 of 10
+
+**Production and freight cost stress testing.** Open **Cost stress testing**
+in the temporary simulation.
+
+    npm run demo -- --scenario stress --count 50
+
+Raise quoted production costs by 0%, 10%, 20%, 50% or 100% and allocated
+freight by 0%, 25%, 50% or 100%. Change the margin target and discount to
+review suggested prices under stress. Production stress covers all quoted
+materials, hardware and labour. Each job's revalued costs round to whole
+cents, halves upward; freight is revalued after allocation and does not
+represent a recalculated carrier invoice.
+
+Delivery bookings, quote prices and the selected cohort stay fixed while
+cost stress changes. The contribution decrease exactly reconciles to
+production and freight increases. Jobs without delivery costs keep their
+contribution and price suggestions pending, outside totals. Switching
+vehicles may change the cohort. Suggested prices remain hypothetical and
+use batch 7's target and rounding rules. Filters expose loss-making and
+pending jobs; reset restores the default 10% production and 25% freight
+increases. Existing cost exclusions and synthetic delivery assumptions
+apply. Saved fleet jobs, quotes and bookings remain identical. Formal
+acceptance remains **12/18 (66.7%)**.
+
 ## Phase IV · Batch 8 of 10
 
 **Like-for-like scenario comparison.** Open **Scenario comparison** in the

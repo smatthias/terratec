@@ -38,7 +38,7 @@ export function options(args){
   for(let i=0;i<args.length;i+=2){
     const flag=args[i],value=args[i+1];
     if(!['--seed','--count','--scenario'].includes(flag)||!value||value.startsWith('--')||Object.hasOwn(values,flag.slice(2)))
-      throw Error('Use --seed NAME --count 1..50 --scenario basic|portfolio|fleet|lifecycle|commercial|recovery|business|optimize|fill|nesting|maintenance|inventory|delivery|margins|pricing|comparison');
+      throw Error('Use --seed NAME --count 1..50 --scenario basic|portfolio|fleet|lifecycle|commercial|recovery|business|optimize|fill|nesting|maintenance|inventory|delivery|margins|pricing|comparison|stress');
     values[flag.slice(2)]=value;
   }
   if(values.count!==undefined){
@@ -49,14 +49,14 @@ export function options(args){
 }
 
 export async function generateDemo({seed='workshop-01',count=12,scenario='basic'}={}){
-  if(!['basic','portfolio','fleet','lifecycle','commercial','recovery','business','optimize','fill','nesting','maintenance','inventory','delivery','margins','pricing','comparison'].includes(scenario))throw Error('Choose basic, portfolio, fleet, lifecycle, commercial, recovery, business, optimize, fill, nesting, maintenance, inventory, delivery, margins, pricing or comparison');
+  if(!['basic','portfolio','fleet','lifecycle','commercial','recovery','business','optimize','fill','nesting','maintenance','inventory','delivery','margins','pricing','comparison','stress'].includes(scenario))throw Error('Choose basic, portfolio, fleet, lifecycle, commercial, recovery, business, optimize, fill, nesting, maintenance, inventory, delivery, margins, pricing, comparison or stress');
   if(typeof seed!=='string'||!/^[a-zA-Z0-9_-]{1,48}$/.test(seed))throw Error('Use a short alphanumeric seed with optional dash or underscore');
   if(!Number.isInteger(count)||count<1||count>50)throw Error('Choose 1 to 50 jobs');
   const files=new Map(),links=[],accounts=[];
   const put=(name,value)=>files.set(name,text(value));
   const business=scenario==='business';
   const commercial=scenario==='commercial',salesJobs=[];
-  const fleet=['fleet','lifecycle','recovery','business','optimize','fill','nesting','maintenance','inventory','delivery','margins','pricing','comparison'].includes(scenario),fleetJobs=[];
+  const fleet=['fleet','lifecycle','recovery','business','optimize','fill','nesting','maintenance','inventory','delivery','margins','pricing','comparison','stress'].includes(scenario),fleetJobs=[];
   const capacities=validateWorkshopCapacity(fleet?
     sites.map((name,i)=>({name,sheetsPerDay:4+i%5})):
     workshops.map((name,i)=>({name,sheetsPerDay:i?5:1})));
@@ -144,7 +144,7 @@ export async function generateDemo({seed='workshop-01',count=12,scenario='basic'
   const sales=business||commercial?commercialSnapshot(salesJobs,business?'2027-01-12':day):null;
   if(sales)put('sales-orders.json',{version:1,orders:sales.orders,checksum:hash(JSON.stringify(sales.orders))});
   const manifest={format:'terratec-synthetic',version:1,synthetic:true,seed,day,count,links,
-    ...(['margins','pricing','comparison'].includes(scenario)?{margins:marginsDemo(plan,fleetJobs)}:{}),
+    ...(['margins','pricing','comparison','stress'].includes(scenario)?{margins:marginsDemo(plan,fleetJobs)}:{}),
     ...(scenario==='delivery'?{delivery:deliveryDemo(plan,fleetJobs)}:{}),
     ...(scenario==='inventory'?{inventory:inventoryDemo(plan,fleetJobs,seed)}:{}),
     ...(scenario==='maintenance'?{maintenance:maintenanceDemo(plan,seed)}:{}),
