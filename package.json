@@ -44,6 +44,7 @@
     "check:wall-plan": "node scripts/check-wall-plan.mjs",
     "check:receipt": "node scripts/check-design-receipt.mjs",
     "check:native-bundle": "node scripts/check-native-bundle.mjs",
+    "check:phase4": "node scripts/phase4-validation.mjs",
     "check:finish-plan": "node scripts/check-finish-plan.mjs",
     "providers:status": "node scripts/provider-status.mjs",
     "design:openai": "node scripts/propose-openai-wall-move.mjs",

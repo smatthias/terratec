@@ -10,6 +10,34 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase IV · Batch 10 of 10
+
+**Consolidated simulation validation.** Phase IV engineering batches are
+complete. Open **Phase IV validation** in the temporary baseline workspace.
+
+    npm run demo -- --scenario phase4 --count 50
+    npm run check:phase4 -- --seed workshop-01 --count 50
+
+The report generates eleven independent snapshots covering the baseline,
+gap filling, flexible optimization, nesting, maintenance, inventory, delivery,
+margins, pricing, comparison and stress scenarios. Ten consistency checks
+verify source preservation and the main cross-scenario accounting identities.
+Only the optimization scenarios may change the saved resource schedule.
+Other saved jobs, quotes and bookings must match the baseline exactly.
+
+The dashboard shows check outcomes, the source seed and job count, scenario
+snapshot digests and all 18 formal release stages. Download the same report
+as JSON. The CLI prints JSON and exits unsuccessfully when a consistency
+check fails. It records GITHUB_SHA when available; local reports explicitly
+leave the revision unrecorded otherwise. The failed-only filter does not
+change the report.
+
+This is an initial synthetic snapshot, not monitoring of later workspace
+edits, a replacement for full tests or browser verification, physical trial
+evidence or release approval. The workspace holds the baseline fleet;
+individual scenario commands remain available for interactive comparisons.
+Formal acceptance remains **12/18 (66.7%)**, with R08, R09 and R15–R18 open.
+
 ## Phase IV · Batch 9 of 10
 
 **Production and freight cost stress testing.** Open **Cost stress testing**

@@ -1,3 +1,4 @@
+import {collectPhase4,phase4Report,phase4Page} from './phase4-validation.mjs';
 import {stressPage} from './demo-stress.mjs';
 import {comparisonPage} from './demo-comparison.mjs';
 import {pricingPage} from './demo-pricing.mjs';
@@ -98,6 +99,12 @@ export async function launchDemo(config,dist=fileURLToPath(new URL('../dist/',im
       await writeFile(join(staticDir,'stress.html'),stressPage(manifest.margins),{flag:'wx'});
       navigation='<a style="pointer-events:auto;color:inherit" href="/stress.html" target="_blank" rel="noopener">Cost stress testing ↗</a> · ';
     }
+    if(manifest.scenario==='phase4'){
+      const report=await phase4Report(await collectPhase4({seed:manifest.seed,count:manifest.count}));
+      await writeFile(join(staticDir,'phase4.html'),phase4Page(report),{flag:'wx'});
+      await writeFile(join(staticDir,'phase4.json'),JSON.stringify(report,null,2)+'\n',{flag:'wx'});
+      navigation='<a style="pointer-events:auto;color:inherit" href="/phase4.html" target="_blank" rel="noopener">Phase IV validation ↗</a> · ';
+    }
     const label='<aside style="position:fixed;bottom:0;right:0;z-index:2147483647;background:#ffda75;color:#171f28;padding:3px 8px;font:700 12px system-ui;pointer-events:none">'+navigation+'SYNTHETIC DEMO · Temporary data</aside>';
     await writeFile(index,page.replace('<title>','<title>DEMO · ').replace('<body>','<body>'+label));
     server=makeServer({dataDir,staticDir,reviewers:''});
@@ -113,6 +120,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   console.log('SYNTHETIC DEMO · '+demo.manifest.count+' jobs · planning date '+demo.manifest.day);
   console.log(demo.url);
   if(demo.manifest.business)console.log(demo.url+'/business.html',demo.url+'/controls.html',demo.url+'/validation.html');
+  if(demo.manifest.scenario==='phase4')console.log(demo.url+'/phase4.html',demo.url+'/phase4.json');
   if(demo.manifest.scenario==='stress')console.log(demo.url+'/stress.html');
   if(demo.manifest.scenario==='comparison')console.log(demo.url+'/comparison.html');
   if(demo.manifest.scenario==='pricing')console.log(demo.url+'/pricing.html');
