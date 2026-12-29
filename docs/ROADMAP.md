@@ -10,6 +10,27 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase IV · Batch 5 of 10
+
+**Delivery planning simulation.** Open **Delivery planning** in the temporary demo.
+
+    npm run demo -- --scenario delivery --count 50
+
+Compare vehicles with eight or sixteen synthetic sheet-equivalent load units.
+Jobs become eligible after simulated production, inspection and any rework.
+Each workshop gets one departure at 09:00 UTC per calendar day for seven days,
+including holidays. Trips take four hours and cost €120 before tax for either
+vehicle. Jobs remain whole and stay at their workshop. Earliest due dates
+have priority; smaller ready jobs may fill space when an earlier job cannot fit.
+
+The table shows quality release, departure, arrival, exclusive midnight due date,
+and late or unassigned jobs. Unfinished production, oversized loads and exhausted
+departure windows remain explicit. Source sheet counts are planning proxies,
+not measured cargo volume, weight or fit. This is a deterministic synthetic
+comparison without routing, carrier contact, saved dispatches or delivery
+confirmation. Saved fleet jobs and resource bookings remain identical.
+Formal acceptance remains **12/18 (66.7%)**; simulation adds no release evidence.
+
 ## Phase IV · Batch 4 of 10
 
 **Inventory and supplier management.** Open **Inventory and suppliers**
