@@ -1,3 +1,7 @@
+import {inventoryPage} from './demo-inventory.mjs';
+import {maintenancePage} from './demo-maintenance.mjs';
+import {nestingPage} from './demo-nesting.mjs';
+import {optimizationPage} from './demo-optimization.mjs';
 import {launchDemo} from './demo-server.mjs';
 import {controlPlans,controlsPage} from './demo-controls.mjs';
 import {businessPage} from './demo-business.mjs';
@@ -110,6 +114,43 @@ try{
    await clock.waitForFunction(t=>document.getElementById('clock').textContent!==t,initialTime);
    await clock.locator('#restart').click();
    assert.equal(await value('clock'),initialTime);
+   const optimized=await generateDemo({scenario:'optimize',count:50});
+   await clock.setContent(optimizationPage(optimized.manifest.optimization));
+   assert.match(await clock.locator('article').last().textContent(),/32 \/ 50 fully booked/);
+   await clock.locator('#risk').check();
+   assert.equal(await clock.locator('details:visible').count(),4);
+   await clock.locator('details:visible summary').first().click();
+   assert.equal(await clock.locator('details[open] ul').count(),2);
+   const nestingDemo=await generateDemo({scenario:'nesting',count:50});
+   await clock.setContent(nestingPage(nestingDemo.manifest.nesting));
+   assert.equal(await clock.locator('#sheets').textContent(),'283 → 234');
+   await clock.locator('#grain').check();
+   assert.equal(await clock.locator('#sheets').textContent(),'284 → 243');
+   await clock.locator('#group').selectOption('1');
+   assert.ok(await clock.locator('#chosen svg').count()>0);
+   assert.equal(await clock.locator('#baseline rect').count(),await clock.locator('#chosen rect').count());
+   const maintenance=await generateDemo({scenario:'maintenance',count:50});
+   await clock.setContent(maintenancePage(maintenance.manifest.maintenance));
+   for(const [filter,n] of [['all',30],['visit',4],['missing',6],['open',7]]){
+     await clock.locator('#filter').selectOption(filter);
+     assert.equal(await clock.locator('#machines article:visible').count(),n);
+   }
+   const inventoryDemo=await generateDemo({scenario:'inventory',count:50});
+   await clock.setContent(inventoryPage(inventoryDemo.manifest.inventory));
+   assert.equal(await clock.locator('#issued').textContent(),'283');
+   await clock.locator('#policy').selectOption('cheapest');
+   assert.equal(await clock.locator('#backlog').textContent(),'164');
+   await clock.locator('#short').check();
+   assert.equal(await clock.locator('#stockList details:not(.risk)').count(),0);
+   await clock.locator('#resetPlan').click();
+   assert.equal(await clock.locator('#policy').inputValue(),'timely');
+   assert.equal(await clock.locator('#short').isChecked(),false);
+   assert.equal(await clock.locator('#backlog').textContent(),'0');
+   await clock.locator('#delay').selectOption('2');
+   assert.equal(await clock.locator('#backlog').textContent(),'189');
+   await clock.locator('#day').press('End');
+   assert.equal(await clock.locator('#backlog').textContent(),'0');
+   assert.equal(await clock.locator('#late').textContent(),'196');
    const validationDemo=await launchDemo({scenario:'business'});
    try{
      await clock.goto(validationDemo.url+'/validation.html');

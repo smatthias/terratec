@@ -10,6 +10,300 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Release preparation · Batch 3
+
+**Phase IV Chromium interaction coverage and retained CI validation.**
+
+    npm run test:browser:phase4
+
+The focused browser suite exercises delivery capacity and risk filtering,
+allocated margin coverage, price targets and discounts, common-job comparisons,
+empty-cohort warnings, stress cost bridges, native form reset and the validation
+report's actual JSON download. It records six workflow outcomes, the source
+revision, Chromium version, script errors, external requests and synthetic
+screenshots. Mobile validation rendering is retained as a screenshot.
+
+Foundation CI now runs the focused suite after Chromium installation and retains
+its output under workspace-screenshots. A separate 50-job-per-scenario Phase IV
+consistency report is generated on that same CI revision. These checks cover
+source-generated synthetic dashboards; the existing extracted-package and full
+production-browser suites remain separate.
+
+The prior 71fc83c revision passed Foundation 52521433831 and Container 52521433715,
+including the existing browser suites. Local Chromium unavailability did not
+mean those CI suites were absent. This increment adds the previously missing
+Phase IV dashboard coverage. R17 remains open because the provider, physical
+trial and pilot prerequisites still need evidence. Acceptance remains
+**12/18 (66.7%)**.
+
+## Release preparation · Batch 2
+
+**Offline provider-kit preflight.** Check a prepared directory before provider
+execution:
+
+    npm run providers:preflight -- /private/provider-kit
+    npm run providers:preflight -- /private/provider-kit --require-ready
+
+The check validates bounded kit inputs, distinct replay/recovery identities,
+agreement with the source project, explicit sandbox mappings and current
+configuration presence. Missing operator inputs are pending; corrupt or mismatched
+inputs fail. Strict mode exits unsuccessfully until all checks pass. Files remain
+unchanged, no requests occur, and reports omit credentials and raw provider data.
+The command is also included and smoke-tested in extracted release archives.
+
+A ready result is only preparation for operator review, not verification of keys,
+provider access, storage writability or real-run evidence. Formal acceptance
+remains **12/18 (66.7%)**. R08 and R09 remain open.
+
+## Release preparation · Batch 1
+
+**Offline provider acceptance kit.** Real R08/R09 runs need private credentials
+and explicit sandbox mappings. Prepare fresh synthetic inputs with:
+
+    npm run providers:prepare -- --out /private/new-provider-kit --synthetic
+
+The new private directory contains a source project, OpenAI instruction,
+separate Stripe replay/recovery packets, mapping template, manifest and operator
+README. Both packets are verified locally; fresh job and quote identities avoid
+reusing another kit's export keys. Null account, customer and tax placeholders
+require explicit operator choices. No provider request, real customer acceptance
+or live workspace edit occurs. Credentials are not included. Existing directories
+are refused. The command is also shipped and tested in extracted release archives.
+
+Phase IV engineering remains complete. Formal acceptance remains **12/18 (66.7%)**;
+R08 and R09 require actual provider runs and operator evidence before closure.
+
+## Phase IV · Batch 10 of 10
+
+**Consolidated simulation validation.** Phase IV engineering batches are
+complete. Open **Phase IV validation** in the temporary baseline workspace.
+
+    npm run demo -- --scenario phase4 --count 50
+    npm run check:phase4 -- --seed workshop-01 --count 50
+
+The report generates eleven independent snapshots covering the baseline,
+gap filling, flexible optimization, nesting, maintenance, inventory, delivery,
+margins, pricing, comparison and stress scenarios. Ten consistency checks
+verify source preservation and the main cross-scenario accounting identities.
+Only the optimization scenarios may change the saved resource schedule.
+Other saved jobs, quotes and bookings must match the baseline exactly.
+
+The dashboard shows check outcomes, the source seed and job count, scenario
+snapshot digests and all 18 formal release stages. Download the same report
+as JSON. The CLI prints JSON and exits unsuccessfully when a consistency
+check fails. It records GITHUB_SHA when available; local reports explicitly
+leave the revision unrecorded otherwise. The failed-only filter does not
+change the report.
+
+This is an initial synthetic snapshot, not monitoring of later workspace
+edits, a replacement for full tests or browser verification, physical trial
+evidence or release approval. The workspace holds the baseline fleet;
+individual scenario commands remain available for interactive comparisons.
+Formal acceptance remains **12/18 (66.7%)**, with R08, R09 and R15–R18 open.
+
+## Phase IV · Batch 9 of 10
+
+**Production and freight cost stress testing.** Open **Cost stress testing**
+in the temporary simulation.
+
+    npm run demo -- --scenario stress --count 50
+
+Raise quoted production costs by 0%, 10%, 20%, 50% or 100% and allocated
+freight by 0%, 25%, 50% or 100%. Change the margin target and discount to
+review suggested prices under stress. Production stress covers all quoted
+materials, hardware and labour. Each job's revalued costs round to whole
+cents, halves upward; freight is revalued after allocation and does not
+represent a recalculated carrier invoice.
+
+Delivery bookings, quote prices and the selected cohort stay fixed while
+cost stress changes. The contribution decrease exactly reconciles to
+production and freight increases. Jobs without delivery costs keep their
+contribution and price suggestions pending, outside totals. Switching
+vehicles may change the cohort. Suggested prices remain hypothetical and
+use batch 7's target and rounding rules. Filters expose loss-making and
+pending jobs; reset restores the default 10% production and 25% freight
+increases. Existing cost exclusions and synthetic delivery assumptions
+apply. Saved fleet jobs, quotes and bookings remain identical. Formal
+acceptance remains **12/18 (66.7%)**.
+
+## Phase IV · Batch 8 of 10
+
+**Like-for-like scenario comparison.** Open **Scenario comparison** in the
+temporary simulation.
+
+    npm run demo -- --scenario comparison --count 50
+
+Compare eight- and sixteen-unit vehicles with 0% and 10% discounts against
+the same margin target. Every money total covers only the intersection of
+jobs with freight costs in both vehicle plans. Full-plan costed and pending
+counts remain visible. Coverage lists distinguish common jobs, jobs costed
+only in either vehicle plan, and jobs pending in both. The selected-scenario
+table exposes every common job's freight, revenue and contribution.
+
+Quote identities and production costs must match across vehicle plans.
+Freight retains the original full-plan allocation: excluding jobs from the
+report does not remove trips or replan delivery. No common jobs produces
+an explicit warning rather than a claimed advantage. Suggested prices use
+batch 7's target and rounding rules, not a forecast of customer acceptance.
+The comparison does not select an automatic winner. Controls and reset
+operate entirely in the page. Saved fleet jobs, quotes and bookings remain
+identical. All existing cost exclusions and synthetic delivery assumptions
+apply. Formal acceptance remains **12/18 (66.7%)**.
+
+## Phase IV · Batch 7 of 10
+
+**Pricing sensitivity and margin targets.** Open **Pricing sensitivity**
+in the temporary simulation.
+
+    npm run demo -- --scenario pricing --count 50
+
+Compare vehicle capacities, contribution targets from 0% to 50% and
+illustrative discounts from 0% to 50%. Suggestions cover quoted production
+and allocated freight costs after discount. The target is contribution as a
+share of discounted revenue, before tax. Revenue rounds to the nearest cent,
+halves upward; suggested list prices conservatively round up in two steps
+and never reduce the original quote. Positive targets require positive revenue.
+All intermediate price calculations use integer arithmetic.
+
+Jobs without delivery costs keep suggestions pending and remain outside
+covered totals. Changing vehicles can change the covered cohort. The table
+compares current and suggested revenue and contribution; filters and reset
+operate entirely in the page. These are quote-only scenarios, not a forecast
+of customer acceptance, actual profit or cash. Additional rework, overhead,
+penalties, tax and collection risk remain excluded. Saved fleet jobs, quotes,
+and bookings remain identical. Formal acceptance remains **12/18 (66.7%)**.
+
+## Phase IV · Batch 6 of 10
+
+**Delivery costs and estimated job margins.** Open **Delivery costs and margins**
+in the temporary simulation.
+
+    npm run demo -- --scenario margins --count 50
+
+Compare eight and sixteen sheet-equivalent vehicles. Each trip's €120 pre-tax
+cost is allocated to its jobs in proportion to source sheets. Largest remainders
+assign whole cents exactly, with job IDs breaking ties. The table shows quoted
+revenue, quoted production cost, contribution before and after freight, and
+jobs below the 15% revenue target. Unscheduled jobs keep freight and contribution
+pending and remain outside covered totals. Vehicle choices can change the
+covered cohort, so total contributions are not a like-for-like comparison.
+
+This extends batch 5's synthetic dispatch assumptions and quality release.
+Quoted production cost excludes additional rework, overhead, late penalties,
+tax and collection risk. Figures are estimates, not actual profit or receipts.
+Saved jobs, quotes and fleet bookings remain identical. Formal acceptance
+remains **12/18 (66.7%)**; no external release evidence is generated.
+
+## Phase IV · Batch 5 of 10
+
+**Delivery planning simulation.** Open **Delivery planning** in the temporary demo.
+
+    npm run demo -- --scenario delivery --count 50
+
+Compare vehicles with eight or sixteen synthetic sheet-equivalent load units.
+Jobs become eligible after simulated production, inspection and any rework.
+Each workshop gets one departure at 09:00 UTC per calendar day for seven days,
+including holidays. Trips take four hours and cost €120 before tax for either
+vehicle. Jobs remain whole and stay at their workshop. Earliest due dates
+have priority; smaller ready jobs may fill space when an earlier job cannot fit.
+
+The table shows quality release, departure, arrival, exclusive midnight due date,
+and late or unassigned jobs. Unfinished production, oversized loads and exhausted
+departure windows remain explicit. Source sheet counts are planning proxies,
+not measured cargo volume, weight or fit. This is a deterministic synthetic
+comparison without routing, carrier contact, saved dispatches or delivery
+confirmation. Saved fleet jobs and resource bookings remain identical.
+Formal acceptance remains **12/18 (66.7%)**; simulation adds no release evidence.
+
+## Phase IV · Batch 4 of 10
+
+**Inventory and supplier management.** Open **Inventory and suppliers**
+in the temporary simulation.
+
+    npm run demo -- --scenario inventory --count 50
+
+Compare no orders, lowest delivered cost and delivery-first purchasing.
+Use the day slider to replay receipts and issues. Apply up to three days
+of delay after selecting suppliers. Expand a stock row for pack prices,
+delivery fees, reserve quantity and the jobs requesting sheets.
+
+Each workshop orders separately on 21 December 2026. Opening balances
+and three supplier catalogs are synthetic. Each stock group has a
+two-sheet reserve. Demand uses original job sheets on the first booking
+date or the due date when no slot exists. The delivery-first strategy
+limits offers to those reaching the first shortage on time, or the
+earliest arrival if all are late. The existing procurement planner
+then compares pack quantities and consolidated supplier delivery fees.
+
+Daily receipts precede issues. Late arrivals fill the backlog while
+missed original dates remain visible. Inventory uses quoted sheet rates.
+Totals exclude tax. No supplier is contacted and no real stock changes.
+
+## Phase IV · Batch 3 of 10
+
+**Simulated machine maintenance.** Open **Machine health** in the demo.
+
+    npm run demo -- --scenario maintenance --count 50
+
+The forecast counts all booked minutes as machine use. Seeded starting
+counters and a synthetic wear model estimate the chance of at least one
+failure over two days. The hourly hazard is 0.002 plus 0.07 times squared
+tool use and 0.02 times squared service use, expressed as fractions of
+20 and 100 hours respectively. The model integrates hazard over booked
+time and converts it to probability with one minus exp(−hazard).
+
+At 80% of either interval the demo flags a machine. In threshold order,
+it proposes the earliest open 45-minute slot before that point, allowing
+one technician per site from 07:00 to 20:00 UTC. At most one visit per
+machine resets both counters. The dashboard identifies unresolved and
+repeat crossings. It compares expected downtime costs for one four-hour
+interruption at €90/h, subtracting €45 per visit from estimated savings.
+
+These assumptions have no physical calibration. The dashboard uses no
+telemetry, issues no machine instructions and leaves bookings unchanged.
+
+## Phase IV · Batch 2 of 10
+
+**Workshop material nesting.** Open **Material nesting** in this temporary demo.
+
+    npm run demo -- --scenario nesting --count 50
+
+Compare separate jobs, sequential reuse of rectangular offcuts and joint
+nesting across compatible jobs. The preview groups by workshop, material,
+thickness, sheet size, trim, kerf, rotation permission and quoted unit
+price. It chooses the fewest new sheets per group, preferring sequential
+reuse on ties. The grain switch disables rotation on both sides.
+
+Sequential reuse follows input order and considers up to 100 of the
+largest remaining rectangles with both dimensions at least 100 mm.
+Each used rectangle is retired before its child rectangles are considered.
+The drawing maps those cuts back onto the original sheet. Reuse counts
+include only the selected layout. Unused area includes reusable stock,
+trim and kerf. Savings exclude labour, handling and schedule changes.
+This is a synthetic planning comparison. It does not reserve physical
+stock, alter orders or generate machine instructions.
+
+## Phase IV · Batch 1 of 10
+
+**Automatic production optimization.** From a built checkout, run either
+scenario and open **Production optimizer** in the temporary workspace.
+
+    npm run demo -- --scenario fill --count 50
+    npm run demo -- --scenario optimize --count 50
+
+Both start with the same recovered fleet. Fill preserves all reservations.
+Optimize can reassign partially booked work within a workshop and leaves
+fully booked jobs intact. The original fleet and recovery reports remain
+available for comparison. The resource schedule holds the selected plan.
+
+Each site tries three due-date tie breakers (shortest remaining time,
+fewest qualified pairs and highest quote). The greedy planner ranks plans
+by fully booked jobs, then minutes used, then newly covered quote value.
+Flexible plans must match or exceed the minutes booked by gap filling.
+Review **Only jobs losing time** before interpreting the gain. This is
+offline planning with known incidents and no changeover overhead. It
+does not dispatch machines or certify completion or delivery.
+
 ## Phase III · Batch 10 of 10
 
 **Validation and evidence dashboard.** Phase III engineering is complete.

@@ -145,3 +145,62 @@ checks the receipt against both projects and the archive, and compares all three
 hashes with the saved provider report. A consistent result establishes agreement
 among local files. The producer label and files are unsigned. Retain the files
 privately alongside the operator's observations for R09 review.
+
+## Prepare fresh synthetic acceptance inputs offline
+
+From the source checkout:
+
+```sh
+npm run providers:prepare -- --out /private/new-provider-kit --synthetic
+```
+
+From an extracted package:
+
+```sh
+node scripts/prepare-provider-kit.mjs --out /private/new-provider-kit --synthetic
+```
+
+The command writes a new private directory with source.json, an OpenAI instruction,
+separate Stripe replay and recovery packets, an incomplete mapping template,
+a preparation manifest and an operator README. It makes no provider request.
+Synthetic quote acceptance events exist only inside these fixture packets;
+no live workspace or real customer record is edited. Every kit receives fresh
+job and quote identities, and its two billing packets have distinct export keys.
+
+The mapping deliberately leaves account, Stripe customer and tax choices null.
+Fill them explicitly before previewing. Credentials are never copied into the
+kit; the manifest records only the existing boolean configuration summary.
+Existing output directories, including partial kits, are refused. Files use
+private permissions. Preserve a kit and handoff storage once a provider run
+starts; create a different kit for a new recovery experiment.
+
+The kit is preparation, not provider evidence. R08 and R09 remain open until
+real runs, retained application receipts where required, and operator review
+satisfy their acceptance criteria.
+
+## Check a prepared kit before any provider run
+
+```sh
+npm run providers:preflight -- /private/provider-kit
+npm run providers:preflight -- /private/provider-kit --require-ready
+```
+
+Extracted packages include scripts/provider-kit-preflight.mjs for direct Node use.
+The offline check reads bounded regular files without changing them. It verifies
+the preparation manifest, source project, both billing packets and their distinct
+identities, source agreement, instruction, explicit stripe-mapping.json and
+configuration presence. The mapping template alone does not count as a mapping.
+Missing mappings or configuration appear as pending; invalid or mismatched files
+appear as failed. Default mode prints diagnostics; --require-ready exits nonzero
+unless every check passes.
+
+Only check names and statuses are printed, alongside summary booleans. Packet
+contents, customer/account identifiers, credentials and input error bodies are
+not copied into the report. The generated kit's old configuration snapshot is
+not used for readiness; the current operator environment is checked.
+
+readyForOperatorReview means local input consistency and configuration presence
+only. It does not verify credentials, account access, model permissions, storage
+writability, provider provenance or operator acceptance. It makes no requests and
+never advances R08 or R09. Continue with the explicit provider workflow only
+after reviewing this diagnostic and the kit's instructions.
