@@ -10,6 +10,25 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Release preparation · Batch 2
+
+**Offline provider-kit preflight.** Check a prepared directory before provider
+execution:
+
+    npm run providers:preflight -- /private/provider-kit
+    npm run providers:preflight -- /private/provider-kit --require-ready
+
+The check validates bounded kit inputs, distinct replay/recovery identities,
+agreement with the source project, explicit sandbox mappings and current
+configuration presence. Missing operator inputs are pending; corrupt or mismatched
+inputs fail. Strict mode exits unsuccessfully until all checks pass. Files remain
+unchanged, no requests occur, and reports omit credentials and raw provider data.
+The command is also included and smoke-tested in extracted release archives.
+
+A ready result is only preparation for operator review, not verification of keys,
+provider access, storage writability or real-run evidence. Formal acceptance
+remains **12/18 (66.7%)**. R08 and R09 remain open.
+
 ## Release preparation · Batch 1
 
 **Offline provider acceptance kit.** Real R08/R09 runs need private credentials

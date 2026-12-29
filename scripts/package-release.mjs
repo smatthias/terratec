@@ -21,6 +21,7 @@ await cp(resolve(root,'docs/BILLING_IMPORT.md'),resolve(output,'BILLING_IMPORT.m
 await cp(resolve(root,'scripts/check-provider-workflow.mjs'),resolve(output,'scripts/check-provider-workflow.mjs'));
 await cp(resolve(root,'scripts/provider-status.mjs'),resolve(output,'scripts/provider-status.mjs'));
 await cp(resolve(root,'scripts/prepare-provider-kit.mjs'),resolve(output,'scripts/prepare-provider-kit.mjs'));
+await cp(resolve(root,'scripts/provider-kit-preflight.mjs'),resolve(output,'scripts/provider-kit-preflight.mjs'));
 await cp(resolve(root,'docs/PROVIDERS.md'),resolve(output,'PROVIDERS.md'));
 await cp(resolve(root,'scripts/propose-openai-wall-move.mjs'),resolve(output,'scripts/propose-openai-wall-move.mjs'));
 await cp(resolve(root,'docs/PROPOSAL_ADAPTER.md'),resolve(output,'PROPOSAL_ADAPTER.md'));

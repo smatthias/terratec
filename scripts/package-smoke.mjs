@@ -126,6 +126,13 @@ try{
   assert.equal(kitManifest.synthetic,true);
   assert.notEqual(kitManifest.packets[0].exportKey,kitManifest.packets[1].exportKey);
   phases.push('extracted offline synthetic provider preparation kit');
+  const kitPreflight=JSON.parse(execFileSync(process.execPath,[join(installation,'scripts/provider-kit-preflight.mjs'),
+    preparationDir],{cwd:temporary,encoding:'utf8'}));
+  assert.equal(kitPreflight.inputsValid,true);
+  assert.equal(kitPreflight.readyForOperatorReview,false);
+  assert.equal(kitPreflight.acceptanceComplete,false);
+  assert.equal(kitPreflight.networkRequestsMade,false);
+  phases.push('extracted offline provider-kit preflight');
   await verify('fresh installation');
   await stop();
   await start(installation,dataDir);
