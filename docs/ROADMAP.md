@@ -10,6 +10,29 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Phase IV · Batch 7 of 10
+
+**Pricing sensitivity and margin targets.** Open **Pricing sensitivity**
+in the temporary simulation.
+
+    npm run demo -- --scenario pricing --count 50
+
+Compare vehicle capacities, contribution targets from 0% to 50% and
+illustrative discounts from 0% to 50%. Suggestions cover quoted production
+and allocated freight costs after discount. The target is contribution as a
+share of discounted revenue, before tax. Revenue rounds to the nearest cent,
+halves upward; suggested list prices conservatively round up in two steps
+and never reduce the original quote. Positive targets require positive revenue.
+All intermediate price calculations use integer arithmetic.
+
+Jobs without delivery costs keep suggestions pending and remain outside
+covered totals. Changing vehicles can change the covered cohort. The table
+compares current and suggested revenue and contribution; filters and reset
+operate entirely in the page. These are quote-only scenarios, not a forecast
+of customer acceptance, actual profit or cash. Additional rework, overhead,
+penalties, tax and collection risk remain excluded. Saved fleet jobs, quotes,
+and bookings remain identical. Formal acceptance remains **12/18 (66.7%)**.
+
 ## Phase IV · Batch 6 of 10
 
 **Delivery costs and estimated job margins.** Open **Delivery costs and margins**
