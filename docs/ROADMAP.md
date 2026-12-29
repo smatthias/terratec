@@ -10,6 +10,24 @@ work and outstanding dependencies. Generate an interactive snapshot with
 R01 was accepted on 22 December 2026 after the Genmitsu 4040-PRO selection
 and review of all nine decisions. R08, R09 and R15–R18 remain open.
 
+## Release preparation · Batch 1
+
+**Offline provider acceptance kit.** Real R08/R09 runs need private credentials
+and explicit sandbox mappings. Prepare fresh synthetic inputs with:
+
+    npm run providers:prepare -- --out /private/new-provider-kit --synthetic
+
+The new private directory contains a source project, OpenAI instruction,
+separate Stripe replay/recovery packets, mapping template, manifest and operator
+README. Both packets are verified locally; fresh job and quote identities avoid
+reusing another kit's export keys. Null account, customer and tax placeholders
+require explicit operator choices. No provider request, real customer acceptance
+or live workspace edit occurs. Credentials are not included. Existing directories
+are refused. The command is also shipped and tested in extracted release archives.
+
+Phase IV engineering remains complete. Formal acceptance remains **12/18 (66.7%)**;
+R08 and R09 require actual provider runs and operator evidence before closure.
+
 ## Phase IV · Batch 10 of 10
 
 **Consolidated simulation validation.** Phase IV engineering batches are

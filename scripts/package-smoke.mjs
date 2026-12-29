@@ -117,6 +117,15 @@ try{
   assert.equal(stripePreview.record.revision,0);
   assert.match(await readFile(join(installation,'BILLING_IMPORT.md'),'utf8'),/Sandbox CLI/);
   phases.push('extracted Stripe sandbox draft preview');
+  const preparationDir=join(temporary,'provider-acceptance-kit');
+  const preparation=JSON.parse(execFileSync(process.execPath,[join(installation,'scripts/prepare-provider-kit.mjs'),
+    '--out',preparationDir,'--synthetic'],{cwd:temporary,encoding:'utf8',env:{...process.env,TERRATEC_CORE:join(installation,'build/terratec-core')}}));
+  assert.equal(preparation.networkRequestsMade,false);
+  assert.equal(preparation.acceptanceComplete,false);
+  const kitManifest=JSON.parse(await readFile(join(preparationDir,'preparation.json'),'utf8'));
+  assert.equal(kitManifest.synthetic,true);
+  assert.notEqual(kitManifest.packets[0].exportKey,kitManifest.packets[1].exportKey);
+  phases.push('extracted offline synthetic provider preparation kit');
   await verify('fresh installation');
   await stop();
   await start(installation,dataDir);

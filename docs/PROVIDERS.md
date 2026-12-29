@@ -145,3 +145,35 @@ checks the receipt against both projects and the archive, and compares all three
 hashes with the saved provider report. A consistent result establishes agreement
 among local files. The producer label and files are unsigned. Retain the files
 privately alongside the operator's observations for R09 review.
+
+## Prepare fresh synthetic acceptance inputs offline
+
+From the source checkout:
+
+```sh
+npm run providers:prepare -- --out /private/new-provider-kit --synthetic
+```
+
+From an extracted package:
+
+```sh
+node scripts/prepare-provider-kit.mjs --out /private/new-provider-kit --synthetic
+```
+
+The command writes a new private directory with source.json, an OpenAI instruction,
+separate Stripe replay and recovery packets, an incomplete mapping template,
+a preparation manifest and an operator README. It makes no provider request.
+Synthetic quote acceptance events exist only inside these fixture packets;
+no live workspace or real customer record is edited. Every kit receives fresh
+job and quote identities, and its two billing packets have distinct export keys.
+
+The mapping deliberately leaves account, Stripe customer and tax choices null.
+Fill them explicitly before previewing. Credentials are never copied into the
+kit; the manifest records only the existing boolean configuration summary.
+Existing output directories, including partial kits, are refused. Files use
+private permissions. Preserve a kit and handoff storage once a provider run
+starts; create a different kit for a new recovery experiment.
+
+The kit is preparation, not provider evidence. R08 and R09 remain open until
+real runs, retained application receipts where required, and operator review
+satisfy their acceptance criteria.
